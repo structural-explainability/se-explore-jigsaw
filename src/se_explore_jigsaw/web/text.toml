@@ -23,6 +23,13 @@ definition_used = "Here, the {puzzle} puzzle is complete when every piece is in 
 [choose]
 label = "Puzzle"
 
+[theme]
+label = "Theme"
+system = "System"
+light = "Light"
+dark = "Dark"
+aria = "Theme: {theme}. Press to change."
+
 [puzzle]
 aria = "{puzzle}, a wooden puzzle. Each piece is in the puzzle or out of place."
 out = "Out of place"

@@ -1,7 +1,7 @@
 # ============================================================
-# zensical.toml (ALL-PY-REPOS)
+# zensical.toml (ALL-PY-REPOS + CUSTOM)
 # ============================================================
-# Updated: 2026-12-06
+# Updated: 2026-12-21
 #
 # WHAT: Zensical builds the Markdown files in docs/ into a website in site/.
 #
@@ -56,6 +56,26 @@ features = [
     "navigation.tracking", # WHY: Address bar follows the current heading.
     "toc.follow", # WHY: Page outline follows the reader.
 ]
+
+# CUSTOM: Light / dark / system toggle in the site header, as in se-math-ops.
+#      Four Pieces reads the stored choice and follows it.
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src"] # WHY: Find the package in src/ without installing it.

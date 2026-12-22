@@ -5,9 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><!--TITLE--></title>
 <script>
-/* Follow the documentation site's light or dark choice when one is stored. */
+/* Light, dark or system: the page's own choice if the reader made one,
+   otherwise the documentation site's stored choice, otherwise the system. */
 (function () {
-  function theme() {
+  var OWN = "se-explore-jigsaw.theme";
+  function own() {
+    try {
+      var v = localStorage.getItem(OWN);
+      return v === "light" || v === "dark" || v === "system" ? v : null;
+    } catch (e) { return null; }
+  }
+  function site() {
     try {
       var key = null, len = -1;
       for (var i = 0; i < localStorage.length; i++) {
@@ -23,10 +31,20 @@
       return c.scheme === "slate" ? "dark" : c.scheme === "default" ? "light" : null;
     } catch (e) { return null; }
   }
-  function apply() {
-    var t = theme(), r = document.documentElement;
-    if (t) r.setAttribute("data-theme", t); else r.removeAttribute("data-theme");
+  function choice() {
+    var o = own();
+    if (o) return o;
+    return site() || "system";
   }
+  function apply() {
+    var t = choice(), r = document.documentElement;
+    if (t === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    document.dispatchEvent(new Event("jigsaw-theme"));
+  }
+  window.JigsawTheme = {
+    get: choice,
+    set: function (t) { try { localStorage.setItem(OWN, t); } catch (e) {} apply(); },
+  };
   apply();
   window.addEventListener("storage", apply);
 })();

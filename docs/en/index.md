@@ -9,6 +9,6 @@ Investigate definitions, propositions and reasoning with a jigsaw puzzle.
 | [Four Pieces](./four-pieces.html) | Is the puzzle complete? |
 
 Four Pieces opens in the browser with no installation.
-Take pieces out and put them back, answer the question, and compare
-your answer with the definition's. The definition appears in English and
-in Lean, line by line.
+Choose a puzzle, take pieces out and put them back, answer the question,
+and compare your answer with the definition's. Readers who want to can then
+see how a computer checks the thinking, in a language called Lean.

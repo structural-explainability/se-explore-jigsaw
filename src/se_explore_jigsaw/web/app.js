@@ -40,9 +40,26 @@
   // === Layout ===
   const app = document.getElementById("app");
   const header = el("header", {}, app);
-  const kicker = el("p", { class: "kicker" }, header);
+  const topRow = el("div", { class: "top-row" }, header);
+  const kicker = el("p", { class: "kicker" }, topRow);
   el("span", {}, kicker, text.page.kicker);
   el("span", {}, kicker, text.page.investigation);
+
+  // === Light, dark or system, in the same order as the site's toggle ===
+  const ORDER = ["system", "light", "dark"];
+  const ICON = { system: "◐", light: "☀", dark: "☾" };
+  const themeButton = el("button", { type: "button", class: "theme-toggle" }, topRow);
+  function showTheme() {
+    const t = window.JigsawTheme ? window.JigsawTheme.get() : "system";
+    themeButton.textContent = `${ICON[t]} ${text.theme.label}: ${text.theme[t]}`;
+    themeButton.setAttribute("aria-label", L.fill(text.theme.aria, { theme: text.theme[t] }));
+  }
+  themeButton.addEventListener("click", () => {
+    const t = window.JigsawTheme.get();
+    window.JigsawTheme.set(ORDER[(ORDER.indexOf(t) + 1) % ORDER.length]);
+  });
+  document.addEventListener("jigsaw-theme", showTheme);
+  showTheme();
   const titleRow = el("div", { class: "title-row" }, header);
   el("h1", {}, titleRow, text.question.text);
   const chooser = el("label", { class: "chooser" }, titleRow);

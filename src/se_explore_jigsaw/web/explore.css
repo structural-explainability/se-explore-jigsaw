@@ -219,3 +219,12 @@ dialog.lean-file pre { overflow-x: auto; }
 .lean-intro { margin-top: 10px; }
 .lean-intro p { max-width: 760px; margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
 .file-row { display: flex; align-items: center; gap: 0.5rem; margin: 6px 0 4px; font-size: 14px; }
+
+/* === Light / dark / system toggle === */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top-row .kicker { margin: 0; }
+.theme-toggle {
+  font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; cursor: pointer; white-space: nowrap;
+  color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
