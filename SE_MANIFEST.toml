@@ -1,0 +1,93 @@
+# ============================================================
+# SE_MANIFEST.toml (Repository Declaration)
+# ============================================================
+# validate with:
+# uvx se-manifest-schema validate-manifest --strict
+
+schema = "se-manifest-schema"
+schema_version = "0.8.0"
+schema_url = "https://raw.githubusercontent.com/structural-explainability/se-manifest-schema/main/manifest-schema.toml"
+
+# === Framework Context ===
+
+[meta]
+framework = "Structural Explainability"
+framework_url = "https://github.com/structural-explainability"
+purpose = "Declares this repository's role in the Structural Explainability ecosystem."
+
+# === Repository Identity ===
+
+[repository]
+organization = "structural-explainability"
+name = "se-explore-jigsaw"
+class = "explore"
+kind = "jigsaw"
+status = "active"
+since = "2026"
+summary = "An interactive introduction to formal reasoning and Lean using jigsaw puzzles."
+
+# === Layer Position ===
+
+[layer]
+space = "research"
+role = "explore"
+
+# === Dependency Declarations ===
+
+[depends]
+required = []
+optional = []
+
+# === Provided Artifacts ===
+
+[provides]
+artifacts = []
+
+# === Scope ===
+
+[scope]
+includes = [
+    "interactive investigations of formal reasoning using jigsaw puzzles",
+    "domain models and definitions expressed in Lean",
+    "parallel presentations of English and Lean",
+    "investigation of propositions, predicates, logical connectives, and quantifiers",
+    "investigation of logical equivalence",
+    "comparison of alternative definitions and their consequences",
+    "investigation of how the choice of domain affects conclusions",
+    "participant predictions and comparison with formally computed results",
+    "reproducible generation of interactive investigations",
+]
+
+excludes = [
+    "assessment or grading of participant understanding",
+    "prescription of a universally correct definition of puzzle completeness",
+    "framework-level theory definitions",
+    "general-purpose theorem proving infrastructure",
+    "shared visualization infrastructure",
+    "manifest schema authority",
+    "manifest validation rule ownership",
+]
+
+# === Validation ===
+
+[validation]
+entrypoint = "uvx se-manifest-schema validate-manifest"
+strict_entrypoint = "uvx se-manifest-schema validate-manifest --strict"
+tag_entrypoint = "uvx se-manifest-schema check-version --require-tag"
+
+# === Governance ===
+
+[naming]
+pattern = "se-explore-jigsaw"
+
+[governance]
+authority = "structural-explainability"
+
+# === External references ===
+
+[citation]
+cff = "CITATION.cff"
+preferred = "software"
+
+[traceability]
+identifier_map = "none"
