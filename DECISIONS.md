@@ -161,7 +161,7 @@ def IsComplete (puzzle : Puzzle) : Prop :=
     PieceIsInTheCorrectPosition piece
 ```
 
-For every piece in the puzzle's pieces, the piece is in the correct position.
+For all pieces in the puzzle's pieces, the piece is in the correct position.
 The name `IsComplete` is deliberate: we are explicitly defining what we mean
 by complete, and refining or replacing that definition later is the point.
 
@@ -206,6 +206,33 @@ being used, and definitions can be refined.
 This continues the progression after `IsComplete`: one proposition becomes a
 definition built from smaller propositions, and different definitions can
 give different answers about the same puzzle.
+
+---
+
+## EXJ-D-0010: One reading for each symbol
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Every page, Lean comment and reference reading says each symbol the same way:
+
+| Symbol | Read as | Memory hook |
+| --- | --- | --- |
+| ∀ | for all | an upside-down A, for All |
+| ∃ | there exists at least one … that | a backwards E, for Exists |
+
+"For all" replaces the earlier "for every", including FP3's title,
+"One definition for all puzzles?". The opening line, "complete when every
+piece is in the correct position", stays: it is plain English, and FP3
+shows that it says the same as "for all pieces".
+
+### Rationale
+
+Decided by the user. A symbol with one fixed reading, tied to its letter,
+is something a newcomer can say aloud and remember.
 
 ---
 

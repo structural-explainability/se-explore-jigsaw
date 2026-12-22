@@ -7,10 +7,10 @@ Propositions about a piece, and about a puzzle.
 with its correct position. It is the one atomic proposition pattern of the
 Four Pieces investigation.
 
-`IsComplete puzzle` says the same of every piece in the puzzle's pieces:
+`IsComplete puzzle` says the same for all pieces in the puzzle's pieces:
 one definition for any puzzle.
 
-`AtLeastOnePieceIsOut puzzle` says there exists a piece in the puzzle's
+`AtLeastOnePieceIsOut puzzle` says there exists at least one piece in the puzzle's
 pieces that is not in the correct position. Lean decides all of these for
 every puzzle state, and those decisions are exported for the pages.
 -/

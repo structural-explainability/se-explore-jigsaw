@@ -16,8 +16,8 @@ Zoo Time (elephant, tiger, monkey, giraffe).
 | --- | --- | --- | --- | --- | --- |
 | FP1 | Is the puzzle complete? | Four sentences, each True or False, joined with "and" | None. Ends with "Can a Computer Check Our Thinking?", which leads to FP2 | | |
 | FP2 | How does a computer check it? | The same puzzle in Lean, a little at a time: the four propositions, then the definition | First Lean; the truth table | proposition, ∧, ¬ (¬ in the Lean file) | FP1 |
-| FP3 | One definition for every puzzle? | The repeated part is a predicate; `IsComplete (puzzle : Puzzle)` with for every | `Puzzle`, ∀ | predicate, for every, ∀, ↔ | FP2 |
-| FP4 | Is at least one piece out? | There exists; "not complete" exactly when "at least one piece is out": two people reasoning differently, both correctly | ∃, ¬ | there exists, ∃ | FP3 |
+| FP3 | One definition for all puzzles? | The repeated part is a predicate; `IsComplete (puzzle : Puzzle)` with for all (∀, an upside-down A, for All) | `Puzzle`, ∀ | predicate, for all, ∀, ↔ | FP2 |
+| FP4 | Is at least one piece out? | There exists at least one … that (∃, a backwards E, for Exists); "not complete" exactly when "at least one piece is out": two people reasoning differently, both correctly | ∃, ¬ | there exists, ∃ | FP3 |
 
 ## 100 Pieces
 

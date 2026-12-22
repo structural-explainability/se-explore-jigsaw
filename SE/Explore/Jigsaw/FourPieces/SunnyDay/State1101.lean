@@ -37,8 +37,8 @@ instance : Decidable SunnyDayIsComplete := by
 def sunnyDay : Puzzle := { pieces := [sun, house, dog, tree] }
 
 -- The same idea, said once for any puzzle:
--- For every piece in the puzzle's pieces, the piece is in the correct position.
--- ∀ is how Lean writes "for every".
+-- For all pieces in the puzzle's pieces, the piece is in the correct position.
+-- ∀ is an upside-down A, for All. Read it as "for all".
 --   def IsComplete (puzzle : Puzzle) : Prop :=
 --     ∀ piece ∈ puzzle.pieces,
 --       PieceIsInTheCorrectPosition piece
@@ -50,8 +50,8 @@ example : SunnyDayIsComplete ↔ IsComplete sunnyDay := by decide
 
 -- explore:begin exists
 -- At least one piece is out means:
--- there exists a piece in the puzzle's pieces that is not in the correct position.
--- ∃ is how Lean writes "there exists".
+-- there exists at least one piece in the puzzle's pieces that is not in the correct position.
+-- ∃ is a backwards E, for Exists. Read it as "there exists at least one ... that".
 --   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
 --     ∃ piece ∈ puzzle.pieces,
 --       ¬ PieceIsInTheCorrectPosition piece

@@ -23,9 +23,9 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   generated from it (`se-explore-jigsaw generate`).
 - `four-pieces-export`: Lean's decision of every proposition in every
   puzzle state (`data/four-pieces/states.json`).
-- `Puzzle` and `IsComplete (puzzle : Puzzle)`: for every piece in the
+- `Puzzle` and `IsComplete (puzzle : Puzzle)`: for all pieces in the
   puzzle's pieces, the piece is in the correct position.
-- `AtLeastOnePieceIsOut (puzzle : Puzzle)`: there exists a piece in the
+- `AtLeastOnePieceIsOut (puzzle : Puzzle)`: there exists at least one piece in the
   puzzle's pieces that is not in the correct position.
 - Readable, commented state files (`inItsPlace`, `outOfThePuzzle`), each
   checking its own answers, that both definitions agree, and that complete is
@@ -40,9 +40,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   - FP2 `four-pieces-2.html`, "How does a computer check it?": propositions,
     the definition in Lean revealed by "Join them with and", the truth table,
     and an ⓘ that opens the Lean file for the puzzle as it is now.
-  - FP3 `four-pieces-3.html`, "One definition for every puzzle?": the
-    repeated part as a predicate, and `IsComplete` with for every.
-  - FP4 `four-pieces-4.html`, "Is at least one piece out?": there exists,
+  - FP3 `four-pieces-3.html`, "One definition for all puzzles?": the
+    repeated part as a predicate, and `IsComplete` with for all
+    (∀, an upside-down A, for All).
+  - FP4 `four-pieces-4.html`, "Is at least one piece out?": there exists at
+    least one (∃, a backwards E, for Exists),
     and two ways to reason that Lean checks always agree.
   - Light, dark or system theme, following the site's choice.
 - `se-explore-jigsaw generate`, `export` and `build` commands.

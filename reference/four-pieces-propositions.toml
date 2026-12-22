@@ -6,8 +6,9 @@
 #
 # REQ: Lean source is authoritative for formal meaning.
 # REQ: `description` is the parallel English reading of the Lean definition.
-#      Use the controlled readings: For every; There exists at least one
-#      ... such that; And; Or; It is not the case that; If ... then;
+#      Use the controlled readings: For all (∀, an upside-down A, for All);
+#      There exists at least one ... that (∃, a backwards E, for Exists);
+#      And; Or; It is not the case that; If ... then;
 #      If and only if; Is defined as.
 # REQ: `english_pattern` and `lean_pattern` generate the participant-facing
 #      English and Lean of one proposition from the same structured

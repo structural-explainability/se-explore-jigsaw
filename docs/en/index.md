@@ -8,7 +8,7 @@ Investigate definitions, propositions and reasoning with a jigsaw puzzle.
 | --- | --- | --- |
 | Four Pieces | [1](./four-pieces.html) | Is the puzzle complete? |
 | Four Pieces | [2](./four-pieces-2.html) | How does a computer check it? |
-| Four Pieces | [3](./four-pieces-3.html) | One definition for every puzzle? |
+| Four Pieces | [3](./four-pieces-3.html) | One definition for all puzzles? |
 | Four Pieces | [4](./four-pieces-4.html) | Is at least one piece out? |
 
 Four Pieces opens in the browser with no installation.

@@ -2,7 +2,7 @@
  *
  * Every page has the same puzzle, definition and answer. Each later page adds
  * one idea below them: FP2 the propositions and the definition in Lean, FP3
- * one definition for every puzzle, FP4 at least one piece out. Every True and
+ * one definition for all puzzles, FP4 at least one piece out. Every True and
  * False shown comes from Lean's decisions in the page data.
  */
 (() => {

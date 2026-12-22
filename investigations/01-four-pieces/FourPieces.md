@@ -82,8 +82,8 @@ the same board.
 | --- | --- | --- | --- |
 | FP1 | `four-pieces.html` | Is the puzzle complete? | The activity alone, in English. No Lean. |
 | FP2 | `four-pieces-2.html` | How does a computer check it? | Propositions, the definition in Lean, the truth table |
-| FP3 | `four-pieces-3.html` | One definition for every puzzle? | Predicate, for every, `IsComplete` |
-| FP4 | `four-pieces-4.html` | Is at least one piece out? | There exists, two ways to reason |
+| FP3 | `four-pieces-3.html` | One definition for all puzzles? | Predicate, for all, `IsComplete` |
+| FP4 | `four-pieces-4.html` | Is at least one piece out? | There exists at least one, two ways to reason |
 
 Each page embeds only what it teaches: its own text, its own Lean, and the
 decisions it shows. The puzzle and its state carry from page to page in the
@@ -116,12 +116,13 @@ Then the truth table of the puzzle's 16 states (folded), and an ⓘ that
 opens the Lean file for the puzzle as it is now, without the parts that
 belong to FP3 and FP4.
 
-### FP3: One definition for every puzzle?
+### FP3: One definition for all puzzles?
 
 1. The repeated part: both puzzles' definitions side by side, the repeated
    `PieceIsInTheCorrectPosition` highlighted and the piece in its blank
    underlined. A sentence with a blank is called a predicate.
-2. For every piece in the puzzle:
+2. For all pieces in the puzzle. ∀ is an upside-down A, for All, read
+   "for all":
 
 ```lean
 def IsComplete (puzzle : Puzzle) : Prop :=
@@ -135,7 +136,8 @@ columns.
 
 ### FP4: Is at least one piece out?
 
-The question changes; the board does not. The answer is compared with
+The question changes; the board does not. ∃ is a backwards E, for Exists,
+read "there exists at least one … that". The answer is compared with
 Lean's decision of:
 
 ```lean
@@ -179,7 +181,7 @@ Introduced by a page, so reserved on every earlier page:
 
 <!-- introduced:begin -->
 - fp2: proposition, propositions, ∧, ¬
-- fp3: predicate, predicates, for every, ∀, ↔
+- fp3: predicate, predicates, for all, ∀, ↔
 - fp4: there exists, exists, ∃
 <!-- introduced:end -->
 

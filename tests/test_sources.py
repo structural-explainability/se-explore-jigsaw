@@ -24,7 +24,7 @@ def test_committed_pages_are_current(root: Path, pages: dict[str, str]) -> None:
 
 
 def test_each_page_shows_its_own_part_of_the_lean_file(root: Path) -> None:
-    """FP2 shows no for every or there exists; FP4 shows the whole checked file."""
+    """FP2 shows no for all or there exists; FP4 shows the whole checked file."""
     puzzle = load_puzzles(root)[0]
     source = (root / state_path(puzzle, "1101")).read_text(encoding="utf-8")
     fp2, fp3, fp4 = (file_view(source, n) for n in (2, 3, 4))

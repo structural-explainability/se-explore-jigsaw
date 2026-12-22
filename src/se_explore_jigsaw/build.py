@@ -5,8 +5,8 @@ the reference English, the participant-facing text and the web assets
 into one HTML file per page, with no external requests.
 
 Each page embeds only what it teaches: FP1 has no Lean at all, FP2 adds
-the propositions and the definition, FP3 adds for every, FP4 adds there
-exists. The curriculum tests read each page's embedded data.
+the propositions and the definition, FP3 adds for all, FP4 adds there
+exists at least one. The curriculum tests read each page's embedded data.
 
     uv run se-explore-jigsaw build
 """
