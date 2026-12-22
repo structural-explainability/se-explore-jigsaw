@@ -155,7 +155,7 @@ If Mac/linux, use `bash sit.sh`.
 ./sit.ps1
 ```
 
-Check local command surface and build.
+Build and validate distributions.
 
 ```shell
 uv build
