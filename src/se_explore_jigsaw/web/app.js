@@ -66,7 +66,7 @@
   });
   const result = el("p", { class: "result", "aria-live": "polite" }, answerCard);
 
-  const tablePanel = el("details", { class: "panel" }, app);
+  const tablePanel = el("details", { class: "panel", hidden: "" }, app);
   el("summary", {}, tablePanel, text.truth_table.title);
   const tableNote = el("p", { class: "note" }, tablePanel);
   const table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
@@ -83,6 +83,8 @@
   const no = el("button", { type: "button", class: "learn-no", "aria-pressed": "false" }, learnChoices, text.lean.no);
   const learnNote = el("p", { class: "learn-note", "aria-live": "polite" }, intro);
 
+  // WHY: The question comes first; the truth table and the Lean follow it.
+  app.insertBefore(leanPanel, tablePanel);
   const steps = el("details", { class: "panel lean-steps", hidden: "" }, app);
   el("summary", {}, steps, text.lean.steps_title);
   function step(n) {
@@ -128,6 +130,7 @@
     learn = value;
     defCard.classList.toggle("show-lean", learn === true);
     steps.hidden = learn !== true;
+    tablePanel.hidden = learn !== true;
     yes.setAttribute("aria-pressed", String(learn === true));
     no.setAttribute("aria-pressed", String(learn === false));
     learnNote.textContent = learn === null ? "" : learn ? text.lean.yes_note : text.lean.no_note;
@@ -135,8 +138,10 @@
   yes.addEventListener("click", () => setLearn(true));
   no.addEventListener("click", () => setLearn(false));
 
-  const source = el("footer", { class: "source" }, app);
-  el("h2", {}, source, text.source.label);
+  // WHY: Where every True and False came from, tucked at the end of the
+  //      Lean section for readers who want to check.
+  const source = el("details", { class: "source" }, steps);
+  el("summary", {}, source, text.source.label);
   el("p", {}, source, L.fill(text.source.decided, { count: data.source.count }));
   el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
   el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));

@@ -154,8 +154,8 @@ thead th { font-size: 12px; color: var(--text-secondary); text-transform: upperc
 .truth tr.current td { background: var(--wash); }
 .truth tr.current td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
 .step pre, dialog.lean-file pre { margin: 6px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
-.source { margin-top: 16px; font-size: 12.5px; color: var(--text-secondary); }
-.source h2 { font-size: 13px; }
+.source { margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.source summary { cursor: pointer; font-size: 13px; }
 .source p { margin: 2px 0; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -213,7 +213,7 @@ dialog.lean-file pre { overflow-x: auto; }
 .learn-no:hover, .learn-no:focus-visible { color: var(--text-primary); border-color: var(--text-secondary); }
 .learn-yes[aria-pressed="true"], .learn-no[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grid); }
 .learn-note { color: var(--text-secondary); font-size: 14px !important; }
-.lean-steps[hidden] { display: none; }
+.panel[hidden] { display: none; }
 
 /* === Introducing Lean === */
 .lean-intro { margin-top: 10px; }

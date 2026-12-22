@@ -68,7 +68,7 @@ intro = [
 learn_question = "Would you like to learn more about how our exploration translates into the Lean language?"
 yes = "Yes"
 no = "No"
-yes_note = "Great. The Lean is now next to the English above, and there is more just below."
+yes_note = "Great. The Lean is now next to the English above, and the truth table and more are just below."
 no_note = "That's fine. The question stays here if you change your mind."
 steps_title = "Our puzzle, written in Lean"
 file_link = "The Lean file for {puzzle} as it is now"
@@ -84,7 +84,7 @@ note3 = "For every piece in the puzzle's pieces, the piece is in the correct pos
 same = "Lean also checks that both definitions give the same answer, in every state of both puzzles."
 
 [source]
-label = "Source"
-decided = "Lean decided every proposition in all {count} puzzle states. The page looks each value up; it never decides one itself."
+label = "Where the True and False come from"
+decided = "Lean decided every True and False for all {count} puzzle states. This page only looks them up."
 file = "Data: {file}"
 sha = "SHA-256: {sha}"

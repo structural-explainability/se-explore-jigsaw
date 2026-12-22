@@ -72,15 +72,15 @@ correspond line for line.
 
 Answers agree or differ. Neither is called right or wrong.
 
-The truth table of the puzzle's 16 states is available below the activity,
-with the current state highlighted.
+The truth table of the puzzle's 16 states, with the current state
+highlighted, appears after the reader says Yes to learning about Lean.
 
 ## Introducing Lean
 
 The definition shows English with True and False only. Lean appears when
 the reader asks for it.
 
-A folded section, discoverable like the truth table, is titled
+The first folded section below the activity is titled
 "Can a Computer Check Our Thinking?". It says what Lean is and why it is in
 the news: the proof of the Riemann hypothesis, Science's 2026 Breakthrough
 of the Year, and two teams extending a new result within a day. "Proof" is
@@ -92,8 +92,8 @@ allowed for that story. It ends with a question:
 A green Yes is the encouraged choice; No is quieter and gets a friendly
 note. Either answer can be changed.
 
-On Yes, the Lean column appears beside the English, with an ⓘ, and a
-final folded section appears below.
+On Yes, the Lean column appears beside the English, with an ⓘ, and two
+folded sections appear below: the truth table and the Lean steps.
 
 ## Our puzzle, written in Lean
 
