@@ -128,25 +128,8 @@ uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
 uvx zizmor@latest .github/
 ```
 
-Always last. Get situated for release.
-If Mac/linux, use `bash sit.sh`.
-
-```shell
-./sit.ps1
-
-uv sync
-uv run se-explore-jigsaw generate
-lake build
-uv run se-explore-jigsaw export
-uv run se-explore-jigsaw build
-uv run python -m pytest
-
-uvx cffconvert --validate
-uvx --with packaging validate-pyproject pyproject.toml
-uvx se-manifest-schema validate-manifest --strict
-```
-
-Check local command surface and build.
+Check the local command-line interface, generate the Lean source,
+build the Lean models, export the results, and build the interactive pages.
 
 ```shell
 uv run se-explore-jigsaw --help
@@ -154,8 +137,27 @@ uv run se-explore-jigsaw generate
 lake build
 uv run se-explore-jigsaw export
 uv run se-explore-jigsaw build
-uv run python -m pytest
+```
 
+Validate the citation, Python project configuration,
+and Structural Explainability manifest.
+
+```shell
+uvx cffconvert --validate
+uvx --with packaging validate-pyproject pyproject.toml
+uvx se-manifest-schema validate-manifest --strict
+```
+
+Always last. Get situated for release.
+If Mac/linux, use `bash sit.sh`.
+
+```shell
+./sit.ps1
+```
+
+Check local command surface and build.
+
+```shell
 uv build
 uvx twine check dist/*
 ```
