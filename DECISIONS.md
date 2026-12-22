@@ -236,6 +236,40 @@ is something a newcomer can say aloud and remember.
 
 ---
 
+## EXJ-D-0011: HP1 model: original pieces, available pieces, lost is known
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Hundred Pieces has one 100-piece puzzle. Each original piece is in its
+correct position, on the table, or lost. The puzzle holds one list, its
+original pieces; its available pieces are derived as the original pieces
+that are not lost. `PieceIsInTheCorrectPosition` reads exactly as in Four
+Pieces (`currentPosition` is derived from the piece's state). The two
+definitions follow the FP3 pattern and differ only in the collection:
+
+- `IsCompleteUsingOriginalPieces`: for all pieces in the original pieces.
+- `IsCompleteUsingAvailablePieces`: for all pieces in the available pieces.
+
+HP1 offers three hand-picked, Lean-decided situations (one piece lost, one
+on the table, all in place), beginning with the lost piece, and no free piece
+moving. The opening answer is Yes, No or It depends; all three are reasonable
+starting interpretations and none is designated correct. Predictions under
+each named definition are True or False.
+
+### Rationale
+
+Decided by the user. One list with a derived collection means the two
+collections cannot disagree, and keeping the predicate, the quantifier and
+the puzzle the same protects the lesson: only the collection changes. In
+HP1 the piece is known to be lost; pieces whose whereabouts cannot be seen,
+and what partial evidence can establish, belong to a later investigation.
+
+---
+
 ## EXJ-D-0007: The participant answers; the definition answers; we compare
 
 ### Date recorded

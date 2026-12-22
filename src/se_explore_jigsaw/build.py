@@ -17,13 +17,24 @@ from pathlib import Path
 import re
 import tomllib
 
+from . import hundred
 from .generate import KEYS, load_puzzles, state_path
 from .lean_source import read_blocks
-from .paths import LEAN_SOURCES, PAGES, REFERENCE, STATES, WEB
+from .paths import (
+    HP_PAGE,
+    HP_SOURCES,
+    HP_STATES,
+    LEAN_SOURCES,
+    PAGES,
+    REFERENCE,
+    STATES,
+    WEB,
+)
 
 # WHY: Script order is dependency order; logic.js has no DOM and is
 #      also run on its own by the tests.
 SCRIPTS = ("logic.js", "art.js", "app.js")
+HP_SCRIPTS = ("logic.js", "hundred-art.js", "hundred.js")
 
 _HEAD = re.compile(r"^def (?P<puzzle>\w+)IsComplete : Prop :=$")
 _LINE = re.compile(r"^  PieceIsInTheCorrectPosition (?P<piece>\w+)(?P<rest>.*)$")
@@ -249,7 +260,7 @@ def page_data(root: Path, page: str = "fp1") -> dict:
     # WHY: Each page shows only the decisions it explains.
     fields = ["PieceIsInTheCorrectPosition", "Definition"]
     fields += ["IsComplete"] if level >= 3 else []
-    fields += ["AtLeastOnePieceIsOut"] if level >= 4 else []
+    fields += ["AtLeastOnePieceIsOut", "NotAtLeastOnePieceIsOut"] if level >= 4 else []
     order = list(PAGES)
     index = order.index(page)
     data = {
@@ -271,6 +282,9 @@ def page_data(root: Path, page: str = "fp1") -> dict:
             for row in exported["states"]
         },
     }
+    if page == "fp4":
+        data["nav"]["next"] = "hp1"
+        data["nav"]["files"]["hp1"] = HP_PAGE.name
     if level >= 2:
         data["source"] = {
             "schema": exported["schema"],
@@ -298,23 +312,87 @@ def embed(data: dict) -> str:
     )
 
 
+def hp_page_data(root: Path) -> dict:
+    """Return everything the HP1 page needs, as one JSON-ready object.
+
+    Args:
+        root: Repository root.
+    """
+    raw = (root / HP_STATES).read_bytes()
+    exported = json.loads(raw)
+    decided = {row["situation"]: row for row in exported["situations"]}
+    shown = read_blocks([root / path for path in HP_SOURCES[:2]])
+    all_text = load_text()
+    situations = []
+    for entry in hundred.load_situations(root):
+        path = hundred.situation_path(entry)
+        row = decided[entry["id"]]
+        situations.append(
+            {
+                "id": entry["id"],
+                "name": entry["name"],
+                "story": entry["story"],
+                "path": path.as_posix(),
+                "file": (root / path).read_text(encoding="utf-8"),
+                **{k: v for k, v in row.items() if k != "situation"},
+            }
+        )
+    return {
+        "page": "hp1",
+        "text": {
+            "page": all_text["page"],
+            "theme": all_text["theme"],
+            "answer": {k: all_text["answer"][k] for k in ("true", "false")},
+            "lean_file": {k: all_text["lean_file"][k] for k in ("file_note", "close")},
+            "source": {k: all_text["source"][k] for k in ("label", "file", "sha")},
+            "here": all_text["hp1"],
+            "back": all_text["nav"]["back"],
+        },
+        "nav": {"back": PAGES["fp4"].name, "back_title": all_text["fp4"]["title"]},
+        "situations": situations,
+        "lean": {
+            name: shown[name]
+            for name in (
+                "IsCompleteUsingOriginalPieces",
+                "IsCompleteUsingAvailablePieces",
+                "availablePieces",
+            )
+        },
+        "source": {
+            "schema": exported["schema"],
+            "decided_by": exported["decided_by"],
+            "count": exported["count"],
+            "file": HP_STATES.as_posix(),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "lean_sources": exported["lean_sources"],
+        },
+    }
+
+
 def render(root: Path, page: str = "fp1") -> str:
     """Return one page's complete HTML.
 
     Args:
         root: Repository root.
-        page: Page id, fp1 to fp4.
+        page: Page id: fp1 to fp4, or hp1.
     """
-    data = page_data(root, page)
+    if page == "hp1":
+        data, scripts = hp_page_data(root), HP_SCRIPTS
+        title = (
+            f"{data['text']['here']['title']} · {data['text']['here']['investigation']}"
+            f" · {data['text']['page']['kicker'].replace(' · ', ': ')}"
+        )
+    else:
+        data, scripts = page_data(root, page), SCRIPTS
+        title = f"{data['text']['here']['title']} · {data['text']['page']['title']}"
     template = (WEB / "page.html").read_text(encoding="utf-8")
     css = (WEB / "explore.css").read_text(encoding="utf-8")
-    scripts = "\n".join((WEB / name).read_text(encoding="utf-8") for name in SCRIPTS)
-    title = f"{data['text']['here']['title']} · {data['text']['page']['title']}"
+    code = "\n".join((WEB / name).read_text(encoding="utf-8") for name in scripts)
     return (
         template.replace("<!--TITLE-->", title)
         .replace("/*CSS*/", css)
         .replace("/*DATA*/", embed(data))
-        .replace("/*SCRIPTS*/", scripts)
+        .replace("/*SCRIPTS*/", code)
     )
 
 
@@ -324,7 +402,7 @@ def build(root: Path) -> Path:
     Args:
         root: Repository root.
     """
-    for page, path in PAGES.items():
+    for page, path in {**PAGES, "hp1": HP_PAGE}.items():
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
 

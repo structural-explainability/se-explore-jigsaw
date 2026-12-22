@@ -23,6 +23,21 @@ LEAN_SOURCES = (
     PUZZLES,
 )
 
+# === Hundred Pieces: situations generated from one template ===
+
+HP_TEMPLATE = Path("templates/HundredPiecesSituation.lean.template")
+HP_SITUATIONS = Path("reference/hundred-pieces-situations.toml")
+HP_INDEX = Path("SE/Explore/Jigsaw/HundredPieces/Situations.lean")
+HP_EXPORT_MAIN = Path("HundredPiecesExport.lean")
+HP_STATES = Path("data/hundred-pieces/situations.json")
+HP_SOURCES = (
+    Path("SE/Explore/Jigsaw/HundredPieces/Domain.lean"),
+    Path("SE/Explore/Jigsaw/HundredPieces/Propositions.lean"),
+    HP_TEMPLATE,
+    HP_SITUATIONS,
+)
+HP_PAGE = Path("docs/en/hundred-pieces.html")
+
 # === Data, reference and page ===
 
 STATES = Path("data/four-pieces/states.json")

@@ -46,7 +46,23 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   - FP4 `four-pieces-4.html`, "Is at least one piece out?": there exists at
     least one (∃, a backwards E, for Exists),
     and two ways to reason that Lean checks always agree.
+  - FP4's two ways to reason apply whether or not the puzzle is complete,
+    and show both sides of the equivalence with Lean's values, including
+    `¬ AtLeastOnePieceIsOut` as its own exported decision.
   - Light, dark or system theme, following the site's choice.
+- Hundred Pieces, HP1 (`docs/en/hundred-pieces.html`), "Is the puzzle
+  complete?": a 100-piece interlocking hot-air balloon jigsaw drawn by the
+  page; three Lean-decided situations (one piece lost, one on the table, all
+  in place); a Yes, No or It depends answer; True or False predictions under
+  two definitions, each with Lean's answer and reason; "Show these pieces" to
+  see the collection each definition reasons about; the definitions in Lean;
+  and the Lean file of each situation.
+- Hundred Pieces Lean model (`SE.Explore.Jigsaw.HundredPieces`): each
+  original piece is in its correct position, on the table, or lost; available
+  pieces are derived from the original pieces that are not lost;
+  `IsCompleteUsingOriginalPieces` and `IsCompleteUsingAvailablePieces` in the
+  FP3 pattern; situations generated from one template, with Lean checks; and
+  `hundred-pieces-export` (`data/hundred-pieces/situations.json`).
 - `se-explore-jigsaw generate`, `export` and `build` commands.
 - Tests that run the page's own inlined JavaScript against every Lean decision,
   check generated Lean and the pages are current, and check each page's

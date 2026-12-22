@@ -37,7 +37,10 @@ The pages need no installation and no network.
 | Parallel English | `reference/` |
 | Investigation specification | `investigations/01-four-pieces/FourPieces.md` |
 | Page source | `src/se_explore_jigsaw/web/` |
-| Built pages | `docs/en/four-pieces.html`, `four-pieces-2.html`, `four-pieces-3.html`, `four-pieces-4.html` |
+| Built pages | `docs/en/four-pieces.html`, `four-pieces-2.html`, `four-pieces-3.html`, `four-pieces-4.html`, `hundred-pieces.html` |
+| Hundred Pieces model and situations | `SE/Explore/Jigsaw/HundredPieces/`, `reference/hundred-pieces-situations.toml` |
+| Lean's decisions for the HP1 situations | `data/hundred-pieces/situations.json` |
+| Hundred Pieces specification | `investigations/02-hundred-pieces/HundredPieces.md` |
 
 Lean decides every proposition. The page looks values up and never decides one itself.
 

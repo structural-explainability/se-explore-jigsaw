@@ -1,0 +1,40 @@
+# ============================================================
+# Hundred Pieces Situations
+# se-explore-jigsaw
+# ============================================================
+# The hand-picked situations of HP1, in the order the page offers them.
+#
+# REQ: Every situation is the same 100-piece puzzle. At most one piece is
+#      not in its correct position; `state` says where it is, and `row` and
+#      `column` say which piece it is.
+# REQ: `name` and `story` are participant-facing: what the page shows.
+# REQ: The Lean of every situation is generated from this file and
+#      templates/HundredPiecesSituation.lean.template:
+#      uv run se-explore-jigsaw generate
+# WHY: The first two situations look the same on the board. In one we
+#      still have the piece; in the other we do not.
+
+schema = "se-explore-situations-1"
+repo = "se-explore-jigsaw"
+puzzle = "Hot-Air Balloon"
+
+[[situation]]
+id = "OnePieceLost"
+name = "One piece lost"
+story = "This puzzle came with 100 pieces. We lost one piece. We have put all 99 pieces we still have in their correct positions."
+state = "lost"
+row = 4
+column = 6
+
+[[situation]]
+id = "OnePieceOnTheTable"
+name = "One piece on the table"
+story = "This puzzle came with 100 pieces. One piece is on the table. The other 99 are in their correct positions."
+state = "onTheTable"
+row = 4
+column = 6
+
+[[situation]]
+id = "AllPiecesInPlace"
+name = "All pieces in place"
+story = "This puzzle came with 100 pieces. All 100 are in their correct positions."

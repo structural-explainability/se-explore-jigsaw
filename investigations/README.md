@@ -21,12 +21,13 @@ Zoo Time (elephant, tiger, monkey, giraffe).
 
 ## 100 Pieces
 
-A traditional jigsaw. Lean decides a set of hand-picked situations,
-such as one piece gone, five gone, or ten percent gone.
+A traditional jigsaw: a hot-air balloon over rolling hills, 100 interlocking
+pieces. Lean decides a set of hand-picked situations. Specification:
+`02-hundred-pieces/HundredPieces.md`.
 
 | Page | Question | One new idea | Needs |
 | --- | --- | --- | --- |
-| HP1 | One piece was lost last year. Is the puzzle complete? Yes, No, or It depends | Same puzzle, different definitions, different answers: originally complete; complete given what is available | FP3 |
+| HP1 | Is the puzzle complete? (one piece lost, one on the table, all in place) Yes, No, or It depends | We can reason correctly and reach different conclusions: complete using all original pieces; complete using all available pieces | FP3 |
 | HP2 | How complete is complete enough? | A definition with a setting (90%? 99%?) and its edge cases | HP1 |
 | HP3 | What makes a piece correct? | "In the correct position" becomes its own definition: shape, color, makes sense (DECISIONS EXJ-D-0009, from Bruce Johnson) | FP1 |
 | HP4 | What do you mean by complete? | Designing a definition | HP1 |

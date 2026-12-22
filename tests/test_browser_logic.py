@@ -34,7 +34,7 @@ for (const row of lean.states) {
     const next = L.toggle(row.key, i);
     if (!data.states[`${row.puzzle}/${next}`]) report.unreachable.push([row.puzzle, row.key, next]);
   });
-  for (const name of ["Definition", "IsComplete", "AtLeastOnePieceIsOut"]) {
+  for (const name of ["Definition", "IsComplete", "AtLeastOnePieceIsOut", "NotAtLeastOnePieceIsOut"]) {
     report.checked += 1;
     if (shown[name] !== row[name]) report.mismatches.push([row.puzzle, row.key, name]);
   }
@@ -93,8 +93,8 @@ def report(page: str, root: Path, tmp_path_factory: pytest.TempPathFactory) -> d
 
 
 def test_every_lean_decision_is_what_the_page_shows(report: dict) -> None:
-    """For all 32 states, the page shows Lean's value of all 7 propositions."""
-    assert report["checked"] == 2 * 16 * 7
+    """For all 32 states, the page shows Lean's value of all 8 propositions."""
+    assert report["checked"] == 2 * 16 * 8
     assert report["mismatches"] == []
 
 

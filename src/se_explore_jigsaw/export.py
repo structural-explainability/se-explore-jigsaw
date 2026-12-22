@@ -12,10 +12,11 @@ import json
 from pathlib import Path
 import subprocess
 
+from . import hundred
 from .generate import KEYS, load_puzzles
 from .paths import LEAN_SOURCES, STATES
 
-SCHEMA = "se-explore-jigsaw/four-pieces-states/4"
+SCHEMA = "se-explore-jigsaw/four-pieces-states/5"
 
 
 def sha256(path: Path) -> str:
@@ -68,6 +69,7 @@ def validate(data: dict, puzzles: list[dict]) -> None:
             row["Definition"],
             row["IsComplete"],
             row["AtLeastOnePieceIsOut"],
+            row["NotAtLeastOnePieceIsOut"],
         ]
         if tuple(atoms) != pieces[row["puzzle"]] or not all(
             isinstance(v, bool) for v in decisions
@@ -75,8 +77,10 @@ def validate(data: dict, puzzles: list[dict]) -> None:
             raise ValueError(
                 f"State {row['puzzle']}/{row['key']} lacks a decision per proposition"
             )
-        if row["Definition"] != row["IsComplete"] or (
-            row["IsComplete"] == row["AtLeastOnePieceIsOut"]
+        if (
+            row["Definition"] != row["IsComplete"]
+            or (row["IsComplete"] == row["AtLeastOnePieceIsOut"])
+            or row["NotAtLeastOnePieceIsOut"] == row["AtLeastOnePieceIsOut"]
         ):
             raise ValueError(
                 f"State {row['puzzle']}/{row['key']}: the definitions disagree"
@@ -100,4 +104,5 @@ def export(root: Path) -> Path:
     # REQ: encoding = "utf-8"
     # REQ: newline = "\n"
     target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    hundred.export(root)
     return STATES

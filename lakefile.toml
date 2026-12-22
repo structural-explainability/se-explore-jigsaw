@@ -7,6 +7,7 @@
 # Run with:
 # lake build
 # lake exe four-pieces-export
+# lake exe hundred-pieces-export
 
 # ============================================================
 # === PROJECT IDENTITY ===
@@ -21,10 +22,10 @@ license = "Apache-2.0"
 # ============================================================
 # defaultTargets must include the public Lean library root.
 
-defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export"]
+defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export", "hundred-pieces-export"]
 testDriver = "SETest"
 
-# WHY: No dependencies. Four Pieces needs only core Lean,
+# WHY: No dependencies. Four Pieces and Hundred Pieces need only core Lean,
 #      which keeps builds fast for participants and contributors.
 
 # ============================================================
@@ -57,3 +58,9 @@ globs = ["SETest.Explore.Jigsaw", "SETest.Explore.Jigsaw.*"]
 [[lean_exe]]
 name = "four-pieces-export"
 root = "FourPiecesExport"
+
+# HundredPiecesExport.lean is generated: uv run se-explore-jigsaw generate
+
+[[lean_exe]]
+name = "hundred-pieces-export"
+root = "HundredPiecesExport"

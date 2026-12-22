@@ -160,7 +160,8 @@
     el("p", { class: "reasoning" }, s2, here.one);
     el("p", { class: "reasoning" }, s2, here.another);
     live.iff = el("pre", {}, s2);
-    live.iffNote = el("p", { class: "note values" }, s2);
+    live.iffNote = el("p", { class: "note" }, s2);
+    live.ways = el("div", { class: "props" }, s2);
   }
 
   // === Truth table, Lean file and source (FP2 to FP4) ===
@@ -206,8 +207,9 @@
     const nav = el("nav", { class: "series" }, app);
     for (const [dir, page] of [["back", data.nav.back], ["next", data.nav.next]]) {
       if (!page) { el("span", {}, nav); continue; }
-      const a = el("a", { class: `series-${dir}` }, nav,
-        L.fill(text.nav[dir], { title: data.nav.titles[page], n: level + 1 }));
+      const label = page === "hp1" ? text.nav.next_investigation
+        : L.fill(text.nav[dir], { title: data.nav.titles[page], n: level + 1 });
+      const a = el("a", { class: `series-${dir}` }, nav, label);
       navLinks.push([a, page]);
     }
   }
@@ -293,7 +295,10 @@
       fileInfo.setAttribute("title", L.fill(text.lean_file.file, names()));
       const columns = [[L.fill(text.truth_table.every, names()), (row) => row.Definition]];
       if (level === 3) columns.push([L.fill(here.all, names()), (row) => row.IsComplete]);
-      if (level === 4) columns.push([here.some_out, (row) => row.AtLeastOnePieceIsOut]);
+      if (level === 4) {
+        columns.push([here.some_out, (row) => row.AtLeastOnePieceIsOut]);
+        columns.push([here.none_out_column, (row) => row.NotAtLeastOnePieceIsOut]);
+      }
       table.replaceChildren();
       const headRow = el("tr", {}, el("thead", {}, table));
       for (const piece of puzzle.pieces) el("th", { scope: "col" }, headRow, piece.label);
@@ -359,8 +364,19 @@
     }
     if (live.someNote) live.someNote.replaceChildren(L.fill(here.note1, names()) + " ", valueChip(row.AtLeastOnePieceIsOut));
     if (live.iffNote) {
-      live.iffNote.replaceChildren(L.fill(here.note2, names()) + " ",
-        here.complete + " ", valueChip(row.IsComplete), "  ", here.some_out + " ", valueChip(row.AtLeastOnePieceIsOut));
+      live.iffNote.textContent = L.fill(here.note2, names());
+      // WHY: Both sides of the ↔, each with Lean's own decision, so the
+      //      agreement is visible whether or not the puzzle is complete.
+      live.ways.replaceChildren(...[
+        [here.every_in, `IsComplete ${puzzle.value}`, row.IsComplete],
+        [here.none_out, `¬ AtLeastOnePieceIsOut ${puzzle.value}`, row.NotAtLeastOnePieceIsOut],
+      ].map(([english, lean, value]) => {
+        const r = el("div", { class: "prop-row" });
+        el("span", {}, r, english);
+        el("code", {}, r, lean);
+        el("span", { class: "def-value" }, r).appendChild(valueChip(value));
+        return r;
+      }));
     }
     if (live.yes) live.yes.setAttribute("href", linkTo(data.nav.next));
     for (const [a, page] of navLinks) a.setAttribute("href", linkTo(page));

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is the puzzle complete? · Hundred Pieces · SE Explore: Jigsaw</title>
+<script>
+/* Light, dark or system: the page's own choice if the reader made one,
+   otherwise the documentation site's stored choice, otherwise the system. */
+(function () {
+  var OWN = "se-explore-jigsaw.theme";
+  function own() {
+    try {
+      var v = localStorage.getItem(OWN);
+      return v === "light" || v === "dark" || v === "system" ? v : null;
+    } catch (e) { return null; }
+  }
+  function site() {
+    try {
+      var key = null, len = -1;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.slice(-10) === ".__palette") {
+          var root = k.slice(0, -10);
+          if (location.pathname.indexOf(root) === 0 && root.length > len) { key = k; len = root.length; }
+        }
+      }
+      if (!key) return null;
+      var c = (JSON.parse(localStorage.getItem(key)) || {}).color || {};
+      if (c.media === "(prefers-color-scheme)") return null;
+      return c.scheme === "slate" ? "dark" : c.scheme === "default" ? "light" : null;
+    } catch (e) { return null; }
+  }
+  function choice() {
+    var o = own();
+    if (o) return o;
+    return site() || "system";
+  }
+  function apply() {
+    var t = choice(), r = document.documentElement;
+    if (t === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    document.dispatchEvent(new Event("jigsaw-theme"));
+  }
+  window.JigsawTheme = {
+    get: choice,
+    set: function (t) { try { localStorage.setItem(OWN, t); } catch (e) {} apply(); },
+  };
+  apply();
+  window.addEventListener("storage", apply);
+})();
+</script>
+<style>
+/* explore.css: SE Explore visual language.
+ *
+ * Tokens follow the MathOps pages (surface, page, text, grid, series-1
+ * blue, series-2 orange) so Explore and MathOps read as one family.
+ * REQ: Green marks available user actions only. It never marks a value,
+ *      a definition or an answer as right.
+ * REQ: True and False are words with fixed marks (filled, outlined),
+ *      never green and red.
+ */
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f3f4f6; --page: #f9f9f9;
+  --text-primary: #191919; --text-secondary: #5f5f5f;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --wash: rgba(37,125,224,0.08);
+  --action: #1f883d; --action-hover: #1a7f37; --action-ink: #ffffff;
+  --action-soft: rgba(31,136,61,0.12);
+  --board: #eef1ec; --out-bg: #f1ede6;
+  --chip-bg: rgba(255,255,255,0.92); --chip-ink: #1f2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #a3a3a3;
+    --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+    --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+    --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+    --action-soft: rgba(46,160,67,0.18);
+    --board: #1d231e; --out-bg: #231f1a;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+  --text-primary: #efefef; --text-secondary: #a3a3a3;
+  --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+  --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+  --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+  --action-soft: rgba(46,160,67,0.18);
+  --board: #1d231e; --out-bg: #231f1a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.art-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 20px clamp(12px, 3vw, 32px) 32px;
+  line-height: 1.5; font-size: 15px;
+}
+.viz-root > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+h1 { font-size: clamp(26px, 4vw, 36px); margin: 4px 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+/* WHY: Show Lean exactly as written: no ligatures turning != into ≠. */
+code, pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* === Header === */
+.kicker { margin: 0; display: flex; gap: 10px; color: var(--text-secondary);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.kicker span + span::before { content: "/"; margin-right: 10px; color: var(--axis); }
+.definition-used { margin: 0 0 18px; color: var(--text-secondary); font-size: 16px; max-width: 760px; }
+
+/* === Layout === */
+/* WHY: The answer sits under the puzzle, so a participant can move a piece
+ *      and answer without scrolling; the definition gets the wide column
+ *      so its Lean reads line for line beside the English. */
+.layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-areas: "puzzle definition" "answer definition"; gap: 14px 18px; align-items: start; }
+.stage { grid-area: puzzle; }
+.definition { grid-area: definition; }
+.answer { grid-area: answer; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "puzzle" "definition" "answer"; }
+}
+.stage, .card, .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; }
+.stage { padding: 14px 16px; }
+.card { padding: 14px 16px; }
+.hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; text-align: center; }
+
+/* === Puzzle: a wooden board with four cut-outs === */
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.chooser { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.chooser select { font: inherit; font-size: 15px; color: var(--text-primary); background: var(--surface-1);
+  border: 1.5px solid var(--action); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.chooser select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.puzzle-svg { width: 100%; height: auto; display: block; user-select: none; }
+.board { fill: #d8b47e; stroke: #a8875a; stroke-width: 2; }
+.out-area { fill: var(--out-bg); stroke: var(--axis); stroke-width: 1; stroke-dasharray: 6 4; }
+.area-label { fill: var(--text-secondary); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.recess-outline { fill: none; stroke: #6e5232; stroke-width: 3; }
+.recess-fill { fill: #a9844f; }
+.recess { outline: none; }
+/* WHY: An empty cut-out is a place the participant can put a piece back. */
+.recess.empty { cursor: pointer; }
+.recess.empty .recess-outline { stroke: var(--action); stroke-dasharray: 5 4; }
+.recess:focus-visible .recess-outline { stroke: var(--series-1); stroke-width: 4; stroke-dasharray: none; }
+.piece, .piece-label { transform-box: view-box; transform-origin: 0 0;
+  transition: transform 320ms cubic-bezier(.2,.8,.3,1); }
+.piece { cursor: pointer; outline: none; }
+/* WHY: Green outlines what can be clicked. The outline sits under the fill,
+ *      so only its outer edge shows, even for shapes made of several parts. */
+.piece-outline { fill: var(--action); stroke: var(--action); stroke-width: 3.5; }
+.piece:hover .piece-outline { stroke-width: 6; }
+.piece:focus-visible .piece-outline { fill: var(--series-1); stroke: var(--series-1); stroke-width: 7; }
+.peg { fill: #f1dfbf; stroke: #a8875a; stroke-width: 1.5; }
+.piece-label { pointer-events: none; }
+.piece-label rect { fill: var(--chip-bg); stroke: rgba(20,30,40,0.25); }
+.piece-label text { fill: var(--chip-ink); font-size: 12.5px; font-weight: 600; }
+
+/* === Values: True filled, False outlined; never green or red === */
+.value { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px;
+  border: 1.5px solid var(--text-primary); min-width: 58px; text-align: center; }
+.value-true { background: var(--text-primary); color: var(--page); }
+.value-false { background: transparent; color: var(--text-primary); }
+
+/* === Definition === */
+.def-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) 64px;
+  gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); }
+.def-columns { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.def-head { border-top: 0; font-weight: 600; }
+.def-en { font-size: 15.5px; }
+/* WHY: Lean may wrap at a space on narrow screens, never inside a name. */
+.def-lean { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; overflow-wrap: normal; }
+.def-lean.indent { padding-left: 2ch; }
+.def-value { justify-self: end; }
+@media (max-width: 560px) {
+  .def-row { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 2px; }
+  .def-row .def-lean { grid-column: 1; grid-row: 2; }
+  .def-columns > span:first-child { display: none; }
+}
+
+/* === Answer: green means "you can do this" === */
+.prompt { margin: 0 0 10px; font-size: 17px; font-weight: 600; text-align: center; }
+.choices { display: flex; gap: 12px; justify-content: center; }
+button { font: inherit; cursor: pointer; border-radius: 6px; }
+.choice { min-width: 110px; padding: 7px 18px; font-weight: 600; font-size: 16px;
+  background: var(--surface-1); color: var(--action); border: 1.5px solid var(--action); }
+.choice:hover { background: var(--action-soft); }
+.choice.chosen { background: var(--action); color: var(--action-ink); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.result { margin: 14px 0 0; min-height: 1.5em; font-size: 16px; text-align: center; }
+
+/* === Panels === */
+.panel { margin-top: 14px; padding: 10px 16px; }
+.panel summary { cursor: pointer; font-weight: 600; }
+.note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { text-align: center; padding: 4px 10px; border-bottom: 1px solid var(--grid); }
+thead th { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.truth .every { border-left: 2px solid var(--grid); }
+.truth tr.current td { background: var(--wash); }
+.truth tr.current td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+.step pre, dialog.lean-file pre { margin: 6px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
+.source { margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.source summary { cursor: pointer; font-size: 13px; }
+.source p { margin: 2px 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece, .piece-label { transition: none; }
+}
+
+/* === Lean file: the ⓘ button and its dialog === */
+.lean-head { display: inline-flex; align-items: center; gap: 0.4rem; }
+.info {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; padding: 0;
+  font: 700 0.85rem/1 Georgia, "Times New Roman", serif; text-transform: none;
+  color: var(--action); background: none; border: 1.5px solid var(--action);
+  border-radius: 999px; cursor: pointer;
+}
+.info:hover, .info:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file {
+  width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+  padding: 1rem 1.25rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+dialog.lean-file::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.close {
+  font: inherit; padding: 0.3rem 0.9rem; cursor: pointer; color: var(--action);
+  background: none; border: 1.5px solid var(--action); border-radius: 8px;
+}
+.close:hover, .close:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file pre { overflow-x: auto; }
+
+/* === The Lean, step by step === */
+.step { padding: 0.75rem 0; border-top: 1px solid var(--grid); }
+.step:first-of-type { border-top: none; }
+.step-number { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.step h2 { margin: 0.15rem 0 0.4rem; font-size: 1.05rem; }
+.prop-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 0.75rem; align-items: center; padding: 0.35rem 0; border-top: 1px solid var(--border);
+}
+.prop-row code { word-break: keep-all; }
+.note .value { margin-left: 0.25rem; }
+
+/* === The Lean column: off until the reader says Yes === */
+.definition:not(.show-lean) .def-lean,
+.definition:not(.show-lean) .lean-head { display: none; }
+.definition:not(.show-lean) .def-row { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* === Yes (green, the encouraged choice) and No (quiet) === */
+.learn-question { font-weight: 600; margin-top: 14px !important; }
+.learn-choices { display: flex; gap: 10px; margin: 4px 0 8px; }
+.learn-yes, .learn-no { font: inherit; font-size: 15px; font-weight: 600; padding: 6px 22px; border-radius: 8px; cursor: pointer; }
+.learn-yes { color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action); }
+.learn-yes:hover, .learn-yes:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.learn-no { color: var(--text-secondary); background: none; border: 1.5px solid var(--axis); }
+.learn-no:hover, .learn-no:focus-visible { color: var(--text-primary); border-color: var(--text-secondary); }
+.learn-yes[aria-pressed="true"], .learn-no[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grid); }
+.learn-note { color: var(--text-secondary); font-size: 14px !important; }
+.panel[hidden], .step [hidden] { display: none; }
+
+/* === Introducing Lean === */
+.lean-intro { margin-top: 10px; }
+.lean-intro p { max-width: 760px; margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
+.file-row { display: flex; align-items: center; gap: 0.5rem; margin: 6px 0 4px; font-size: 14px; }
+
+/* === Light / dark / system toggle === */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top-row .kicker { margin: 0; }
+.theme-toggle {
+  font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; cursor: pointer; white-space: nowrap;
+  color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
+
+/* === FP2 to FP4: the steps below the activity === */
+.lead { margin: -8px 0 18px; font-size: 16px; max-width: 760px; }
+.lesson { padding: 6px 16px 12px; }
+.lesson .step:first-child { border-top: none; }
+.join {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+  color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action);
+}
+.join:hover, .join:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.pair pre { margin: 0; }
+.hl { background: var(--wash); border-radius: 3px; }
+.blank { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.values code { margin-left: 0.4rem; }
+.reasoning { margin: 4px 0; font-size: 15.5px; }
+
+/* === Back and next === */
+.series { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 600; }
+.series a { color: var(--action); text-decoration: none; border: 1.5px solid var(--action); border-radius: 8px; padding: 6px 14px; }
+.series a:hover, .series a:focus-visible { background: var(--action); color: var(--action-ink); }
+.learn-yes { text-decoration: none; display: inline-block; }
+
+/* === Hundred Pieces === */
+.story { color: var(--text-primary); }
+.hp-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+.hp-layout .stage, .hp-layout .answer { grid-area: auto; }
+.hp-layout .stage { position: sticky; top: 8px; }
+.hp-side { display: grid; gap: 12px; }
+.hp-side .lead { margin: 4px 0 0; font-size: 15px; }
+@media (max-width: 900px) { .hp-layout .stage { position: static; } }
+@media (max-width: 900px) { .hp-layout { grid-template-columns: minmax(0, 1fr); } }
+.hp-layout .choices { flex-wrap: wrap; }
+.hp-layout .choice { min-width: 92px; }
+.hp-slot { fill: #a9844f; stroke: #6e5232; stroke-width: 1; }
+.hp-edge { fill: none; stroke: rgb(0 0 0 / 0.28); stroke-width: 0.8; }
+.hp-lost path { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+.hp-note { fill: var(--text-secondary); font-size: 13px; }
+/* WHY: Blue outlines the collection a definition reasons about; green stays
+ *      for what the participant can press. */
+.hp-highlight path { fill: none; stroke: var(--series-1); stroke-width: 2.6; }
+.hp-dim { opacity: 0.28; }
+.hp-defs h2 { margin-top: 4px; }
+.hp-def-grid { display: grid; gap: 12px; }
+.hp-def { background: var(--surface-1); }
+.hp-def.showing { box-shadow: inset 0 0 0 2px var(--series-1); }
+.hp-def h3 { margin: 0 0 4px; font-size: 16px; }
+.hp-english { margin: 0 0 8px; font-size: 15.5px; }
+.hp-count-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.hp-count { font-weight: 600; }
+.show { font: inherit; font-size: 13.5px; font-weight: 600; padding: 3px 12px; border-radius: 999px;
+  color: var(--action); background: none; border: 1.5px solid var(--action); }
+.show:hover, .show:focus-visible, .show[aria-pressed="true"] { background: var(--action); color: var(--action-ink); }
+.prompt.small { font-size: 15px; }
+.same-board { font-size: 14.5px; }
+.lesson-title { font-size: 17px; margin: 8px 0 0; }
+.truth td.left { text-align: left; }
+
+</style>
+</head>
+<body>
+<div id="app" class="viz-root"></div>
+<noscript><p>This investigation needs JavaScript to move the pieces.</p></noscript>
+<script type="application/json" id="explore-data">{"page":"hp1","text":{"page":{"title":"Four Pieces · SE Explore: Jigsaw","kicker":"SE Explore · Jigsaw","investigation":"Four Pieces"},"theme":{"label":"Theme","system":"System","light":"Light","dark":"Dark","aria":"Theme: {theme}. Press to change."},"answer":{"true":"True","false":"False"},"lean_file":{"file_note":"Lean checks every line of this file whenever the project is built.","close":"Close"},"source":{"label":"Where the True and False come from","file":"Data: {file}","sha":"SHA-256: {sha}"},"here":{"investigation":"Hundred Pieces","part":"Part 1","title":"Is the puzzle complete?","situation":"Situation","board_aria":"The Hot-Air Balloon puzzle: 100 pieces, 10 rows of 10.","table":"On the table","lost":"Lost","lost_note":"We know this piece is lost.","none":"None","hint":"The board stays the same while you compare definitions. Choose another situation to see another board.","prompt":"Is the puzzle complete? Your answer:","yes":"Yes","no":"No","depends":"It depends","yes_note":"Yes is a reasonable place to start. You may mean that every piece we have is in its correct position.","no_note":"No is a reasonable place to start. You may mean that a complete puzzle has all of its pieces in their correct positions.","depends_note":"It depends is a reasonable place to start. You may mean that we first need to agree on what complete means.","then":"Each of these is a reasonable way to mean complete. Here are two definitions, said exactly. Under each one, the puzzle is complete or it is not: True or False.","definitions_title":"Two definitions","original_name":"Complete using all original pieces","original_english":"For all pieces in the original pieces, the piece is in the correct position.","original_count":"Original pieces: {n}","available_name":"Complete using all available pieces","available_english":"For all pieces in the available pieces, the piece is in the correct position.","available_count":"Available pieces: {n}","show":"Show these pieces","shown":"Showing these pieces","predict":"Under this definition, is the puzzle complete? Your prediction:","agree":"You predicted {prediction}. Lean also decides {value}, because {reason}.","differ":"You predicted {prediction}. Lean decides {value}, because {reason}.","reason_all":"all {n} {collection} pieces are in their correct positions","reason_one":"the piece for row {row}, column {column} is one of the {collection} pieces, and it is {where}","original_word":"original","available_word":"available","where_lost":"lost","where_onTheTable":"on the table","same_board":"The board has not changed. Only the definition has.","file":"Show the Lean file for this situation","file_link":"The Lean file for this situation","file_title":"The Lean file for {situation}","decided":"Lean decided every True and False, and where every piece is, in all {count} situations. This page only looks them up.","lean_title":"In Lean","step1":"1 · Two definitions","head1":"Only the collection of pieces changes","note1":"The predicate is the same. For all is the same. The puzzle is the same. Only the collection of pieces each definition reasons about changes: originalPieces or availablePieces.","step2":"2 · The available pieces","head2":"The original pieces that are not lost","note2":"filter keeps the original pieces whose state is not lost. != is how Lean writes is not. A piece on the table is still available.","situations_title":"Situations","situations_note":"Lean decided every True and False. The highlighted row is the situation shown.","in_place":"In place","on_table":"On the table","lost_column":"Lost","original_column":"Using original pieces","available_column":"Using available pieces"},"back":"Back: {title}"},"nav":{"back":"four-pieces-4.html","back_title":"Is at least one piece out?"},"situations":[{"id":"OnePieceLost","name":"One piece lost","story":"This puzzle came with 100 pieces. We lost one piece. We have put all 99 pieces we still have in their correct positions.","path":"SE/Explore/Jigsaw/HundredPieces/OnePieceLost.lean","file":"/-\nHot-Air Balloon: One piece lost\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.HundredPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.HundredPieces.OnePieceLost\n\n-- The puzzle came with 100 original pieces, one for each position:\n-- 10 rows and 10 columns.\n-- Every piece is in its correct position except the piece for row 4, column 6, which is lost.\ndef hotAirBalloon : Puzzle :=\n  { originalPieces := Position.all.map fun position =>\n      if position = { row := 4, column := 6 } then pieceLost position\n      else pieceInItsPlace position }\n\n-- The original pieces: all 100, wherever they are.\nexample : hotAirBalloon.originalPieces.length = 100 := by decide\n\n-- The available pieces: the original pieces that are not lost.\nexample : hotAirBalloon.availablePieces.length = 99 := by decide\n\n-- Complete using all original pieces means:\n-- for all pieces in the original pieces, the piece is in the correct position.\n-- Complete using all available pieces means:\n-- for all pieces in the available pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n-- ¬ is how Lean writes \"it is not the case that\".\n\n-- Lean checks both answers for this situation.\nexample : ¬ IsCompleteUsingOriginalPieces hotAirBalloon := by decide\nexample : IsCompleteUsingAvailablePieces hotAirBalloon := by decide\n\nend SE.Explore.Jigsaw.HundredPieces.OnePieceLost\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/HundredPiecesSituation.lean.template. Do not edit.\n","IsCompleteUsingOriginalPieces":false,"IsCompleteUsingAvailablePieces":true,"originalPieces":100,"availablePieces":99,"pieces":[[1,1,"inItsCorrectPosition",true,true],[1,2,"inItsCorrectPosition",true,true],[1,3,"inItsCorrectPosition",true,true],[1,4,"inItsCorrectPosition",true,true],[1,5,"inItsCorrectPosition",true,true],[1,6,"inItsCorrectPosition",true,true],[1,7,"inItsCorrectPosition",true,true],[1,8,"inItsCorrectPosition",true,true],[1,9,"inItsCorrectPosition",true,true],[1,10,"inItsCorrectPosition",true,true],[2,1,"inItsCorrectPosition",true,true],[2,2,"inItsCorrectPosition",true,true],[2,3,"inItsCorrectPosition",true,true],[2,4,"inItsCorrectPosition",true,true],[2,5,"inItsCorrectPosition",true,true],[2,6,"inItsCorrectPosition",true,true],[2,7,"inItsCorrectPosition",true,true],[2,8,"inItsCorrectPosition",true,true],[2,9,"inItsCorrectPosition",true,true],[2,10,"inItsCorrectPosition",true,true],[3,1,"inItsCorrectPosition",true,true],[3,2,"inItsCorrectPosition",true,true],[3,3,"inItsCorrectPosition",true,true],[3,4,"inItsCorrectPosition",true,true],[3,5,"inItsCorrectPosition",true,true],[3,6,"inItsCorrectPosition",true,true],[3,7,"inItsCorrectPosition",true,true],[3,8,"inItsCorrectPosition",true,true],[3,9,"inItsCorrectPosition",true,true],[3,10,"inItsCorrectPosition",true,true],[4,1,"inItsCorrectPosition",true,true],[4,2,"inItsCorrectPosition",true,true],[4,3,"inItsCorrectPosition",true,true],[4,4,"inItsCorrectPosition",true,true],[4,5,"inItsCorrectPosition",true,true],[4,6,"lost",false,false],[4,7,"inItsCorrectPosition",true,true],[4,8,"inItsCorrectPosition",true,true],[4,9,"inItsCorrectPosition",true,true],[4,10,"inItsCorrectPosition",true,true],[5,1,"inItsCorrectPosition",true,true],[5,2,"inItsCorrectPosition",true,true],[5,3,"inItsCorrectPosition",true,true],[5,4,"inItsCorrectPosition",true,true],[5,5,"inItsCorrectPosition",true,true],[5,6,"inItsCorrectPosition",true,true],[5,7,"inItsCorrectPosition",true,true],[5,8,"inItsCorrectPosition",true,true],[5,9,"inItsCorrectPosition",true,true],[5,10,"inItsCorrectPosition",true,true],[6,1,"inItsCorrectPosition",true,true],[6,2,"inItsCorrectPosition",true,true],[6,3,"inItsCorrectPosition",true,true],[6,4,"inItsCorrectPosition",true,true],[6,5,"inItsCorrectPosition",true,true],[6,6,"inItsCorrectPosition",true,true],[6,7,"inItsCorrectPosition",true,true],[6,8,"inItsCorrectPosition",true,true],[6,9,"inItsCorrectPosition",true,true],[6,10,"inItsCorrectPosition",true,true],[7,1,"inItsCorrectPosition",true,true],[7,2,"inItsCorrectPosition",true,true],[7,3,"inItsCorrectPosition",true,true],[7,4,"inItsCorrectPosition",true,true],[7,5,"inItsCorrectPosition",true,true],[7,6,"inItsCorrectPosition",true,true],[7,7,"inItsCorrectPosition",true,true],[7,8,"inItsCorrectPosition",true,true],[7,9,"inItsCorrectPosition",true,true],[7,10,"inItsCorrectPosition",true,true],[8,1,"inItsCorrectPosition",true,true],[8,2,"inItsCorrectPosition",true,true],[8,3,"inItsCorrectPosition",true,true],[8,4,"inItsCorrectPosition",true,true],[8,5,"inItsCorrectPosition",true,true],[8,6,"inItsCorrectPosition",true,true],[8,7,"inItsCorrectPosition",true,true],[8,8,"inItsCorrectPosition",true,true],[8,9,"inItsCorrectPosition",true,true],[8,10,"inItsCorrectPosition",true,true],[9,1,"inItsCorrectPosition",true,true],[9,2,"inItsCorrectPosition",true,true],[9,3,"inItsCorrectPosition",true,true],[9,4,"inItsCorrectPosition",true,true],[9,5,"inItsCorrectPosition",true,true],[9,6,"inItsCorrectPosition",true,true],[9,7,"inItsCorrectPosition",true,true],[9,8,"inItsCorrectPosition",true,true],[9,9,"inItsCorrectPosition",true,true],[9,10,"inItsCorrectPosition",true,true],[10,1,"inItsCorrectPosition",true,true],[10,2,"inItsCorrectPosition",true,true],[10,3,"inItsCorrectPosition",true,true],[10,4,"inItsCorrectPosition",true,true],[10,5,"inItsCorrectPosition",true,true],[10,6,"inItsCorrectPosition",true,true],[10,7,"inItsCorrectPosition",true,true],[10,8,"inItsCorrectPosition",true,true],[10,9,"inItsCorrectPosition",true,true],[10,10,"inItsCorrectPosition",true,true]]},{"id":"OnePieceOnTheTable","name":"One piece on the table","story":"This puzzle came with 100 pieces. One piece is on the table. The other 99 are in their correct positions.","path":"SE/Explore/Jigsaw/HundredPieces/OnePieceOnTheTable.lean","file":"/-\nHot-Air Balloon: One piece on the table\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.HundredPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.HundredPieces.OnePieceOnTheTable\n\n-- The puzzle came with 100 original pieces, one for each position:\n-- 10 rows and 10 columns.\n-- Every piece is in its correct position except the piece for row 4, column 6, which is on the table.\ndef hotAirBalloon : Puzzle :=\n  { originalPieces := Position.all.map fun position =>\n      if position = { row := 4, column := 6 } then pieceOnTheTable position\n      else pieceInItsPlace position }\n\n-- The original pieces: all 100, wherever they are.\nexample : hotAirBalloon.originalPieces.length = 100 := by decide\n\n-- The available pieces: the original pieces that are not lost.\nexample : hotAirBalloon.availablePieces.length = 100 := by decide\n\n-- Complete using all original pieces means:\n-- for all pieces in the original pieces, the piece is in the correct position.\n-- Complete using all available pieces means:\n-- for all pieces in the available pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n-- ¬ is how Lean writes \"it is not the case that\".\n\n-- Lean checks both answers for this situation.\nexample : ¬ IsCompleteUsingOriginalPieces hotAirBalloon := by decide\nexample : ¬ IsCompleteUsingAvailablePieces hotAirBalloon := by decide\n\nend SE.Explore.Jigsaw.HundredPieces.OnePieceOnTheTable\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/HundredPiecesSituation.lean.template. Do not edit.\n","IsCompleteUsingOriginalPieces":false,"IsCompleteUsingAvailablePieces":false,"originalPieces":100,"availablePieces":100,"pieces":[[1,1,"inItsCorrectPosition",true,true],[1,2,"inItsCorrectPosition",true,true],[1,3,"inItsCorrectPosition",true,true],[1,4,"inItsCorrectPosition",true,true],[1,5,"inItsCorrectPosition",true,true],[1,6,"inItsCorrectPosition",true,true],[1,7,"inItsCorrectPosition",true,true],[1,8,"inItsCorrectPosition",true,true],[1,9,"inItsCorrectPosition",true,true],[1,10,"inItsCorrectPosition",true,true],[2,1,"inItsCorrectPosition",true,true],[2,2,"inItsCorrectPosition",true,true],[2,3,"inItsCorrectPosition",true,true],[2,4,"inItsCorrectPosition",true,true],[2,5,"inItsCorrectPosition",true,true],[2,6,"inItsCorrectPosition",true,true],[2,7,"inItsCorrectPosition",true,true],[2,8,"inItsCorrectPosition",true,true],[2,9,"inItsCorrectPosition",true,true],[2,10,"inItsCorrectPosition",true,true],[3,1,"inItsCorrectPosition",true,true],[3,2,"inItsCorrectPosition",true,true],[3,3,"inItsCorrectPosition",true,true],[3,4,"inItsCorrectPosition",true,true],[3,5,"inItsCorrectPosition",true,true],[3,6,"inItsCorrectPosition",true,true],[3,7,"inItsCorrectPosition",true,true],[3,8,"inItsCorrectPosition",true,true],[3,9,"inItsCorrectPosition",true,true],[3,10,"inItsCorrectPosition",true,true],[4,1,"inItsCorrectPosition",true,true],[4,2,"inItsCorrectPosition",true,true],[4,3,"inItsCorrectPosition",true,true],[4,4,"inItsCorrectPosition",true,true],[4,5,"inItsCorrectPosition",true,true],[4,6,"onTheTable",false,true],[4,7,"inItsCorrectPosition",true,true],[4,8,"inItsCorrectPosition",true,true],[4,9,"inItsCorrectPosition",true,true],[4,10,"inItsCorrectPosition",true,true],[5,1,"inItsCorrectPosition",true,true],[5,2,"inItsCorrectPosition",true,true],[5,3,"inItsCorrectPosition",true,true],[5,4,"inItsCorrectPosition",true,true],[5,5,"inItsCorrectPosition",true,true],[5,6,"inItsCorrectPosition",true,true],[5,7,"inItsCorrectPosition",true,true],[5,8,"inItsCorrectPosition",true,true],[5,9,"inItsCorrectPosition",true,true],[5,10,"inItsCorrectPosition",true,true],[6,1,"inItsCorrectPosition",true,true],[6,2,"inItsCorrectPosition",true,true],[6,3,"inItsCorrectPosition",true,true],[6,4,"inItsCorrectPosition",true,true],[6,5,"inItsCorrectPosition",true,true],[6,6,"inItsCorrectPosition",true,true],[6,7,"inItsCorrectPosition",true,true],[6,8,"inItsCorrectPosition",true,true],[6,9,"inItsCorrectPosition",true,true],[6,10,"inItsCorrectPosition",true,true],[7,1,"inItsCorrectPosition",true,true],[7,2,"inItsCorrectPosition",true,true],[7,3,"inItsCorrectPosition",true,true],[7,4,"inItsCorrectPosition",true,true],[7,5,"inItsCorrectPosition",true,true],[7,6,"inItsCorrectPosition",true,true],[7,7,"inItsCorrectPosition",true,true],[7,8,"inItsCorrectPosition",true,true],[7,9,"inItsCorrectPosition",true,true],[7,10,"inItsCorrectPosition",true,true],[8,1,"inItsCorrectPosition",true,true],[8,2,"inItsCorrectPosition",true,true],[8,3,"inItsCorrectPosition",true,true],[8,4,"inItsCorrectPosition",true,true],[8,5,"inItsCorrectPosition",true,true],[8,6,"inItsCorrectPosition",true,true],[8,7,"inItsCorrectPosition",true,true],[8,8,"inItsCorrectPosition",true,true],[8,9,"inItsCorrectPosition",true,true],[8,10,"inItsCorrectPosition",true,true],[9,1,"inItsCorrectPosition",true,true],[9,2,"inItsCorrectPosition",true,true],[9,3,"inItsCorrectPosition",true,true],[9,4,"inItsCorrectPosition",true,true],[9,5,"inItsCorrectPosition",true,true],[9,6,"inItsCorrectPosition",true,true],[9,7,"inItsCorrectPosition",true,true],[9,8,"inItsCorrectPosition",true,true],[9,9,"inItsCorrectPosition",true,true],[9,10,"inItsCorrectPosition",true,true],[10,1,"inItsCorrectPosition",true,true],[10,2,"inItsCorrectPosition",true,true],[10,3,"inItsCorrectPosition",true,true],[10,4,"inItsCorrectPosition",true,true],[10,5,"inItsCorrectPosition",true,true],[10,6,"inItsCorrectPosition",true,true],[10,7,"inItsCorrectPosition",true,true],[10,8,"inItsCorrectPosition",true,true],[10,9,"inItsCorrectPosition",true,true],[10,10,"inItsCorrectPosition",true,true]]},{"id":"AllPiecesInPlace","name":"All pieces in place","story":"This puzzle came with 100 pieces. All 100 are in their correct positions.","path":"SE/Explore/Jigsaw/HundredPieces/AllPiecesInPlace.lean","file":"/-\nHot-Air Balloon: All pieces in place\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.HundredPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.HundredPieces.AllPiecesInPlace\n\n-- The puzzle came with 100 original pieces, one for each position:\n-- 10 rows and 10 columns.\n-- Every piece is in its correct position.\ndef hotAirBalloon : Puzzle :=\n  { originalPieces := Position.all.map pieceInItsPlace }\n\n-- The original pieces: all 100, wherever they are.\nexample : hotAirBalloon.originalPieces.length = 100 := by decide\n\n-- The available pieces: the original pieces that are not lost.\nexample : hotAirBalloon.availablePieces.length = 100 := by decide\n\n-- Complete using all original pieces means:\n-- for all pieces in the original pieces, the piece is in the correct position.\n-- Complete using all available pieces means:\n-- for all pieces in the available pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n-- ¬ is how Lean writes \"it is not the case that\".\n\n-- Lean checks both answers for this situation.\nexample : IsCompleteUsingOriginalPieces hotAirBalloon := by decide\nexample : IsCompleteUsingAvailablePieces hotAirBalloon := by decide\n\nend SE.Explore.Jigsaw.HundredPieces.AllPiecesInPlace\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/HundredPiecesSituation.lean.template. Do not edit.\n","IsCompleteUsingOriginalPieces":true,"IsCompleteUsingAvailablePieces":true,"originalPieces":100,"availablePieces":100,"pieces":[[1,1,"inItsCorrectPosition",true,true],[1,2,"inItsCorrectPosition",true,true],[1,3,"inItsCorrectPosition",true,true],[1,4,"inItsCorrectPosition",true,true],[1,5,"inItsCorrectPosition",true,true],[1,6,"inItsCorrectPosition",true,true],[1,7,"inItsCorrectPosition",true,true],[1,8,"inItsCorrectPosition",true,true],[1,9,"inItsCorrectPosition",true,true],[1,10,"inItsCorrectPosition",true,true],[2,1,"inItsCorrectPosition",true,true],[2,2,"inItsCorrectPosition",true,true],[2,3,"inItsCorrectPosition",true,true],[2,4,"inItsCorrectPosition",true,true],[2,5,"inItsCorrectPosition",true,true],[2,6,"inItsCorrectPosition",true,true],[2,7,"inItsCorrectPosition",true,true],[2,8,"inItsCorrectPosition",true,true],[2,9,"inItsCorrectPosition",true,true],[2,10,"inItsCorrectPosition",true,true],[3,1,"inItsCorrectPosition",true,true],[3,2,"inItsCorrectPosition",true,true],[3,3,"inItsCorrectPosition",true,true],[3,4,"inItsCorrectPosition",true,true],[3,5,"inItsCorrectPosition",true,true],[3,6,"inItsCorrectPosition",true,true],[3,7,"inItsCorrectPosition",true,true],[3,8,"inItsCorrectPosition",true,true],[3,9,"inItsCorrectPosition",true,true],[3,10,"inItsCorrectPosition",true,true],[4,1,"inItsCorrectPosition",true,true],[4,2,"inItsCorrectPosition",true,true],[4,3,"inItsCorrectPosition",true,true],[4,4,"inItsCorrectPosition",true,true],[4,5,"inItsCorrectPosition",true,true],[4,6,"inItsCorrectPosition",true,true],[4,7,"inItsCorrectPosition",true,true],[4,8,"inItsCorrectPosition",true,true],[4,9,"inItsCorrectPosition",true,true],[4,10,"inItsCorrectPosition",true,true],[5,1,"inItsCorrectPosition",true,true],[5,2,"inItsCorrectPosition",true,true],[5,3,"inItsCorrectPosition",true,true],[5,4,"inItsCorrectPosition",true,true],[5,5,"inItsCorrectPosition",true,true],[5,6,"inItsCorrectPosition",true,true],[5,7,"inItsCorrectPosition",true,true],[5,8,"inItsCorrectPosition",true,true],[5,9,"inItsCorrectPosition",true,true],[5,10,"inItsCorrectPosition",true,true],[6,1,"inItsCorrectPosition",true,true],[6,2,"inItsCorrectPosition",true,true],[6,3,"inItsCorrectPosition",true,true],[6,4,"inItsCorrectPosition",true,true],[6,5,"inItsCorrectPosition",true,true],[6,6,"inItsCorrectPosition",true,true],[6,7,"inItsCorrectPosition",true,true],[6,8,"inItsCorrectPosition",true,true],[6,9,"inItsCorrectPosition",true,true],[6,10,"inItsCorrectPosition",true,true],[7,1,"inItsCorrectPosition",true,true],[7,2,"inItsCorrectPosition",true,true],[7,3,"inItsCorrectPosition",true,true],[7,4,"inItsCorrectPosition",true,true],[7,5,"inItsCorrectPosition",true,true],[7,6,"inItsCorrectPosition",true,true],[7,7,"inItsCorrectPosition",true,true],[7,8,"inItsCorrectPosition",true,true],[7,9,"inItsCorrectPosition",true,true],[7,10,"inItsCorrectPosition",true,true],[8,1,"inItsCorrectPosition",true,true],[8,2,"inItsCorrectPosition",true,true],[8,3,"inItsCorrectPosition",true,true],[8,4,"inItsCorrectPosition",true,true],[8,5,"inItsCorrectPosition",true,true],[8,6,"inItsCorrectPosition",true,true],[8,7,"inItsCorrectPosition",true,true],[8,8,"inItsCorrectPosition",true,true],[8,9,"inItsCorrectPosition",true,true],[8,10,"inItsCorrectPosition",true,true],[9,1,"inItsCorrectPosition",true,true],[9,2,"inItsCorrectPosition",true,true],[9,3,"inItsCorrectPosition",true,true],[9,4,"inItsCorrectPosition",true,true],[9,5,"inItsCorrectPosition",true,true],[9,6,"inItsCorrectPosition",true,true],[9,7,"inItsCorrectPosition",true,true],[9,8,"inItsCorrectPosition",true,true],[9,9,"inItsCorrectPosition",true,true],[9,10,"inItsCorrectPosition",true,true],[10,1,"inItsCorrectPosition",true,true],[10,2,"inItsCorrectPosition",true,true],[10,3,"inItsCorrectPosition",true,true],[10,4,"inItsCorrectPosition",true,true],[10,5,"inItsCorrectPosition",true,true],[10,6,"inItsCorrectPosition",true,true],[10,7,"inItsCorrectPosition",true,true],[10,8,"inItsCorrectPosition",true,true],[10,9,"inItsCorrectPosition",true,true],[10,10,"inItsCorrectPosition",true,true]]}],"lean":{"IsCompleteUsingOriginalPieces":"def IsCompleteUsingOriginalPieces (puzzle : Puzzle) : Prop :=\n  ∀ piece ∈ puzzle.originalPieces,\n    PieceIsInTheCorrectPosition piece","IsCompleteUsingAvailablePieces":"def IsCompleteUsingAvailablePieces (puzzle : Puzzle) : Prop :=\n  ∀ piece ∈ puzzle.availablePieces,\n    PieceIsInTheCorrectPosition piece","availablePieces":"def Puzzle.availablePieces (puzzle : Puzzle) : List Piece :=\n  puzzle.originalPieces.filter fun piece => piece.state != lost"},"source":{"schema":"se-explore-jigsaw/hundred-pieces-situations/1","decided_by":"Lean Decidable instances, evaluated by the compiled hundred-pieces-export executable","count":3,"file":"data/hundred-pieces/situations.json","sha256":"50f889044d7851188ed587cfedfe2575bb16d338f6871aa7bf820c1d67da51fc","lean_sources":{"SE/Explore/Jigsaw/HundredPieces/Domain.lean":"ac0c2327a980d3662e08e3150f7aacca93bc1998bbda292ddfd2fb8124dc14cd","SE/Explore/Jigsaw/HundredPieces/Propositions.lean":"4c5f423b7a1075084ae66b3b8d55288ae13ea3e1b77642b44bf7c3eac7b48e07","templates/HundredPiecesSituation.lean.template":"16762a2ff7153e167b87de38bd47bba5417608c217084a2091544fcbfc9cc632","reference/hundred-pieces-situations.toml":"44600c270f2fb6972f0ac14b3e02bb3ea870ae3aa3ae3ee90f12befa7c3f90a6"}}}</script>
+<script>
+/* logic.js: Four Pieces state and wording. No DOM, no decisions.
+ *
+ * A puzzle state is a puzzle and a key of four characters, one per piece
+ * in order: 1 in the correct position, 0 out of place. Every True and False
+ * comes from Lean's exported decisions; this file only looks them up and
+ * puts them into words. The tests run this exact code in Node.
+ */
+/* logic:begin */
+const JigsawLogic = (() => {
+  const ALL_IN = "1111";
+
+  function isIn(key, index) {
+    return key[index] === "1";
+  }
+
+  /** The state after taking a piece out, or putting it back. */
+  function toggle(key, index) {
+    return key.slice(0, index) + (key[index] === "1" ? "0" : "1") + key.slice(index + 1);
+  }
+
+  /** Lean's decisions for a state. Throws if Lean did not decide it. */
+  function decision(states, puzzle, key) {
+    const row = states[`${puzzle}/${key}`];
+    if (!row) throw new Error(`Lean did not decide ${puzzle} state ${key}`);
+    return row;
+  }
+
+  function fill(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, k) => (k in values ? values[k] : all));
+  }
+
+  function word(text, value) {
+    return value ? text.answer.true : text.answer.false;
+  }
+
+  /** Why the definition answers as it does, from Lean's decisions. */
+  function reason(text, definition, row) {
+    const falses = definition.lines
+      .filter((line) => !row.PieceIsInTheCorrectPosition[line.piece])
+      .map((line) => fill(text.answer.quote, { sentence: line.proposition }));
+    if (falses.length === 0) return text.answer.all_true;
+    const list = falses.length === 1 ? falses[0]
+      : falses.slice(0, -1).join(", ") + text.answer.list_and + falses[falses.length - 1];
+    return fill(falses.length === 1 ? text.answer.one_false : text.answer.many_false, { sentences: list });
+  }
+
+  /** The participant's answer beside the definition's answer.
+   *  value is Lean's answer to the page's question; it defaults to the
+   *  puzzle's definition of complete. */
+  function compare(text, definition, answer, row, value = row.Definition) {
+    return fill(answer === value ? text.answer.agree : text.answer.differ, {
+      answer: word(text, answer),
+      definition: word(text, value),
+      reason: reason(text, definition, row),
+    });
+  }
+
+  return { ALL_IN, isIn, toggle, decision, fill, word, reason, compare };
+})();
+/* logic:end */
+if (typeof module !== "undefined") module.exports = JigsawLogic;
+
+/* hundred-art.js: the 100-piece hot-air balloon jigsaw. Pure SVG markup, no state.
+ *
+ * One picture (a hot-air balloon over rolling hills) is cut into a 10 by 10
+ * grid of interlocking pieces. Every inner edge has a tab on one side and the
+ * matching blank on the other, so each piece fits only its own place. Where
+ * each piece is comes from Lean's decisions in the page data, not from here.
+ */
+const HundredArt = (() => {
+  const N = 10, S = 60, BOARD = N * S;
+
+  // WHY: A fixed pseudo-random pattern, so the same piece always has the
+  //      same shape, on every page and every visit.
+  function sign(kind, a, b) {
+    const h = Math.sin(a * 12.9898 + b * 78.233 + (kind === "h" ? 1.7 : 4.1)) * 43758.5453;
+    return h - Math.floor(h) < 0.5 ? 1 : -1;
+  }
+
+  // Tab profile along an edge of length 1: [along, out] control points.
+  const TAB = [
+    [[0.38, 0], [0.4, 0.1], [0.36, 0.16]],
+    [[0.3, 0.26], [0.4, 0.34], [0.5, 0.34]],
+    [[0.6, 0.34], [0.7, 0.26], [0.64, 0.16]],
+    [[0.6, 0.1], [0.62, 0], [0.66, 0]],
+  ];
+
+  function cubic(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  }
+
+  /** Points along an edge from (x0, y0) to (x1, y1); out is the tab side (+1 or -1, or 0 for flat). */
+  function edge(x0, y0, x1, y1, out) {
+    if (!out) return [[x0, y0], [x1, y1]];
+    const dx = x1 - x0, dy = y1 - y0;
+    const at = ([a, o]) => [x0 + dx * a - dy * o * out, y0 + dy * a + dx * o * out];
+    const pts = [[x0, y0], at([0.34, 0])];
+    let start = [0.34, 0];
+    for (const [c1, c2, end] of TAB) {
+      for (let i = 1; i <= 8; i++) pts.push(at(cubic(start, c1, c2, end, i / 8)));
+      start = end;
+    }
+    pts.push([x1, y1]);
+    return pts;
+  }
+
+  /** The outline of the piece for row r, column c (both 1 to 10), in board units. */
+  function outline(r, c) {
+    const x = (c - 1) * S, y = (r - 1) * S;
+    // WHY: A horizontal edge's tab points down when sign is 1; a vertical
+    //      edge's tab points right. Each piece walks its edges clockwise.
+    const top = r === 1 ? 0 : sign("h", r - 1, c);
+    const bottom = r === N ? 0 : sign("h", r, c);
+    const left = c === 1 ? 0 : sign("v", r, c - 1);
+    const right = c === N ? 0 : sign("v", r, c);
+    const pts = [
+      ...edge(x, y, x + S, y, top),
+      ...edge(x + S, y, x + S, y + S, -right).slice(1),
+      ...edge(x + S, y + S, x, y + S, -bottom).slice(1),
+      ...edge(x, y + S, x, y, left).slice(1),
+    ];
+    return "M" + pts.map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join("L") + "Z";
+  }
+
+  /** The whole picture, drawn once and cut into pieces by clip paths. */
+  function scene() {
+    const stripes = ["#e4572e", "#f3a712", "#2e86ab", "#f3a712", "#e4572e", "#2e86ab", "#f3a712"];
+    const cx = 330, cy = 205, rx = 100, ry = 118;
+    let bands = "";
+    stripes.forEach((color, i) => {
+      const x = cx - rx + (i * 2 * rx) / stripes.length;
+      bands += `<rect x="${x.toFixed(1)}" y="${cy - ry}" width="${((2 * rx) / stripes.length + 0.5).toFixed(1)}" height="${2 * ry}" fill="${color}"/>`;
+    });
+    return `
+      <rect width="${BOARD}" height="${BOARD}" fill="#bfe3f5"/>
+      <rect width="${BOARD}" height="180" fill="#a7d8f0"/>
+      <circle cx="95" cy="90" r="42" fill="#fff3b0"/>
+      <g fill="#ffffff" opacity="0.92">
+        <ellipse cx="480" cy="80" rx="62" ry="20"/><ellipse cx="520" cy="66" rx="38" ry="18"/>
+        <ellipse cx="150" cy="250" rx="55" ry="17"/><ellipse cx="185" cy="238" rx="32" ry="15"/>
+        <ellipse cx="520" cy="300" rx="46" ry="14"/>
+      </g>
+      <path d="M0 420 Q 120 330 260 400 T 600 380 V600 H0 Z" fill="#7fb069"/>
+      <path d="M0 470 Q 180 400 340 460 T 600 450 V600 H0 Z" fill="#5c9a4f"/>
+      <path d="M0 530 Q 150 490 300 525 T 600 515 V600 H0 Z" fill="#3f7d3a"/>
+      <g fill="#2f5d2b"><circle cx="70" cy="505" r="16"/><rect x="67" y="505" width="6" height="20"/>
+        <circle cx="520" cy="480" r="18"/><rect x="517" y="480" width="6" height="22"/></g>
+      <defs><clipPath id="envelope"><path d="M${cx - rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx + rx} ${cy} Q ${cx + rx - 8} ${cy + 70} ${cx + 30} ${cy + ry + 8} L ${cx - 30} ${cy + ry + 8} Q ${cx - rx + 8} ${cy + 70} ${cx - rx} ${cy} Z"/></clipPath></defs>
+      <g clip-path="url(#envelope)">${bands}<ellipse cx="${cx - 40}" cy="${cy - 50}" rx="22" ry="40" fill="#ffffff" opacity="0.18"/></g>
+      <g stroke="#5b4636" stroke-width="2.5"><line x1="${cx - 30}" y1="${cy + ry + 8}" x2="${cx - 22}" y2="372"/>
+        <line x1="${cx + 30}" y1="${cy + ry + 8}" x2="${cx + 22}" y2="372"/>
+        <line x1="${cx}" y1="${cy + ry + 8}" x2="${cx}" y2="372"/></g>
+      <rect x="${cx - 26}" y="370" width="52" height="36" rx="4" fill="#9c6b3c"/>
+      <rect x="${cx - 26}" y="370" width="52" height="8" fill="#7a5230"/>
+      <g fill="none" stroke="#3b3b3b" stroke-width="2.5" stroke-linecap="round">
+        <path d="M455 175 q 8 -8 16 0 q 8 -8 16 0"/><path d="M500 205 q 6 -6 12 0 q 6 -6 12 0"/></g>`;
+  }
+
+  return { N, S, BOARD, outline, scene };
+})();
+
+/* hundred.js: the Hundred Pieces page, HP1.
+ *
+ * One 100-piece puzzle in a few hand-picked situations, chosen from a list;
+ * no free piece moving. The participant answers Yes, No or It depends, then
+ * predicts True or False under two named definitions that differ only in the
+ * collection of pieces they reason about. Every True and False, and where
+ * every piece is, comes from Lean's decisions in the page data.
+ */
+(() => {
+  const data = JSON.parse(document.getElementById("explore-data").textContent);
+  const { text } = data;
+  const here = text.here;
+  const L = JigsawLogic;
+  const A = HundredArt;
+  const NS = "http://www.w3.org/2000/svg";
+  // WHY: Piece fields as exported by Lean (data piece_fields).
+  const ROW = 0, COL = 1, STATE = 2, IN_PLACE = 3, AVAILABLE = 4;
+  const DEFS = [
+    { id: "original", decision: "IsCompleteUsingOriginalPieces", count: "originalPieces",
+      member: () => true, lean: "IsCompleteUsingOriginalPieces", token: "originalPieces" },
+    { id: "available", decision: "IsCompleteUsingAvailablePieces", count: "availablePieces",
+      member: (p) => p[AVAILABLE], lean: "IsCompleteUsingAvailablePieces", token: "availablePieces" },
+  ];
+
+  const state = { situation: data.situations[0], opening: null, predictions: {}, show: null };
+
+  // === Small helpers ===
+  function el(tag, attrs = {}, parent, content) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (content !== undefined) node.textContent = content;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function svg(tag, attrs = {}, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function valueChip(value) {
+    return el("span", { class: `value ${value ? "value-true" : "value-false"}` }, null, L.word(text, value));
+  }
+
+  // === Header ===
+  const app = document.getElementById("app");
+  const header = el("header", {}, app);
+  const topRow = el("div", { class: "top-row" }, header);
+  const kicker = el("p", { class: "kicker" }, topRow);
+  el("span", {}, kicker, text.page.kicker);
+  el("span", {}, kicker, here.investigation);
+  el("span", {}, kicker, here.part);
+  const ORDER = ["system", "light", "dark"];
+  const ICON = { system: "◐", light: "☀", dark: "☾" };
+  const themeButton = el("button", { type: "button", class: "theme-toggle" }, topRow);
+  function showTheme() {
+    const t = window.JigsawTheme ? window.JigsawTheme.get() : "system";
+    themeButton.textContent = `${ICON[t]} ${text.theme.label}: ${text.theme[t]}`;
+    themeButton.setAttribute("aria-label", L.fill(text.theme.aria, { theme: text.theme[t] }));
+  }
+  themeButton.addEventListener("click", () => {
+    const t = window.JigsawTheme.get();
+    window.JigsawTheme.set(ORDER[(ORDER.indexOf(t) + 1) % ORDER.length]);
+  });
+  document.addEventListener("jigsaw-theme", showTheme);
+  showTheme();
+
+  const titleRow = el("div", { class: "title-row" }, header);
+  el("h1", {}, titleRow, here.title);
+  const chooser = el("label", { class: "chooser" }, titleRow);
+  el("span", {}, chooser, here.situation);
+  const select = el("select", {}, chooser);
+  for (const s of data.situations) el("option", { value: s.id }, select, s.name);
+  const story = el("p", { class: "definition-used story" }, header);
+
+  // === Board and opening answer ===
+  const layout = el("div", { class: "hp-layout" }, app);
+  const stage = el("section", { class: "stage" }, layout);
+  const board = svg("svg", { viewBox: "0 0 860 640", class: "puzzle-svg hp-board", role: "img",
+    "aria-label": here.board_aria }, stage);
+  el("p", { class: "hint" }, stage, here.hint);
+
+  // WHY: The definitions sit beside the board, which stays in view, so the
+  //      collection each one reasons about can be seen on the same board.
+  const side = el("div", { class: "hp-side" }, layout);
+  const answerCard = el("section", { class: "answer card" }, side);
+  el("p", { class: "prompt" }, answerCard, here.prompt);
+  const choices = el("div", { class: "choices" }, answerCard);
+  const openingButtons = ["yes", "no", "depends"].map((id) => {
+    const b = el("button", { type: "button", class: "choice", "aria-pressed": "false" }, choices, here[id]);
+    b.addEventListener("click", () => { state.opening = id; render(); });
+    return [id, b];
+  });
+  const openingNote = el("p", { class: "result", "aria-live": "polite" }, answerCard);
+
+  // === Two definitions, each with a prediction ===
+  const defsPanel = el("section", { class: "hp-defs", hidden: "" }, side);
+  el("p", { class: "lead" }, defsPanel, here.then);
+  el("h2", {}, defsPanel, here.definitions_title);
+  const defGrid = el("div", { class: "hp-def-grid" }, defsPanel);
+  const cards = DEFS.map((d) => {
+    const card = el("div", { class: "card hp-def" }, defGrid);
+    el("h3", {}, card, here[`${d.id}_name`]);
+    el("p", { class: "hp-english" }, card, here[`${d.id}_english`]);
+    const row = el("div", { class: "hp-count-row" }, card);
+    const count = el("span", { class: "hp-count" }, row);
+    const show = el("button", { type: "button", class: "show", "aria-pressed": "false" }, row, here.show);
+    show.addEventListener("click", () => { state.show = state.show === d.id ? null : d.id; render(); });
+    el("p", { class: "prompt small" }, card, here.predict);
+    const buttons = el("div", { class: "choices" }, card);
+    const predictButtons = [true, false].map((value) => {
+      const b = el("button", { type: "button", class: "choice", "aria-pressed": "false" }, buttons, L.word(text, value));
+      b.addEventListener("click", () => { state.predictions[d.id] = value; render(); });
+      return [value, b];
+    });
+    const result = el("p", { class: "result", "aria-live": "polite" }, card);
+    return { d, card, count, show, predictButtons, result };
+  });
+  el("p", { class: "note same-board" }, defsPanel, here.same_board);
+
+  // === In Lean ===
+  const lean = el("section", { class: "panel lesson", hidden: "" }, app);
+  el("h2", { class: "lesson-title" }, lean, here.lean_title);
+  function step(n) {
+    const s = el("div", { class: "step" }, lean);
+    el("p", { class: "step-number" }, s, here[`step${n}`]);
+    el("h2", {}, s, here[`head${n}`]);
+    return s;
+  }
+  const s1 = step(1);
+  const pair = el("div", { class: "pair" }, s1);
+  for (const d of DEFS) {
+    const pre = el("pre", {}, pair);
+    const [before, after] = data.lean[d.lean].split(d.token);
+    pre.append(before);
+    el("span", { class: "hl" }, pre, d.token);
+    pre.append(after);
+  }
+  el("p", { class: "note" }, s1, here.note1);
+  const s2 = step(2);
+  el("pre", {}, s2, data.lean.availablePieces);
+  el("p", { class: "note" }, s2, here.note2);
+  const fileRow = el("p", { class: "file-row" }, lean);
+  const fileLabel = el("span", {}, fileRow);
+  const fileInfo = el("button", { type: "button", class: "info" }, fileRow, "i");
+  fileInfo.addEventListener("click", () => openFile());
+  const source = el("details", { class: "source" }, lean);
+  el("summary", {}, source, text.source.label);
+  el("p", {}, source, L.fill(here.decided, { count: data.source.count }));
+  el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
+  el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));
+
+  // === Situations table ===
+  const tablePanel = el("details", { class: "panel", hidden: "" }, app);
+  el("summary", {}, tablePanel, here.situations_title);
+  el("p", { class: "note" }, tablePanel, here.situations_note);
+  const table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
+  const headRow = el("tr", {}, el("thead", {}, table));
+  for (const k of ["situation", "in_place", "on_table", "lost_column", "original_column", "available_column"])
+    el("th", { scope: "col" }, headRow, here[k]);
+  const tbody = el("tbody", {}, table);
+  const tableRows = {};
+  for (const s of data.situations) {
+    const tr = el("tr", {}, tbody);
+    const count = (st) => s.pieces.filter((p) => p[STATE] === st).length;
+    el("td", { class: "left" }, tr, s.name);
+    el("td", {}, tr, String(s.pieces.filter((p) => p[IN_PLACE]).length));
+    el("td", {}, tr, String(count("onTheTable")));
+    el("td", {}, tr, String(count("lost")));
+    el("td", { class: "every" }, tr).appendChild(valueChip(s.IsCompleteUsingOriginalPieces));
+    el("td", {}, tr).appendChild(valueChip(s.IsCompleteUsingAvailablePieces));
+    tableRows[s.id] = tr;
+  }
+
+  // === Nav ===
+  const nav = el("nav", { class: "series" }, app);
+  el("a", { class: "series-back", href: data.nav.back }, nav, L.fill(text.back, { title: data.nav.back_title }));
+
+  // === Lean file of the situation ===
+  const dialog = el("dialog", { class: "lean-file" }, app);
+  const dialogHead = el("div", { class: "dialog-head" }, dialog);
+  const dialogTitle = el("h2", {}, dialogHead);
+  const close = el("button", { type: "button", class: "close" }, dialogHead, text.lean_file.close);
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  el("p", { class: "note" }, dialog, text.lean_file.file_note);
+  const dialogPath = el("p", { class: "note mono" }, dialog);
+  const dialogSource = el("pre", {}, dialog);
+  function openFile() {
+    dialogPath.textContent = state.situation.path;
+    dialogSource.textContent = state.situation.file;
+    dialog.showModal();
+  }
+
+  // === The board, drawn from Lean's piece decisions ===
+  const TABLE = { x: 650, y: 20, w: 190, h: 290 };
+  const LOST = { x: 650, y: 330, w: 190, h: 290 };
+  function drawBoard() {
+    const s = state.situation;
+    board.replaceChildren();
+    const defs = svg("defs", {}, board);
+    svg("g", { id: "hp-scene" }, defs).innerHTML = A.scene();
+    for (const p of s.pieces) {
+      svg("path", { d: A.outline(p[ROW], p[COL]) }, svg("clipPath", { id: `hp-c-${p[ROW]}-${p[COL]}` }, defs));
+    }
+    const area = (box, label) => {
+      svg("rect", { class: "out-area", x: box.x, y: box.y, width: box.w, height: box.h, rx: 12 }, board);
+      svg("text", { class: "area-label", x: box.x + 14, y: box.y + 24 }, board).textContent = label;
+    };
+    area(TABLE, here.table);
+    area(LOST, here.lost);
+
+    const wood = svg("g", { transform: "translate(20 20)" }, board);
+    svg("rect", { class: "board", x: -6, y: -6, width: A.BOARD + 12, height: A.BOARD + 12, rx: 10 }, wood);
+    for (const p of s.pieces) svg("path", { class: "hp-slot", d: A.outline(p[ROW], p[COL]) }, wood);
+
+    const highlight = [];
+    const pieceAt = (p, parent, transform) => {
+      const g = svg("g", transform ? { transform } : {}, parent);
+      svg("use", { href: "#hp-scene", "clip-path": `url(#hp-c-${p[ROW]}-${p[COL]})` }, g);
+      svg("path", { class: "hp-edge", d: A.outline(p[ROW], p[COL]) }, g);
+      return g;
+    };
+    // Center of a piece's own cell, for moving it into a side area.
+    const center = (p) => [(p[COL] - 0.5) * A.S, (p[ROW] - 0.5) * A.S];
+    const tablePieces = s.pieces.filter((p) => p[STATE] === "onTheTable");
+    const lostPieces = s.pieces.filter((p) => p[STATE] === "lost");
+    for (const p of s.pieces) {
+      if (p[IN_PLACE]) highlight.push([p, pieceAt(p, wood), "translate(0 0)"]);
+    }
+    const spot = (box, i) => [box.x + box.w / 2, box.y + 110 + i * 90];
+    tablePieces.forEach((p, i) => {
+      const [cx, cy] = center(p), [x, y] = spot(TABLE, i);
+      const t = `translate(${x - cx} ${y - cy})`;
+      highlight.push([p, pieceAt(p, board, t), t]);
+    });
+    lostPieces.forEach((p, i) => {
+      const [cx, cy] = center(p), [x, y] = spot(LOST, i);
+      const t = `translate(${x - cx} ${y - cy})`;
+      // WHY: We know this piece is lost, so it is drawn as an outline only.
+      const g = svg("g", { transform: t, class: "hp-lost" }, board);
+      svg("path", { d: A.outline(p[ROW], p[COL]) }, g);
+      highlight.push([p, g, t]);
+      const note = svg("text", { class: "hp-note", x: LOST.x + LOST.w / 2, y: y + 62, "text-anchor": "middle" }, board);
+      note.textContent = here.lost_note;
+    });
+    if (!tablePieces.length) svg("text", { class: "hp-note", x: TABLE.x + TABLE.w / 2, y: TABLE.y + 150, "text-anchor": "middle" }, board).textContent = here.none;
+    if (!lostPieces.length) svg("text", { class: "hp-note", x: LOST.x + LOST.w / 2, y: LOST.y + 150, "text-anchor": "middle" }, board).textContent = here.none;
+
+    // The collection a definition reasons about, outlined on top.
+    const d = DEFS.find((x) => x.id === state.show);
+    if (d) {
+      const layer = svg("g", { class: "hp-highlight" }, board);
+      for (const [p, , t] of highlight) {
+        if (!d.member(p)) continue;
+        const inBoard = p[IN_PLACE];
+        svg("path", { d: A.outline(p[ROW], p[COL]), transform: inBoard ? "translate(20 20)" : t }, layer);
+      }
+      for (const [p, g] of highlight) g.classList.toggle("hp-dim", !d.member(p));
+    }
+  }
+
+  // === Why Lean decides as it does, in words, from Lean's piece decisions ===
+  function reason(d, s) {
+    const members = s.pieces.filter(d.member);
+    const out = members.filter((p) => !p[IN_PLACE]);
+    const collection = here[`${d.id}_word`];
+    if (out.length === 0) return L.fill(here.reason_all, { n: s[d.count], collection });
+    return out.map((p) => L.fill(here.reason_one, {
+      row: p[ROW], column: p[COL], collection, where: here[`where_${p[STATE]}`],
+    })).join("; ");
+  }
+
+  // === Behavior ===
+  function render() {
+    const s = state.situation;
+    story.textContent = s.story;
+    drawBoard();
+    for (const [id, b] of openingButtons) {
+      b.classList.toggle("chosen", state.opening === id);
+      b.setAttribute("aria-pressed", String(state.opening === id));
+    }
+    openingNote.textContent = state.opening ? here[`${state.opening}_note`] : "";
+    const opened = state.opening !== null;
+    defsPanel.hidden = !opened;
+    lean.hidden = !opened;
+    tablePanel.hidden = !opened;
+    for (const c of cards) {
+      const { d } = c;
+      c.count.textContent = L.fill(here[`${d.id}_count`], { n: s[d.count] });
+      const showing = state.show === d.id;
+      c.show.textContent = showing ? here.shown : here.show;
+      c.show.setAttribute("aria-pressed", String(showing));
+      c.card.classList.toggle("showing", showing);
+      const prediction = state.predictions[d.id];
+      for (const [value, b] of c.predictButtons) {
+        b.classList.toggle("chosen", prediction === value);
+        b.setAttribute("aria-pressed", String(prediction === value));
+      }
+      const value = s[d.decision];
+      c.result.textContent = prediction === undefined ? ""
+        : L.fill(prediction === value ? here.agree : here.differ, {
+          prediction: L.word(text, prediction), value: L.word(text, value), reason: reason(d, s),
+        });
+    }
+    fileLabel.textContent = here.file_link;
+    dialogTitle.textContent = L.fill(here.file_title, { situation: s.name });
+    fileInfo.setAttribute("aria-label", here.file);
+    fileInfo.setAttribute("title", here.file);
+    for (const [id, tr] of Object.entries(tableRows)) {
+      tr.classList.toggle("current", id === s.id);
+      if (id === s.id) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
+    }
+    history.replaceState(null, "", `#s=${s.id}`);
+  }
+
+  select.addEventListener("change", () => {
+    state.situation = data.situations.find((s) => s.id === select.value);
+    state.predictions = {};
+    render();
+  });
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const chosen = data.situations.find((s) => s.id === hash.get("s"));
+  if (chosen) state.situation = chosen;
+  select.value = state.situation.id;
+  render();
+})();
+
+</script>
+</body>
+</html>

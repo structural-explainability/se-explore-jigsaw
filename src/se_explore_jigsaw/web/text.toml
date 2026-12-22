@@ -7,8 +7,9 @@
 # REQ: Use plain nouns for labels.
 # REQ: Do not introduce vocabulary reserved for later pages
 #      (see investigations/01-four-pieces/FourPieces.md, Scope).
-# OBS: Shared sections reach every page; lean_file, truth_table and source
-#      reach FP2 to FP4; [fp1] to [fp4] reach only their own page.
+# OBS: Shared sections reach every Four Pieces page; lean_file, truth_table
+#      and source reach FP2 to FP4; [fp1] to [fp4] and [hp1] reach only their
+#      own page. HP1 reads page, theme, answer, nav, lean_file and source too.
 # REQ: Compare answers as agreeing or differing, never as right or wrong.
 #      The definition is not an authority on what complete should mean.
 # OBS: Words in braces, such as {n}, are filled in by the page.
@@ -60,6 +61,7 @@ list_and = " and "
 part = "Part {n} of 4"
 back = "Back: {title}"
 next = "Next: Part {n} of 4"
+next_investigation = "Next: Hundred Pieces"
 
 [lean_file]
 file = "Show the Lean file for {puzzle} as it is now"
@@ -136,8 +138,69 @@ head1 = "At least one"
 note1 = "∃ is a backwards E, for Exists. Read it as there exists at least one … that: there exists at least one piece in the puzzle's pieces that is not in the correct position. ¬ is how Lean writes not. For {puzzle} as it is now, Lean decides:"
 step2 = "2 · Two ways to reason"
 head2 = "Different reasoning, same answer"
-one = "One way: every piece is in the correct position, so the puzzle is complete."
-another = "Another way: it is not the case that at least one piece is out, so the puzzle is complete."
-note2 = "↔ is how Lean writes exactly when. Lean checks that the two ways agree, in every state of both puzzles. For {puzzle} as it is now:"
-complete = "Complete"
+one = "One way: ask whether every piece is in the correct position. If so, the puzzle is complete. If not, it is not complete."
+another = "Another way: ask whether at least one piece is out. If so, the puzzle is not complete. If it is not the case that at least one piece is out, the puzzle is complete."
+note2 = "↔ is how Lean writes exactly when. Lean checks that the two ways give the same answer, in every state of both puzzles. For {puzzle} as it is now, Lean decides:"
+every_in = "Every piece is in the correct position."
+none_out = "It is not the case that at least one piece is out."
 some_out = "At least one piece is out"
+none_out_column = "Not at least one piece out"
+
+# === HP1: Hundred Pieces, part 1 ===
+
+[hp1]
+investigation = "Hundred Pieces"
+part = "Part 1"
+title = "Is the puzzle complete?"
+situation = "Situation"
+board_aria = "The Hot-Air Balloon puzzle: 100 pieces, 10 rows of 10."
+table = "On the table"
+lost = "Lost"
+lost_note = "We know this piece is lost."
+none = "None"
+hint = "The board stays the same while you compare definitions. Choose another situation to see another board."
+prompt = "Is the puzzle complete? Your answer:"
+yes = "Yes"
+no = "No"
+depends = "It depends"
+yes_note = "Yes is a reasonable place to start. You may mean that every piece we have is in its correct position."
+no_note = "No is a reasonable place to start. You may mean that a complete puzzle has all of its pieces in their correct positions."
+depends_note = "It depends is a reasonable place to start. You may mean that we first need to agree on what complete means."
+then = "Each of these is a reasonable way to mean complete. Here are two definitions, said exactly. Under each one, the puzzle is complete or it is not: True or False."
+definitions_title = "Two definitions"
+original_name = "Complete using all original pieces"
+original_english = "For all pieces in the original pieces, the piece is in the correct position."
+original_count = "Original pieces: {n}"
+available_name = "Complete using all available pieces"
+available_english = "For all pieces in the available pieces, the piece is in the correct position."
+available_count = "Available pieces: {n}"
+show = "Show these pieces"
+shown = "Showing these pieces"
+predict = "Under this definition, is the puzzle complete? Your prediction:"
+agree = "You predicted {prediction}. Lean also decides {value}, because {reason}."
+differ = "You predicted {prediction}. Lean decides {value}, because {reason}."
+reason_all = "all {n} {collection} pieces are in their correct positions"
+reason_one = "the piece for row {row}, column {column} is one of the {collection} pieces, and it is {where}"
+original_word = "original"
+available_word = "available"
+where_lost = "lost"
+where_onTheTable = "on the table"
+same_board = "The board has not changed. Only the definition has."
+file = "Show the Lean file for this situation"
+file_link = "The Lean file for this situation"
+file_title = "The Lean file for {situation}"
+decided = "Lean decided every True and False, and where every piece is, in all {count} situations. This page only looks them up."
+lean_title = "In Lean"
+step1 = "1 · Two definitions"
+head1 = "Only the collection of pieces changes"
+note1 = "The predicate is the same. For all is the same. The puzzle is the same. Only the collection of pieces each definition reasons about changes: originalPieces or availablePieces."
+step2 = "2 · The available pieces"
+head2 = "The original pieces that are not lost"
+note2 = "filter keeps the original pieces whose state is not lost. != is how Lean writes is not. A piece on the table is still available."
+situations_title = "Situations"
+situations_note = "Lean decided every True and False. The highlighted row is the situation shown."
+in_place = "In place"
+on_table = "On the table"
+lost_column = "Lost"
+original_column = "Using original pieces"
+available_column = "Using available pieces"

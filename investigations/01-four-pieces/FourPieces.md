@@ -146,11 +146,17 @@ def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
     ¬ PieceIsInTheCorrectPosition piece
 ```
 
-Two ways to reason, with no named characters: "One way: every piece is in
-the correct position, so the puzzle is complete." and "Another way: it is
-not the case that at least one piece is out, so the puzzle is complete."
-Lean checks `IsComplete puzzle ↔ ¬ AtLeastOnePieceIsOut puzzle` in every
-state. The truth table has both columns.
+Two ways to reason, with no named characters, each written so it applies
+whether or not the puzzle is complete: "One way: ask whether every piece is
+in the correct position…" and "Another way: ask whether at least one piece
+is out…". Beside them, both sides of the equivalence with Lean's values:
+"Every piece is in the correct position." (`IsComplete puzzle`) and "It is
+not the case that at least one piece is out." (`¬ AtLeastOnePieceIsOut
+puzzle`), which agree in every state. Lean checks
+`IsComplete puzzle ↔ ¬ AtLeastOnePieceIsOut puzzle` in every state, and the
+export carries `¬ AtLeastOnePieceIsOut` as its own decision. The truth table
+shows complete, at least one piece out, and not at least one piece out.
+FP4 leads on to Hundred Pieces (`investigations/02-hundred-pieces/HundredPieces.md`).
 
 ## Scope
 

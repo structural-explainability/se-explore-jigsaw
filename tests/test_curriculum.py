@@ -1,4 +1,4 @@
-"""Curriculum boundaries: each Four Pieces page uses only its own words.
+"""Curriculum boundaries: each page uses only its own words.
 
 Only what participants read is checked: everything a page embeds for
 display (its text, the English and Lean it shows, its Lean files) and the
@@ -15,6 +15,7 @@ from se_explore_jigsaw.build import level_of
 from se_explore_jigsaw.paths import PAGES, WEB
 
 SPEC = Path("investigations/01-four-pieces/FourPieces.md")
+HP_SPEC = Path("investigations/02-hundred-pieces/HundredPieces.md")
 
 
 def _between(text: str, name: str) -> str:
@@ -31,13 +32,13 @@ def reserved_words(root: Path, page: str | None = None) -> list[str]:
         page: Page id; None gives only the words reserved for later
             investigations.
     """
-    text = (root / SPEC).read_text(encoding="utf-8")
+    text = (root / (HP_SPEC if page == "hp1" else SPEC)).read_text(encoding="utf-8")
     words = [
         line[2:].strip()
         for line in _between(text, "reserved").splitlines()
         if line.startswith("- ")
     ]
-    if page is None:
+    if page in (None, "hp1"):
         return words
     for line in _between(text, "introduced").splitlines():
         match = re.match(r"- (fp\d): (.*)$", line)
@@ -101,7 +102,7 @@ def test_check_would_catch_a_reserved_word(root: Path, word: str) -> None:
     )
 
 
-@pytest.mark.parametrize("name", list(PAGES))
+@pytest.mark.parametrize("name", [*PAGES, "hp1"])
 def test_participant_text_avoids_reserved_words(
     root: Path, pages: dict[str, str], name: str
 ) -> None:
@@ -113,6 +114,13 @@ def test_participant_text_avoids_reserved_words(
         if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.IGNORECASE)
     ]
     assert found == []
+
+
+def test_hp1_keeps_lost_distinct_from_unobserved(root: Path) -> None:
+    """HP1 reserves the words of evidence uncertainty for a later investigation."""
+    assert {"unknown", "unobserved", "hidden", "evidence"} <= set(
+        reserved_words(root, "hp1")
+    )
 
 
 def test_first_page_has_no_lean(pages: dict[str, str]) -> None:
