@@ -110,7 +110,7 @@ note1b = "Each Lean line says what its English line says. Only the piece changes
 step2 = "2 · Joined with and"
 head2 = "Four propositions make one definition"
 join = "Join them with and"
-note2 = "A definition gives a name to an idea built from propositions. ∧ is how Lean writes and, and the Lean now sits beside the English above. The definition is True only when all four propositions are True. For {puzzle} as it is now, Lean decides:"
+note2 = "A definition gives a name to an idea built from propositions. ∧ is how Lean writes and, and the Lean now sits beside the English above. The proposition that `the puzzle is complete` is True when all four propositions are True. For {puzzle} as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===
 
@@ -192,7 +192,7 @@ file_title = "The Lean file for {situation}"
 decided = "Lean decided every True and False, and where every piece is, in all {count} situations. This page only looks them up."
 lean_title = "In Lean"
 step1 = "1 · Two definitions"
-head1 = "Only the collection of pieces changes"
+head1 = "Which pieces matter?"
 note1 = "The predicate is the same. For all is the same. The puzzle is the same. Only the collection of pieces each definition reasons about changes: originalPieces or availablePieces."
 step2 = "2 · The available pieces"
 head2 = "The original pieces that are not lost"
