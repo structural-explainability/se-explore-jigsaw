@@ -1,0 +1,59 @@
+/-
+Zoo Time, with the elephant out of the puzzle
+
+Lean checks every line of this file.
+Lines that start with -- are comments: notes for people. Lean skips them.
+-/
+
+import SE.Explore.Jigsaw.FourPieces.Propositions
+
+namespace SE.Explore.Jigsaw.FourPieces.ZooTime.State0111
+
+-- Where each piece is right now.
+def elephant : Piece := outOfThePuzzle position1
+def tiger    : Piece := inItsPlace position2
+def monkey   : Piece := inItsPlace position3
+def giraffe  : Piece := inItsPlace position4
+
+-- Zoo Time is complete means:
+--   The elephant is in the correct position and
+--   The tiger is in the correct position and
+--   The monkey is in the correct position and
+--   The giraffe is in the correct position.
+-- ∧ is how Lean writes "and".
+def ZooTimeIsComplete : Prop :=
+  PieceIsInTheCorrectPosition elephant ∧
+  PieceIsInTheCorrectPosition tiger ∧
+  PieceIsInTheCorrectPosition monkey ∧
+  PieceIsInTheCorrectPosition giraffe
+
+-- Lets Lean work out True or False for this definition.
+instance : Decidable ZooTimeIsComplete := by
+  unfold ZooTimeIsComplete
+  exact inferInstance
+
+-- The puzzle and its four pieces.
+def zooTime : Puzzle := { pieces := [elephant, tiger, monkey, giraffe] }
+
+-- The same idea, said once for any puzzle:
+-- For every piece in the puzzle's pieces, the piece is in the correct position.
+-- ∀ is how Lean writes "for every".
+--   def IsComplete (puzzle : Puzzle) : Prop :=
+--     ∀ piece ∈ puzzle.pieces,
+--       PieceIsInTheCorrectPosition piece
+
+-- Lean checks that both definitions give the same answer.
+example : ZooTimeIsComplete ↔ IsComplete zooTime := by decide
+
+-- Lean checks the answers for the puzzle as it is now.
+-- ¬ is how Lean writes "it is not the case that".
+example : ¬ PieceIsInTheCorrectPosition elephant := by decide
+example : PieceIsInTheCorrectPosition tiger := by decide
+example : PieceIsInTheCorrectPosition monkey := by decide
+example : PieceIsInTheCorrectPosition giraffe := by decide
+example : ¬ ZooTimeIsComplete := by decide
+
+end SE.Explore.Jigsaw.FourPieces.ZooTime.State0111
+
+-- Written by `uv run se-explore-jigsaw generate` from
+-- templates/FourPiecesState.lean.template. Do not edit.

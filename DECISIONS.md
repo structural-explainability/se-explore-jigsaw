@@ -1,0 +1,266 @@
+# DECISIONS
+
+<!-- markdownlint-disable MD024 -->
+
+Architectural decisions for `se-explore-jigsaw`.
+
+This document records current load-bearing decisions, rationale, and consequences.
+
+---
+
+## EXJ-D-0001: One-argument proposition about a piece
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Four Pieces uses `PieceIsInTheCorrectPosition sun`, read as
+"The sun is in the correct position." Each `Piece` carries its correct
+position and its current position, and the proposition compares them.
+No puzzle argument and no other hidden context is introduced.
+
+### Rationale
+
+At a table with a four-piece puzzle, "Is the sun in the correct position?"
+needs no further information. A second argument would need explaining
+before it solves any problem the participant has met.
+
+### Consequences
+
+- The domain model is `Position` and `Piece` in
+  `SE.Explore.Jigsaw.FourPieces.Domain`.
+- Additional arguments or concepts are introduced only when an
+  investigation needs them and their educational consequences have been
+  discussed.
+
+---
+
+## EXJ-D-0002: Possible future progression to two configurations
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Not adopted now. Recorded as a possible later progression.
+
+When participants want to compare two configurations of the same puzzle,
+they meet a new question: is Piece 1 in the correct position before the
+move, and after it? At that point an additional argument has a reason:
+
+```lean
+PieceIsInTheCorrectPosition beforeMove piece1
+PieceIsInTheCorrectPosition afterMove piece1
+```
+
+### Rationale
+
+Introduce complexity when it solves a problem the participant already
+understands. The more expressive model is not rejected; we have found
+when and why it may be needed.
+
+### Consequences
+
+- The Four Pieces introduction is unchanged.
+
+---
+
+## EXJ-D-0003: Wooden puzzles; a piece is in its place or out
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Four Pieces uses two wooden shape puzzles, Sunny Day (sun, house, dog, tree)
+and Zoo Time (elephant, tiger, monkey, giraffe). Each piece has its own shape
+and fits only its own cut-out, so each piece is either in its correct position
+or out of the puzzle. The participant clicks a piece to take it out or put it
+back. Each puzzle has 16 states.
+
+### Rationale
+
+Each piece has an unmistakable identity and a designated position, belongs to
+a particular puzzle, and moves without affecting any other piece. Correct
+positioning needs no rotation, interlocking edges or picture matching.
+Traditional jigsaws, and interchangeable pieces, come later, when they
+motivate the next concept.
+
+### Consequences
+
+- `currentPosition` is `Option Position`; `none` means out of place.
+- Pieces are named: "The sun is in the correct position." reads as
+  `PieceIsInTheCorrectPosition sun`.
+- Puzzle and Piece are both nouns on the page from the start; choosing between
+  two puzzles makes the difference tangible. In Lean each puzzle state is
+  a namespace; `Puzzle` is a structure holding its pieces (EXJ-D-0008).
+- Each state file reads like the drawing: `def dog : Piece :=
+  outOfThePuzzle position3`. The page's ⓘ opens the file for the puzzle as
+  it is now, with comments for people. Every line of it is checked by Lean.
+
+---
+
+## EXJ-D-0004: Lean decides every state from one definition per puzzle
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Each puzzle's definition is written in `templates/FourPiecesState.lean.template`
+with that puzzle's piece names from `reference/four-pieces-puzzles.toml`:
+
+```lean
+def SunnyDayIsComplete : Prop :=
+  PieceIsInTheCorrectPosition sun ∧
+  PieceIsInTheCorrectPosition house ∧
+  PieceIsInTheCorrectPosition dog ∧
+  PieceIsInTheCorrectPosition tree
+```
+
+`se-explore-jigsaw generate` writes one Lean state for each of the 32 puzzle
+states. A state says only where the four pieces are; the definition text is
+the same in every state of a puzzle. Lean decides every proposition in every
+state (`lake exe four-pieces-export`), and the page looks each value up.
+
+### Rationale
+
+The definition has no extra arguments. `sun` names the piece as it is in one
+puzzle state, so each state is its own small Lean namespace.
+
+### Consequences
+
+- Tests check the generated Lean is current, each definition is identical in
+  every state of its puzzle, and the page's own inlined JavaScript shows every
+  Lean decision.
+- The page builds each English line of a definition from its Lean line.
+- The truth table on the page is Lean's exported table; nothing runs Lean
+  in the browser.
+
+---
+
+## EXJ-D-0008: One definition for every puzzle
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+After the four concrete propositions and the "and" definition, the page
+explains one definition that says the same for any puzzle:
+
+```lean
+def IsComplete (puzzle : Puzzle) : Prop :=
+  ∀ piece ∈ puzzle.pieces,
+    PieceIsInTheCorrectPosition piece
+```
+
+For every piece in the puzzle's pieces, the piece is in the correct position.
+The name `IsComplete` is deliberate: we are explicitly defining what we mean
+by complete, and refining or replacing that definition later is the point.
+
+Every state file checks `SunnyDayIsComplete ↔ IsComplete sunnyDay` (or the
+Zoo Time equivalent) with `decide`, and the export carries both answers.
+The participant's answer is compared with the puzzle's own "and" definition.
+
+### Rationale
+
+Two puzzles with the same four-line pattern give `∀` a reason: one definition
+for every puzzle instead of one per puzzle. `∀ piece ∈ puzzle.pieces` names
+the puzzle's own pieces; in this model `∀ piece : Piece` would range over
+every `Piece` value, including pieces of no puzzle.
+
+---
+
+## EXJ-D-0009: Future progression: what "in the correct position" means
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Not built. Recorded for the traditional jigsaw step. Idea from Bruce Johnson,
+working a jigsaw.
+
+In a wooden shape puzzle, "the piece is in the correct position" is a single
+fact. In a traditional jigsaw it can become a definition of its own:
+
+- (a) the shape matches, and
+- (b) the colouring is not inconsistent, and perhaps
+- (c) it makes sense.
+
+For example, rainbow colours may fit at every edge while orange sits next to
+violet, which is not how a rainbow goes. (c) reaches beyond what the pieces
+alone show, and that is the point: completeness depends on the definition
+being used, and definitions can be refined.
+
+### Rationale
+
+This continues the progression after `IsComplete`: one proposition becomes a
+definition built from smaller propositions, and different definitions can
+give different answers about the same puzzle.
+
+---
+
+## EXJ-D-0007: The participant answers; the definition answers; we compare
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+The four propositions are given; participants do not construct them.
+The page states which definition of complete it uses for the chosen puzzle. The participant
+answers "Is the puzzle complete?" with True or False, and the page shows the
+definition's answer beside theirs, with the False propositions that explain it.
+Answers agree or differ; neither is called right or wrong.
+
+### Rationale
+
+The definition is not an authority on what complete should mean.
+It is the definition being used. That is the beginning of the larger lesson.
+
+---
+
+## EXJ-D-0005: Standalone HTML, no frontend framework
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+Python (standard library only) builds one standalone HTML page with
+inline CSS, JavaScript and data, following the MathOps and illuminator
+pattern. No framework, bundler or server. The project is not published
+to PyPI (`Private :: Do Not Upload`).
+
+### Consequences
+
+- Shared Explore capabilities are not extracted to a kit until a second
+  Explore project uses them. Candidates: theme tokens, the proposition
+  card, the predict-and-record flow.
+
+---
+
+## EXJ-D-0006: No SE_MANIFEST.toml until Explore is a recognized class
+
+### Date recorded
+
+2026-12-21
+
+### Decision
+
+`se-manifest-schema` 0.7.0 has no class for Explore projects.
+This repository has no `SE_MANIFEST.toml` until a schema change
+is approved, rather than declaring an unsupported value.
+
+<!-- markdownlint-enable MD024 -->

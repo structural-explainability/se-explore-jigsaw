@@ -1,0 +1,48 @@
+# ============================================================
+# Four Pieces Propositions
+# se-explore-jigsaw
+# ============================================================
+# Public Prop-valued definitions of the Four Pieces investigation.
+#
+# REQ: Lean source is authoritative for formal meaning.
+# REQ: `description` is the parallel English reading of the Lean definition.
+#      Use the controlled readings: For every; There exists at least one
+#      ... such that; And; Or; It is not the case that; If ... then;
+#      If and only if; Is defined as.
+# REQ: `english_pattern` and `lean_pattern` generate the participant-facing
+#      English and Lean of one proposition from the same structured
+#      expression, so the two cannot be written independently.
+#      {piece} marks the argument.
+
+schema = "se-predicate-registry-1"
+kind = "predicate"
+repo = "se-explore-jigsaw"
+surface_module = "SE.Explore.Jigsaw"
+namespace = "SE.Explore.Jigsaw.FourPieces"
+
+[predicate.PieceIsInTheCorrectPosition]
+order = 1
+id = "PieceIsInTheCorrectPosition"
+name = "Piece is in the correct position"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.PieceIsInTheCorrectPosition"
+lean_kind = "def"
+source_module = "SE.Explore.Jigsaw.FourPieces.Propositions"
+description = "The piece is in the correct position is defined as: the current position of the piece is the correct position of the piece."
+english_pattern = "{piece} is in the correct position."
+lean_pattern = "PieceIsInTheCorrectPosition {piece}"
+
+[definition.IsComplete]
+order = 2
+id = "IsComplete"
+name = "The puzzle is complete"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.<Puzzle>.<State>.<Puzzle>IsComplete"
+lean_kind = "def"
+source_module = "templates/FourPiecesState.lean.template"
+description = "{puzzle} is complete means: each of its four pieces is in the correct position, joined by and."
+# REQ: The page builds each English line of a puzzle's definition from the
+#      Lean definition's own lines: english_pattern for each proposition,
+#      english_connective where the Lean has lean_connective.
+#      {puzzle} is the puzzle's name, such as Sunny Day.
+english_heading = "{puzzle} is complete means:"
+english_connective = "and"
+lean_connective = "∧"

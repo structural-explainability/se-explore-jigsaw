@@ -1,0 +1,31 @@
+# ============================================================
+# Four Pieces Types
+# se-explore-jigsaw
+# ============================================================
+# Public Lean types of the Four Pieces domain model.
+#
+# REQ: `description` is the parallel English reading of the Lean declaration.
+
+schema = "se-type-registry-1"
+kind = "type"
+repo = "se-explore-jigsaw"
+surface_module = "SE.Explore.Jigsaw"
+namespace = "SE.Explore.Jigsaw.FourPieces"
+
+[type.Position]
+order = 1
+id = "Position"
+name = "Position"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.Position"
+lean_kind = "inductive"
+source_module = "SE.Explore.Jigsaw.FourPieces.Domain"
+description = "A position is position1, or position2, or position3, or position4."
+
+[type.Piece]
+order = 2
+id = "Piece"
+name = "Piece"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.Piece"
+lean_kind = "structure"
+source_module = "SE.Explore.Jigsaw.FourPieces.Domain"
+description = "A piece has a correct position, which is a position, and a current position, which is either some position or none. None means the piece is out of place: it has been taken out of the puzzle."

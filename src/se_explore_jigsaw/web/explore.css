@@ -1,0 +1,199 @@
+/* explore.css: SE Explore visual language.
+ *
+ * Tokens follow the MathOps pages (surface, page, text, grid, series-1
+ * blue, series-2 orange) so Explore and MathOps read as one family.
+ * REQ: Green marks available user actions only. It never marks a value,
+ *      a definition or an answer as right.
+ * REQ: True and False are words with fixed marks (filled, outlined),
+ *      never green and red.
+ */
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f3f4f6; --page: #f9f9f9;
+  --text-primary: #191919; --text-secondary: #5f5f5f;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --wash: rgba(37,125,224,0.08);
+  --action: #1f883d; --action-hover: #1a7f37; --action-ink: #ffffff;
+  --action-soft: rgba(31,136,61,0.12);
+  --board: #eef1ec; --out-bg: #f1ede6;
+  --chip-bg: rgba(255,255,255,0.92); --chip-ink: #1f2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #a3a3a3;
+    --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+    --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+    --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+    --action-soft: rgba(46,160,67,0.18);
+    --board: #1d231e; --out-bg: #231f1a;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+  --text-primary: #efefef; --text-secondary: #a3a3a3;
+  --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+  --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+  --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+  --action-soft: rgba(46,160,67,0.18);
+  --board: #1d231e; --out-bg: #231f1a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.art-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 20px clamp(12px, 3vw, 32px) 32px;
+  line-height: 1.5; font-size: 15px;
+}
+.viz-root > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+h1 { font-size: clamp(26px, 4vw, 36px); margin: 4px 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+
+/* === Header === */
+.kicker { margin: 0; display: flex; gap: 10px; color: var(--text-secondary);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.kicker span + span::before { content: "/"; margin-right: 10px; color: var(--axis); }
+.definition-used { margin: 0 0 18px; color: var(--text-secondary); font-size: 16px; max-width: 760px; }
+
+/* === Layout === */
+/* WHY: The answer sits under the puzzle, so a participant can move a piece
+ *      and answer without scrolling; the definition gets the wide column
+ *      so its Lean reads line for line beside the English. */
+.layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-areas: "puzzle definition" "answer definition"; gap: 14px 18px; align-items: start; }
+.stage { grid-area: puzzle; }
+.definition { grid-area: definition; }
+.answer { grid-area: answer; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "puzzle" "definition" "answer"; }
+}
+.stage, .card, .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; }
+.stage { padding: 14px 16px; }
+.card { padding: 14px 16px; }
+.hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; text-align: center; }
+
+/* === Puzzle: a wooden board with four cut-outs === */
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.chooser { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.chooser select { font: inherit; font-size: 15px; color: var(--text-primary); background: var(--surface-1);
+  border: 1.5px solid var(--action); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.chooser select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.puzzle-svg { width: 100%; height: auto; display: block; user-select: none; }
+.board { fill: #d8b47e; stroke: #a8875a; stroke-width: 2; }
+.out-area { fill: var(--out-bg); stroke: var(--axis); stroke-width: 1; stroke-dasharray: 6 4; }
+.area-label { fill: var(--text-secondary); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.recess-outline { fill: none; stroke: #6e5232; stroke-width: 3; }
+.recess-fill { fill: #a9844f; }
+.recess { outline: none; }
+/* WHY: An empty cut-out is a place the participant can put a piece back. */
+.recess.empty { cursor: pointer; }
+.recess.empty .recess-outline { stroke: var(--action); stroke-dasharray: 5 4; }
+.recess:focus-visible .recess-outline { stroke: var(--series-1); stroke-width: 4; stroke-dasharray: none; }
+.piece, .piece-label { transform-box: view-box; transform-origin: 0 0;
+  transition: transform 320ms cubic-bezier(.2,.8,.3,1); }
+.piece { cursor: pointer; outline: none; }
+/* WHY: Green outlines what can be clicked. The outline sits under the fill,
+ *      so only its outer edge shows, even for shapes made of several parts. */
+.piece-outline { fill: var(--action); stroke: var(--action); stroke-width: 3.5; }
+.piece:hover .piece-outline { stroke-width: 6; }
+.piece:focus-visible .piece-outline { fill: var(--series-1); stroke: var(--series-1); stroke-width: 7; }
+.peg { fill: #f1dfbf; stroke: #a8875a; stroke-width: 1.5; }
+.piece-label { pointer-events: none; }
+.piece-label rect { fill: var(--chip-bg); stroke: rgba(20,30,40,0.25); }
+.piece-label text { fill: var(--chip-ink); font-size: 12.5px; font-weight: 600; }
+
+/* === Values: True filled, False outlined; never green or red === */
+.value { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px;
+  border: 1.5px solid var(--text-primary); min-width: 58px; text-align: center; }
+.value-true { background: var(--text-primary); color: var(--page); }
+.value-false { background: transparent; color: var(--text-primary); }
+
+/* === Definition === */
+.def-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) 64px;
+  gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); }
+.def-columns { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.def-head { border-top: 0; font-weight: 600; }
+.def-en { font-size: 15.5px; }
+/* WHY: Lean may wrap at a space on narrow screens, never inside a name. */
+.def-lean { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; overflow-wrap: normal; }
+.def-lean.indent { padding-left: 2ch; }
+.def-value { justify-self: end; }
+@media (max-width: 560px) {
+  .def-row { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 2px; }
+  .def-row .def-lean { grid-column: 1; grid-row: 2; }
+  .def-columns { display: none; }
+}
+
+/* === Answer: green means "you can do this" === */
+.prompt { margin: 0 0 10px; font-size: 17px; font-weight: 600; text-align: center; }
+.choices { display: flex; gap: 12px; justify-content: center; }
+button { font: inherit; cursor: pointer; border-radius: 6px; }
+.choice { min-width: 110px; padding: 7px 18px; font-weight: 600; font-size: 16px;
+  background: var(--surface-1); color: var(--action); border: 1.5px solid var(--action); }
+.choice:hover { background: var(--action-soft); }
+.choice.chosen { background: var(--action); color: var(--action-ink); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.result { margin: 14px 0 0; min-height: 1.5em; font-size: 16px; text-align: center; }
+
+/* === Panels === */
+.panel { margin-top: 14px; padding: 10px 16px; }
+.panel summary { cursor: pointer; font-weight: 600; }
+.note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { text-align: center; padding: 4px 10px; border-bottom: 1px solid var(--grid); }
+thead th { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.truth .every { border-left: 2px solid var(--grid); }
+.truth tr.current td { background: var(--wash); }
+.truth tr.current td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+.step pre, dialog.lean-file pre { margin: 6px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
+.source { margin-top: 16px; font-size: 12.5px; color: var(--text-secondary); }
+.source h2 { font-size: 13px; }
+.source p { margin: 2px 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece, .piece-label { transition: none; }
+}
+
+/* === Lean file: the ⓘ button and its dialog === */
+.lean-head { display: inline-flex; align-items: center; gap: 0.4rem; }
+.info {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; padding: 0;
+  font: 700 0.85rem/1 Georgia, "Times New Roman", serif; text-transform: none;
+  color: var(--action); background: none; border: 1.5px solid var(--action);
+  border-radius: 999px; cursor: pointer;
+}
+.info:hover, .info:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file {
+  width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+  padding: 1rem 1.25rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+dialog.lean-file::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.close {
+  font: inherit; padding: 0.3rem 0.9rem; cursor: pointer; color: var(--action);
+  background: none; border: 1.5px solid var(--action); border-radius: 8px;
+}
+.close:hover, .close:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file pre { overflow-x: auto; }
+
+/* === The Lean, step by step === */
+.step { padding: 0.75rem 0; border-top: 1px solid var(--grid); }
+.step:first-of-type { border-top: none; }
+.step-number { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.step h2 { margin: 0.15rem 0 0.4rem; font-size: 1.05rem; }
+.prop-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 0.75rem; align-items: center; padding: 0.35rem 0; border-top: 1px solid var(--border);
+}
+.prop-row code { word-break: keep-all; }
+.note .value { margin-left: 0.25rem; }

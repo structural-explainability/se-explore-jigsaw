@@ -1,0 +1,55 @@
+/-
+${name}, ${title}
+
+Lean checks every line of this file.
+Lines that start with -- are comments: notes for people. Lean skips them.
+-/
+
+import SE.Explore.Jigsaw.FourPieces.Propositions
+
+namespace SE.Explore.Jigsaw.FourPieces.${puzzle}.${state}
+
+-- Where each piece is right now.
+def ${piece1} : Piece := ${where1} position1
+def ${piece2} : Piece := ${where2} position2
+def ${piece3} : Piece := ${where3} position3
+def ${piece4} : Piece := ${where4} position4
+
+-- ${name} is complete means:
+--   ${english1} is in the correct position and
+--   ${english2} is in the correct position and
+--   ${english3} is in the correct position and
+--   ${english4} is in the correct position.
+-- ∧ is how Lean writes "and".
+def ${puzzle}IsComplete : Prop :=
+  PieceIsInTheCorrectPosition ${piece1} ∧
+  PieceIsInTheCorrectPosition ${piece2} ∧
+  PieceIsInTheCorrectPosition ${piece3} ∧
+  PieceIsInTheCorrectPosition ${piece4}
+
+-- Lets Lean work out True or False for this definition.
+instance : Decidable ${puzzle}IsComplete := by
+  unfold ${puzzle}IsComplete
+  exact inferInstance
+
+-- The puzzle and its four pieces.
+def ${value} : Puzzle := { pieces := [${piece1}, ${piece2}, ${piece3}, ${piece4}] }
+
+-- The same idea, said once for any puzzle:
+-- For every piece in the puzzle's pieces, the piece is in the correct position.
+-- ∀ is how Lean writes "for every".
+--   def IsComplete (puzzle : Puzzle) : Prop :=
+--     ∀ piece ∈ puzzle.pieces,
+--       PieceIsInTheCorrectPosition piece
+
+-- Lean checks that both definitions give the same answer.
+example : ${puzzle}IsComplete ↔ IsComplete ${value} := by decide
+
+-- Lean checks the answers for the puzzle as it is now.
+-- ¬ is how Lean writes "it is not the case that".
+${checks}
+
+end SE.Explore.Jigsaw.FourPieces.${puzzle}.${state}
+
+-- Written by `uv run se-explore-jigsaw generate` from
+-- templates/FourPiecesState.lean.template. Do not edit.

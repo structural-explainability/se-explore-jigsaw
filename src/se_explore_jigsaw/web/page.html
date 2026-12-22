@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--TITLE--></title>
+<script>
+/* Follow the documentation site's light or dark choice when one is stored. */
+(function () {
+  function theme() {
+    try {
+      var key = null, len = -1;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.slice(-10) === ".__palette") {
+          var root = k.slice(0, -10);
+          if (location.pathname.indexOf(root) === 0 && root.length > len) { key = k; len = root.length; }
+        }
+      }
+      if (!key) return null;
+      var c = (JSON.parse(localStorage.getItem(key)) || {}).color || {};
+      if (c.media === "(prefers-color-scheme)") return null;
+      return c.scheme === "slate" ? "dark" : c.scheme === "default" ? "light" : null;
+    } catch (e) { return null; }
+  }
+  function apply() {
+    var t = theme(), r = document.documentElement;
+    if (t) r.setAttribute("data-theme", t); else r.removeAttribute("data-theme");
+  }
+  apply();
+  window.addEventListener("storage", apply);
+})();
+</script>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="app" class="viz-root"></div>
+<noscript><p>This investigation needs JavaScript to move the pieces.</p></noscript>
+<script type="application/json" id="explore-data">/*DATA*/</script>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

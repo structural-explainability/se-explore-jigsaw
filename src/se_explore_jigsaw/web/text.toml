@@ -1,0 +1,77 @@
+# ============================================================
+# Four Pieces: participant-facing text
+# ============================================================
+# REQ: Every word a participant reads on the page, other than Lean source
+#      and reference descriptions, lives here, so curriculum boundary
+#      checks can read exactly what participants read.
+# REQ: Use plain nouns for labels.
+# REQ: Do not introduce vocabulary reserved for later investigations
+#      (see investigations/01-four-pieces/FourPieces.md, Scope).
+# REQ: Compare answers as agreeing or differing, never as right or wrong.
+#      The definition is not an authority on what complete should mean.
+# OBS: Words in braces, such as {n}, are filled in by the page.
+
+[page]
+title = "Four Pieces · SE Explore: Jigsaw"
+kicker = "SE Explore · Jigsaw"
+investigation = "Four Pieces"
+
+[question]
+text = "Is the puzzle complete?"
+definition_used = "Here, {puzzle} is complete when every piece is in the correct position. That is the definition we are using."
+
+[choose]
+label = "Puzzle"
+
+[puzzle]
+aria = "{puzzle}, a wooden puzzle. Each piece is in the puzzle or out of place."
+out = "Out of place"
+piece_in = "{piece}, in the puzzle. Press to take it out."
+piece_out = "{piece}, out of place. Press to put it back."
+slot_aria = "The place for {piece}. Press to put it back."
+hint = "Click a piece to take it out or put it back. Then answer."
+
+[definition]
+english = "English"
+lean = "Lean"
+file = "Show the Lean file for {puzzle} as it is now"
+file_title = "The Lean file for {puzzle} as it is now"
+file_note = "Lean checks every line of this file whenever the project is built."
+close = "Close"
+
+[answer]
+prompt = "Is the puzzle complete? Your answer:"
+true = "True"
+false = "False"
+agree = "You answered {answer}. The definition also answers {definition}, because {reason}."
+differ = "You answered {answer}. The definition answers {definition}, because {reason}."
+all_true = "all four propositions are True"
+one_false = "{propositions} is False"
+many_false = "{propositions} are False"
+quote = "“{proposition}”"
+list_and = " and "
+
+[truth_table]
+title = "Truth table"
+note = "Each row is one state of {puzzle}. Lean decided every True and False. The highlighted row is the puzzle as it is now."
+every = "{puzzle} is complete"
+columns = "Each piece column: the piece is in the correct position."
+
+[lean]
+title = "The Lean, step by step"
+step1 = "1 · Four propositions"
+head1 = "One sentence, four times, with a different piece"
+note1 = "Each Lean line says what its English line says. Only the piece changes."
+step2 = "2 · Joined with and"
+head2 = "Four propositions make one definition"
+note2 = "∧ is how Lean writes and. The definition is True only when all four are True. For {puzzle} as it is now, Lean decides:"
+step3 = "3 · The same idea, said once for any puzzle"
+head3 = "For every piece in the puzzle"
+note3 = "For every piece in the puzzle's pieces, the piece is in the correct position. ∀ is how Lean writes for every. One definition covers both puzzles. For {puzzle} as it is now, Lean decides:"
+same = "Lean also checks that both definitions give the same answer, in every state of both puzzles."
+
+[source]
+label = "Source"
+decided = "Lean decided every proposition in all {count} puzzle states. The page looks each value up; it never decides one itself."
+file = "Data: {file}"
+sha = "SHA-256: {sha}"

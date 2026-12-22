@@ -1,0 +1,59 @@
+# ============================================================
+# lakefile.toml
+# ============================================================
+# Declares the Lean package identity, import surface,
+# build targets, and the export executable.
+
+# Run with:
+# lake build
+# lake exe four-pieces-export
+
+# ============================================================
+# === PROJECT IDENTITY ===
+# ============================================================
+
+name = "se-explore-jigsaw"
+version = "0.1.0" # CUSTOM: Sets the current release version
+license = "Apache-2.0"
+
+# ============================================================
+# === BUILD SURFACE ===
+# ============================================================
+# defaultTargets must include the public Lean library root.
+
+defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export"]
+testDriver = "SETest"
+
+# WHY: No dependencies. Four Pieces needs only core Lean,
+#      which keeps builds fast for participants and contributors.
+
+# ============================================================
+# === PUBLIC LIBRARY ===
+# ============================================================
+# Claims only the SE.Explore.Jigsaw module family.
+# Do not claim the shared top-level module "SE".
+
+[[lean_lib]]
+name = "SE.Explore.Jigsaw"
+roots = ["SE.Explore.Jigsaw"]
+globs = ["SE.Explore.Jigsaw", "SE.Explore.Jigsaw.*"]
+
+# ============================================================
+# === TEST LIBRARY ===
+# ============================================================
+# Internal finite checks; not part of the public import surface.
+
+[[lean_lib]]
+name = "SETest"
+roots = ["SETest.Explore.Jigsaw"]
+globs = ["SETest.Explore.Jigsaw", "SETest.Explore.Jigsaw.*"]
+
+# ============================================================
+# === EXPORT EXECUTABLE ===
+# ============================================================
+# Writes Lean's decisions for every puzzle state as JSON.
+# FourPiecesExport.lean is generated: uv run se-explore-jigsaw generate
+
+[[lean_exe]]
+name = "four-pieces-export"
+root = "FourPiecesExport"
