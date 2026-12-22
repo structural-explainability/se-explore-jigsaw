@@ -90,7 +90,7 @@ intro_title = "Can a Computer Check Our Thinking?"
 intro = [
   "There is a special way of writing down our thinking, called Lean, so carefully that a computer can check every step. Then the answer does not rest on anyone's say-so.",
   "This year, a proof of the Riemann hypothesis, a famous math problem that had stood unsolved for over 160 years, was written with help from AI. It runs to about 17 million lines of Lean, and computers checked every step. Science named AI's impact on mathematics its 2026 Breakthrough of the Year.",
-  "It moves fast. In October 2026, hundreds of new mathematical results were released. Within about a day, two separate teams working with AI had each extended one of them, a result about how quickly computers can multiply big grids of numbers, and Lean checked every step.",
+  "Mathematics is moving fast. In October 2026, two independent teams working with AI extended a new mathematical result within a day of release. Lean checked every step.",
   "Every True and False on this page came from Lean too.",
 ]
 learn_question = "Would you like to learn more about how our exploration translates into the Lean language?"

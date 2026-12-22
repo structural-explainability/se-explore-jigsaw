@@ -152,6 +152,7 @@ Always last. Get situated for release.
 If Mac/linux, use `bash sit.sh`.
 
 ```shell
+uv run se-explore-jigsaw build
 ./sit.ps1
 ```
 
