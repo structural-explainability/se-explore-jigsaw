@@ -133,6 +133,14 @@ If Mac/linux, use `bash sit.sh`.
 
 ```shell
 ./sit.ps1
+
+uv sync
+uv run se-explore-jigsaw generate
+lake build
+uv run se-explore-jigsaw export
+uv run se-explore-jigsaw build
+uv run python -m pytest
+
 uvx cffconvert --validate
 uvx --with packaging validate-pyproject pyproject.toml
 uvx se-manifest-schema validate-manifest --strict

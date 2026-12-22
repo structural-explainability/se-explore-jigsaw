@@ -22,22 +22,34 @@ authors:
     affiliation: "Northwest Missouri State University, School of Computer Science and Information Systems, Maryville, MO, USA"
 
 repository-code: "https://github.com/structural-explainability/se-explore-jigsaw"
-url: "https://github.com/structural-explainability/se-explore-jigsaw"
+url: "https://structural-explainability.github.io/se-explore-jigsaw/"
 
 license: Apache-2.0
 
 abstract: >
-  SE Explore: Jigsaw is an interactive environment for investigating
-  definitions, propositions and reasoning with a familiar jigsaw puzzle.
-  Its first investigation, Four Pieces, lets participants move pieces,
-  make propositions about them, and read each proposition in English and
-  in Lean together. Lean decides every proposition for every arrangement;
-  the page looks values up and never decides one itself.
+  SE Explore: Jigsaw is an interactive introduction to formal reasoning
+  and Lean using familiar jigsaw puzzles. Participants make predictions,
+  investigate possibilities, and discover how definitions shape the
+  conclusions we can draw. Parallel presentations in English and Lean
+  introduce propositions, predicates, logical connectives, quantifiers,
+  and logical equivalence. Participants investigate how different
+  definitions can produce equivalent conclusions, how they can produce
+  different conclusions, and why. Lean determines the truth value of
+  each proposition for each modeled situation. No prior experience
+  with formal logic or programming is required. The project is part
+  of Structural Explainability.
 
 keywords:
-  - education
-  - formal-reasoning
-  - jigsaw
-  - lean
-  - propositions
   - structural-explainability
+  - formal-reasoning
+  - formal-logic
+  - lean
+  - lean4
+  - learn-lean
+  - interactive-learning
+  - mathematical-reasoning
+  - propositional-logic
+  - predicate-logic
+  - logical-equivalence
+  - mathematics-education
+  - jigsaw-puzzles

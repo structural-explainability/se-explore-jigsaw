@@ -1,22 +1,48 @@
 # SE Explore: Jigsaw
 
-Investigate definitions, propositions and reasoning with a jigsaw puzzle.
+> An interactive introduction to formal reasoning and Lean using jigsaw puzzles.
 
-## Investigations
+When is a puzzle complete?
+Could two people look at the same puzzle, reason carefully,
+and reach different conclusions?
 
-| Investigation  | Part                       | Question                        |
-| -------------- | -------------------------- | ------------------------------- |
-| Four Pieces    | [1](./four-pieces.html)    | Is the puzzle complete?         |
-| Four Pieces    | [2](./four-pieces-2.html)  | How does a computer check it?   |
-| Four Pieces    | [3](./four-pieces-3.html)  | One definition for all puzzles? |
-| Four Pieces    | [4](./four-pieces-4.html)  | Is at least one piece out?      |
-| Hundred Pieces | [1](./hundred-pieces.html) | Is the puzzle complete?         |
+Let's investigate.
 
-Four Pieces opens in the browser with no installation.
-Choose a puzzle, take pieces out and put them back, answer the question,
-and compare your answer with the definition's. Part 1 is all English.
-Parts 2 to 4 show, a little at a time, how a computer checks the thinking,
-in a language called Lean.
+No installation, programming experience, or prior knowledge of formal logic is required.
 
-Hundred Pieces asks questions using a 100-piece puzzle with one piece
-lost, and finds that two careful definitions can give different answers.
+## Four Pieces
+
+Choose a wooden puzzle, take pieces out, and put them back.
+Make predictions, compare answers, and discover how a computer
+can check our reasoning.
+
+Part 1 is entirely in English.
+Parts 2 through 4 gradually introduce Lean,
+a language for writing and checking mathematics.
+See the same ideas expressed side by side in English and Lean.
+
+| Part | Investigation                                         |
+| ---- | ----------------------------------------------------- |
+| 1    | [Is the puzzle complete?](./four-pieces.html)         |
+| 2    | [How does a computer check it?](./four-pieces-2.html) |
+| 3    | [One definition for all puzzles?](./four-pieces-3.html) |
+| 4    | [Is at least one piece out?](./four-pieces-4.html)    |
+
+## Hundred Pieces
+
+Imagine a 100-piece puzzle.
+You have put every piece you have in its correct position,
+but one piece has been lost.
+
+Is the puzzle complete?
+
+Investigate what happens when we change the definition.
+
+| Part | Investigation                                     |
+| ---- | ------------------------------------------------- |
+| 1    | [Is the puzzle complete?](./hundred-pieces.html)   |
+
+---
+
+SE Explore: Jigsaw is part of
+[Structural Explainability](https://github.com/structural-explainability).
