@@ -72,10 +72,21 @@
   const table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
   el("p", { class: "note" }, tablePanel, text.truth_table.columns);
 
+  // === Can a computer check our thinking? The reader opts in to Lean ===
   const leanPanel = el("details", { class: "panel lean" }, app);
-  el("summary", {}, leanPanel, text.lean.title);
+  el("summary", {}, leanPanel, text.lean.intro_title);
+  const intro = el("div", { class: "lean-intro" }, leanPanel);
+  for (const paragraph of text.lean.intro) el("p", {}, intro, paragraph);
+  el("p", { class: "learn-question" }, intro, text.lean.learn_question);
+  const learnChoices = el("div", { class: "learn-choices" }, intro);
+  const yes = el("button", { type: "button", class: "learn-yes", "aria-pressed": "false" }, learnChoices, text.lean.yes);
+  const no = el("button", { type: "button", class: "learn-no", "aria-pressed": "false" }, learnChoices, text.lean.no);
+  const learnNote = el("p", { class: "learn-note", "aria-live": "polite" }, intro);
+
+  const steps = el("details", { class: "panel lean-steps", hidden: "" }, app);
+  el("summary", {}, steps, text.lean.steps_title);
   function step(n) {
-    const s = el("div", { class: "step" }, leanPanel);
+    const s = el("div", { class: "step" }, steps);
     el("p", { class: "step-number" }, s, text.lean[`step${n}`]);
     el("h2", {}, s, text.lean[`head${n}`]);
     return s;
@@ -90,6 +101,10 @@
   el("pre", {}, step3, data.is_complete);
   const allNote = el("p", { class: "note" }, step3);
   el("p", { class: "note" }, step3, text.lean.same);
+  const fileRow = el("p", { class: "file-row" }, steps);
+  const fileLabel = el("span", {}, fileRow);
+  const fileInfo = el("button", { type: "button", class: "info" }, fileRow, "i");
+  fileInfo.addEventListener("click", () => openFile());
 
   // === The Lean file of the puzzle as it is now ===
   const dialog = el("dialog", { class: "lean-file" }, app);
@@ -101,6 +116,24 @@
   el("p", { class: "note" }, dialog, text.definition.file_note);
   const dialogPath = el("p", { class: "note mono" }, dialog);
   const dialogSource = el("pre", {}, dialog);
+  function openFile() {
+    dialogPath.textContent = state.puzzle.paths[state.key];
+    dialogSource.textContent = state.puzzle.files[state.key];
+    dialog.showModal();
+  }
+
+  // === Lean appears only after the reader says Yes ===
+  let learn = null;
+  function setLearn(value) {
+    learn = value;
+    defCard.classList.toggle("show-lean", learn === true);
+    steps.hidden = learn !== true;
+    yes.setAttribute("aria-pressed", String(learn === true));
+    no.setAttribute("aria-pressed", String(learn === false));
+    learnNote.textContent = learn === null ? "" : learn ? text.lean.yes_note : text.lean.no_note;
+  }
+  yes.addEventListener("click", () => setLearn(true));
+  no.addEventListener("click", () => setLearn(false));
 
   const source = el("footer", { class: "source" }, app);
   el("h2", {}, source, text.source.label);
@@ -118,6 +151,9 @@
     board.setAttribute("aria-label", L.fill(text.puzzle.aria, names));
     tableNote.textContent = L.fill(text.truth_table.note, names);
     dialogTitle.textContent = L.fill(text.definition.file_title, names);
+    fileLabel.textContent = L.fill(text.lean.file_link, names);
+    fileInfo.setAttribute("aria-label", L.fill(text.definition.file, names));
+    fileInfo.setAttribute("title", L.fill(text.definition.file, names));
 
     board.replaceChildren();
     svg("rect", { class: "board", x: 20, y: 20, width: 300, height: 300, rx: 18 }, board);
@@ -159,11 +195,8 @@
     const leanHead = el("span", { class: "lean-head" }, heads, text.definition.lean);
     const info = el("button", { type: "button", class: "info",
       "aria-label": L.fill(text.definition.file, names), title: L.fill(text.definition.file, names) }, leanHead, "i");
-    info.addEventListener("click", () => {
-      dialogPath.textContent = puzzle.paths[state.key];
-      dialogSource.textContent = puzzle.files[state.key];
-      dialog.showModal();
-    });
+    info.addEventListener("click", () => openFile());
+    defCard.classList.toggle("show-lean", learn === true);
     const head = el("div", { class: "def-row def-head" }, defCard);
     el("span", { class: "def-en" }, head, d.english_heading);
     el("code", { class: "def-lean" }, head, d.lean_heading);
@@ -198,7 +231,7 @@
     }
   }
 
-  // === Behaviour ===
+  // === Behavior ===
   function change(i) {
     state.key = L.toggle(state.key, i);
     state.answer = null;

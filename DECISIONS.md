@@ -193,10 +193,10 @@ In a wooden shape puzzle, "the piece is in the correct position" is a single
 fact. In a traditional jigsaw it can become a definition of its own:
 
 - (a) the shape matches, and
-- (b) the colouring is not inconsistent, and perhaps
+- (b) the coloring is not inconsistent, and perhaps
 - (c) it makes sense.
 
-For example, rainbow colours may fit at every edge while orange sits next to
+For example, rainbow colors may fit at every edge while orange sits next to
 violet, which is not how a rainbow goes. (c) reaches beyond what the pieces
 alone show, and that is the point: completeness depends on the definition
 being used, and definitions can be refined.

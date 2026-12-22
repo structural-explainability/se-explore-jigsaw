@@ -75,7 +75,7 @@ const JigsawArt = (() => {
     },
   };
 
-  /** A piece: green outline (it can be clicked), solid colour, painted detail, wooden peg. */
+  /** A piece: green outline (it can be clicked), solid color, painted detail, wooden peg. */
   function piece(id) {
     const s = SHAPES[id];
     return `<g class="piece-outline">${s.shape}</g>

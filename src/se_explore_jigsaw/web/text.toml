@@ -18,7 +18,7 @@ investigation = "Four Pieces"
 
 [question]
 text = "Is the puzzle complete?"
-definition_used = "Here, {puzzle} is complete when every piece is in the correct position. That is the definition we are using."
+definition_used = "Here, the {puzzle} puzzle is complete when every piece is in the correct position. That is the definition we are using."
 
 [choose]
 label = "Puzzle"
@@ -58,7 +58,20 @@ every = "{puzzle} is complete"
 columns = "Each piece column: the piece is in the correct position."
 
 [lean]
-title = "The Lean, step by step"
+intro_title = "Can a Computer Check Our Thinking?"
+intro = [
+  "There is a special way of writing down our thinking, called Lean, so carefully that a computer can check every step. Then the answer does not rest on anyone's say-so.",
+  "This year, a proof of the Riemann hypothesis, a famous math problem that had stood unsolved for over 160 years, was written with help from AI. It runs to about 17 million lines of Lean, and computers checked every step. Science named AI's impact on mathematics its 2026 Breakthrough of the Year.",
+  "It moves fast. In October 2026, hundreds of new mathematical results were released. Within about a day, two separate teams working with AI had each extended one of them, a result about how quickly computers can multiply big grids of numbers, and Lean checked every step.",
+  "Every True and False on this page came from Lean too.",
+]
+learn_question = "Would you like to learn more about how our exploration translates into the Lean language?"
+yes = "Yes"
+no = "No"
+yes_note = "Great. The Lean is now next to the English above, and there is more just below."
+no_note = "That's fine. The question stays here if you change your mind."
+steps_title = "Our puzzle, written in Lean"
+file_link = "The Lean file for {puzzle} as it is now"
 step1 = "1 · Four propositions"
 head1 = "One sentence, four times, with a different piece"
 note1 = "Each Lean line says what its English line says. Only the piece changes."
