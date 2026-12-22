@@ -1,12 +1,14 @@
-/* app.js: the Four Pieces page.
+/* app.js: the Four Pieces pages, FP1 to FP4.
  *
- * One question, a choice of two wooden puzzles, one definition per puzzle,
- * one answer. Every True and False shown comes from Lean's decisions in the
- * page data.
+ * Every page has the same puzzle, definition and answer. Each later page adds
+ * one idea below them: FP2 the propositions and the definition in Lean, FP3
+ * one definition for every puzzle, FP4 at least one piece out. Every True and
+ * False shown comes from Lean's decisions in the page data.
  */
 (() => {
   const data = JSON.parse(document.getElementById("explore-data").textContent);
-  const { text, states, keys } = data;
+  const { text, states, keys, level } = data;
+  const here = text.here;
   const L = JigsawLogic;
   const NS = "http://www.w3.org/2000/svg";
 
@@ -16,7 +18,7 @@
   const OUT_SPOTS = [[412, 112], [537, 112], [412, 245], [537, 245]];
   const IN_SCALE = 1.3, OUT_SCALE = 0.82;
 
-  const state = { puzzle: data.puzzles[0], key: L.ALL_IN, answer: null };
+  const state = { puzzle: data.puzzles[0], key: L.ALL_IN, answer: null, joined: false };
 
   // === Small helpers ===
   function el(tag, attrs = {}, parent, content) {
@@ -36,14 +38,19 @@
     return el("span", { class: `value ${value ? "value-true" : "value-false"}` }, null, L.word(text, value));
   }
   const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  const names = () => ({ puzzle: state.puzzle.name, value: state.puzzle.value });
+  const linkTo = (page) => `${data.nav.files[page]}#p=${state.puzzle.id}&s=${state.key}`;
+  // WHY: Lean's answer to this page's question.
+  const answerOf = (row) => (level === 4 ? row.AtLeastOnePieceIsOut : row.Definition);
 
-  // === Layout ===
+  // === Header ===
   const app = document.getElementById("app");
   const header = el("header", {}, app);
   const topRow = el("div", { class: "top-row" }, header);
   const kicker = el("p", { class: "kicker" }, topRow);
   el("span", {}, kicker, text.page.kicker);
   el("span", {}, kicker, text.page.investigation);
+  el("span", {}, kicker, L.fill(text.nav.part, { n: level }));
 
   // === Light, dark or system, in the same order as the site's toggle ===
   const ORDER = ["system", "light", "dark"];
@@ -60,21 +67,24 @@
   });
   document.addEventListener("jigsaw-theme", showTheme);
   showTheme();
+
   const titleRow = el("div", { class: "title-row" }, header);
-  el("h1", {}, titleRow, text.question.text);
+  el("h1", {}, titleRow, here.title);
   const chooser = el("label", { class: "chooser" }, titleRow);
   el("span", {}, chooser, text.choose.label);
   const select = el("select", {}, chooser);
   for (const p of data.puzzles) el("option", { value: p.id }, select, p.name);
   const used = el("p", { class: "definition-used" }, header);
+  if (here.lead) el("p", { class: "lead" }, header, here.lead);
 
+  // === Puzzle, definition and answer ===
   const layout = el("div", { class: "layout" }, app);
   const stage = el("section", { class: "stage" }, layout);
   const board = svg("svg", { viewBox: "0 0 620 340", class: "puzzle-svg", role: "group" }, stage);
   el("p", { class: "hint" }, stage, text.puzzle.hint);
   const defCard = el("section", { class: "definition card" }, layout);
   const answerCard = el("section", { class: "answer card" }, layout);
-  el("p", { class: "prompt" }, answerCard, text.answer.prompt);
+  el("p", { class: "prompt" }, answerCard, here.prompt || text.answer.prompt);
   const choices = el("div", { class: "choices" }, answerCard);
   const choiceButtons = [true, false].map((value) => {
     const b = el("button", { type: "button", class: "choice", "aria-pressed": "false" }, choices, L.word(text, value));
@@ -83,106 +93,138 @@
   });
   const result = el("p", { class: "result", "aria-live": "polite" }, answerCard);
 
-  const tablePanel = el("details", { class: "panel", hidden: "" }, app);
-  el("summary", {}, tablePanel, text.truth_table.title);
-  const tableNote = el("p", { class: "note" }, tablePanel);
-  const table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
-  el("p", { class: "note" }, tablePanel, text.truth_table.columns);
-
-  // === Can a computer check our thinking? The reader opts in to Lean ===
-  const leanPanel = el("details", { class: "panel lean" }, app);
-  el("summary", {}, leanPanel, text.lean.intro_title);
-  const intro = el("div", { class: "lean-intro" }, leanPanel);
-  for (const paragraph of text.lean.intro) el("p", {}, intro, paragraph);
-  el("p", { class: "learn-question" }, intro, text.lean.learn_question);
-  const learnChoices = el("div", { class: "learn-choices" }, intro);
-  const yes = el("button", { type: "button", class: "learn-yes", "aria-pressed": "false" }, learnChoices, text.lean.yes);
-  const no = el("button", { type: "button", class: "learn-no", "aria-pressed": "false" }, learnChoices, text.lean.no);
-  const learnNote = el("p", { class: "learn-note", "aria-live": "polite" }, intro);
-
-  // WHY: The question comes first; the truth table and the Lean follow it.
-  app.insertBefore(leanPanel, tablePanel);
-  const steps = el("details", { class: "panel lean-steps", hidden: "" }, app);
-  el("summary", {}, steps, text.lean.steps_title);
+  // === Steps below the activity (FP2 to FP4) ===
+  const lesson = level >= 2 ? el("section", { class: "panel lesson" }, app) : null;
   function step(n) {
-    const s = el("div", { class: "step" }, steps);
-    el("p", { class: "step-number" }, s, text.lean[`step${n}`]);
-    el("h2", {}, s, text.lean[`head${n}`]);
+    const s = el("div", { class: "step" }, lesson);
+    el("p", { class: "step-number" }, s, here[`step${n}`]);
+    el("h2", {}, s, here[`head${n}`]);
     return s;
   }
-  const step1 = step(1);
-  const propRows = el("div", { class: "props" }, step1);
-  el("p", { class: "note" }, step1, text.lean.note1);
-  const step2 = step(2);
-  const andSource = el("pre", {}, step2);
-  const andNote = el("p", { class: "note" }, step2);
-  const step3 = step(3);
-  el("pre", {}, step3, data.is_complete);
-  const allNote = el("p", { class: "note" }, step3);
-  el("p", { class: "note" }, step3, text.lean.same);
-  const fileRow = el("p", { class: "file-row" }, steps);
-  const fileLabel = el("span", {}, fileRow);
-  const fileInfo = el("button", { type: "button", class: "info" }, fileRow, "i");
-  fileInfo.addEventListener("click", () => openFile());
+  const live = {}; // nodes whose content follows the puzzle as it is now
 
-  // === The Lean file of the puzzle as it is now ===
-  const dialog = el("dialog", { class: "lean-file" }, app);
-  const dialogHead = el("div", { class: "dialog-head" }, dialog);
-  const dialogTitle = el("h2", {}, dialogHead);
-  const close = el("button", { type: "button", class: "close" }, dialogHead, text.definition.close);
-  close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-  el("p", { class: "note" }, dialog, text.definition.file_note);
-  const dialogPath = el("p", { class: "note mono" }, dialog);
-  const dialogSource = el("pre", {}, dialog);
+  if (level === 1) {
+    // === FP1: Can a computer check our thinking? Yes opens FP2 ===
+    const intro = el("details", { class: "panel lean" }, app);
+    el("summary", {}, intro, here.intro_title);
+    const body = el("div", { class: "lean-intro" }, intro);
+    for (const paragraph of here.intro) el("p", {}, body, paragraph);
+    el("p", { class: "learn-question" }, body, here.learn_question);
+    const row = el("div", { class: "learn-choices" }, body);
+    live.yes = el("a", { class: "learn-yes" }, row, here.yes);
+    const no = el("button", { type: "button", class: "learn-no", "aria-pressed": "false" }, row, here.no);
+    const note = el("p", { class: "learn-note", "aria-live": "polite" }, body);
+    no.addEventListener("click", () => { no.setAttribute("aria-pressed", "true"); note.textContent = here.no_note; });
+  }
+
+  if (level === 2) {
+    const s1 = step(1);
+    el("p", { class: "note" }, s1, here.note1);
+    live.props = el("div", { class: "props" }, s1);
+    el("p", { class: "note" }, s1, here.note1b);
+    const s2 = step(2);
+    const join = el("button", { type: "button", class: "join" }, s2, here.join);
+    live.andSource = el("pre", { hidden: "" }, s2);
+    live.andNote = el("p", { class: "note", hidden: "" }, s2);
+    join.addEventListener("click", () => { state.joined = true; join.hidden = true; render(); });
+  }
+
+  if (level === 3) {
+    const s1 = step(1);
+    const pair = el("div", { class: "pair" }, s1);
+    for (const p of data.puzzles) {
+      const pre = el("pre", {}, pair);
+      pre.appendChild(document.createTextNode(p.definition.lean_heading + "\n"));
+      p.definition.lines.forEach((line) => {
+        const [, piece, rest] = line.lean.match(/^PieceIsInTheCorrectPosition (\w+)(.*)$/);
+        pre.appendChild(document.createTextNode("  "));
+        el("span", { class: "hl" }, pre, "PieceIsInTheCorrectPosition");
+        pre.appendChild(document.createTextNode(" "));
+        el("span", { class: "blank" }, pre, piece);
+        pre.appendChild(document.createTextNode(rest + "\n"));
+      });
+    }
+    el("p", { class: "note" }, s1, here.note1);
+    const s2 = step(2);
+    el("pre", {}, s2, data.is_complete);
+    el("p", { class: "note" }, s2, here.note2);
+    live.values = el("p", { class: "note values" }, s2);
+    el("p", { class: "note" }, s2, here.same);
+  }
+
+  if (level === 4) {
+    const s1 = step(1);
+    el("pre", {}, s1, data.at_least_one);
+    live.someNote = el("p", { class: "note" }, s1);
+    const s2 = step(2);
+    el("p", { class: "reasoning" }, s2, here.one);
+    el("p", { class: "reasoning" }, s2, here.another);
+    live.iff = el("pre", {}, s2);
+    live.iffNote = el("p", { class: "note values" }, s2);
+  }
+
+  // === Truth table, Lean file and source (FP2 to FP4) ===
+  let tablePanel, tableNote, table, dialog, dialogTitle, dialogPath, dialogSource, fileLabel, fileInfo;
+  if (level >= 2) {
+    tablePanel = el("details", { class: "panel" }, app);
+    el("summary", {}, tablePanel, text.truth_table.title);
+    tableNote = el("p", { class: "note" }, tablePanel);
+    table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
+    el("p", { class: "note" }, tablePanel, text.truth_table.columns);
+
+    const fileRow = el("p", { class: "file-row" }, lesson);
+    fileLabel = el("span", {}, fileRow);
+    fileInfo = el("button", { type: "button", class: "info" }, fileRow, "i");
+    fileInfo.addEventListener("click", () => openFile());
+
+    dialog = el("dialog", { class: "lean-file" }, app);
+    const dialogHead = el("div", { class: "dialog-head" }, dialog);
+    dialogTitle = el("h2", {}, dialogHead);
+    const close = el("button", { type: "button", class: "close" }, dialogHead, text.lean_file.close);
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    el("p", { class: "note" }, dialog, text.lean_file.file_note);
+    dialogPath = el("p", { class: "note mono" }, dialog);
+    dialogSource = el("pre", {}, dialog);
+
+    // WHY: Where every True and False came from, for readers who want to check.
+    const source = el("details", { class: "source" }, lesson);
+    el("summary", {}, source, text.source.label);
+    el("p", {}, source, L.fill(text.source.decided, { count: data.source.count }));
+    el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
+    el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));
+  }
   function openFile() {
     dialogPath.textContent = state.puzzle.paths[state.key];
     dialogSource.textContent = state.puzzle.files[state.key];
     dialog.showModal();
   }
 
-  // === Lean appears only after the reader says Yes ===
-  let learn = null;
-  function setLearn(value) {
-    learn = value;
-    defCard.classList.toggle("show-lean", learn === true);
-    steps.hidden = learn !== true;
-    tablePanel.hidden = learn !== true;
-    yes.setAttribute("aria-pressed", String(learn === true));
-    no.setAttribute("aria-pressed", String(learn === false));
-    learnNote.textContent = learn === null ? "" : learn ? text.lean.yes_note : text.lean.no_note;
+  // === Back and next (FP2 to FP4) ===
+  const navLinks = [];
+  if (level >= 2) {
+    const nav = el("nav", { class: "series" }, app);
+    for (const [dir, page] of [["back", data.nav.back], ["next", data.nav.next]]) {
+      if (!page) { el("span", {}, nav); continue; }
+      const a = el("a", { class: `series-${dir}` }, nav,
+        L.fill(text.nav[dir], { title: data.nav.titles[page], n: level + 1 }));
+      navLinks.push([a, page]);
+    }
   }
-  yes.addEventListener("click", () => setLearn(true));
-  no.addEventListener("click", () => setLearn(false));
-
-  // WHY: Where every True and False came from, tucked at the end of the
-  //      Lean section for readers who want to check.
-  const source = el("details", { class: "source" }, steps);
-  el("summary", {}, source, text.source.label);
-  el("p", {}, source, L.fill(text.source.decided, { count: data.source.count }));
-  el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
-  el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));
 
   // === One puzzle's board, definition and table ===
   let pieces = [], labels = [], recesses = [], lineValues = [], propValues = [], tableRows = {};
 
   function showPuzzle() {
     const puzzle = state.puzzle;
-    const names = { puzzle: puzzle.name };
-    used.textContent = L.fill(text.question.definition_used, names);
-    board.setAttribute("aria-label", L.fill(text.puzzle.aria, names));
-    tableNote.textContent = L.fill(text.truth_table.note, names);
-    dialogTitle.textContent = L.fill(text.definition.file_title, names);
-    fileLabel.textContent = L.fill(text.lean.file_link, names);
-    fileInfo.setAttribute("aria-label", L.fill(text.definition.file, names));
-    fileInfo.setAttribute("title", L.fill(text.definition.file, names));
+    used.textContent = L.fill(here.definition_used || text.question.definition_used, names());
+    board.setAttribute("aria-label", L.fill(text.puzzle.aria, names()));
 
     board.replaceChildren();
     svg("rect", { class: "board", x: 20, y: 20, width: 300, height: 300, rx: 18 }, board);
     svg("rect", { class: "out-area", x: OUT.x, y: OUT.y, width: OUT.w, height: OUT.h, rx: 12 }, board);
     const outLabel = svg("text", { class: "area-label", x: OUT.x + 14, y: OUT.y + 24 }, board);
     outLabel.textContent = text.puzzle.out;
-
     recesses = puzzle.pieces.map((piece, i) => {
       const [x, y] = CELLS[puzzle.correct[piece.id]];
       const g = svg("g", { class: "recess", role: "button",
@@ -210,46 +252,61 @@
       return g;
     });
 
+    // The definition: English always; Lean beside it once it has been met.
     const d = puzzle.definition;
     defCard.replaceChildren();
     const heads = el("div", { class: "def-row def-columns" }, defCard);
     el("span", {}, heads, text.definition.english);
-    const leanHead = el("span", { class: "lean-head" }, heads, text.definition.lean);
-    const info = el("button", { type: "button", class: "info",
-      "aria-label": L.fill(text.definition.file, names), title: L.fill(text.definition.file, names) }, leanHead, "i");
-    info.addEventListener("click", () => openFile());
-    defCard.classList.toggle("show-lean", learn === true);
+    if (level >= 2) {
+      const leanHead = el("span", { class: "lean-head" }, heads, text.definition.lean);
+      const info = el("button", { type: "button", class: "info",
+        "aria-label": L.fill(text.lean_file.file, names()), title: L.fill(text.lean_file.file, names()) }, leanHead, "i");
+      info.addEventListener("click", () => openFile());
+    }
     const head = el("div", { class: "def-row def-head" }, defCard);
     el("span", { class: "def-en" }, head, d.english_heading);
-    el("code", { class: "def-lean" }, head, d.lean_heading);
+    if (level >= 2) el("code", { class: "def-lean" }, head, d.lean_heading);
     lineValues = d.lines.map((line) => {
       const row = el("div", { class: "def-row" }, defCard);
       el("span", { class: "def-en" }, row, line.english);
-      el("code", { class: "def-lean indent" }, row, line.lean);
+      if (level >= 2) el("code", { class: "def-lean indent" }, row, line.lean);
       return el("span", { class: "def-value" }, row);
     });
 
-    andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
-    propRows.replaceChildren();
-    propValues = d.lines.map((line) => {
-      const row = el("div", { class: "prop-row" }, propRows);
-      el("span", {}, row, line.proposition + ".");
-      el("code", {}, row, line.lean.replace(/ ∧$/, ""));
-      return el("span", { class: "def-value" }, row);
-    });
+    if (live.props) {
+      live.props.replaceChildren();
+      propValues = d.lines.map((line) => {
+        const row = el("div", { class: "prop-row" }, live.props);
+        el("span", {}, row, line.proposition + ".");
+        el("code", {}, row, line.lean.replace(/ ∧$/, ""));
+        return el("span", { class: "def-value" }, row);
+      });
+      live.andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
+    }
+    if (live.iff) live.iff.textContent = `IsComplete ${puzzle.value} ↔ ¬ AtLeastOnePieceIsOut ${puzzle.value}`;
 
-    table.replaceChildren();
-    const headRow = el("tr", {}, el("thead", {}, table));
-    for (const piece of puzzle.pieces) el("th", { scope: "col" }, headRow, piece.label);
-    el("th", { scope: "col", class: "every" }, headRow, L.fill(text.truth_table.every, names));
-    const tbody = el("tbody", {}, table);
-    tableRows = {};
-    for (const key of keys) {
-      const row = L.decision(states, puzzle.id, key);
-      const tr = el("tr", {}, tbody);
-      for (const piece of puzzle.pieces) el("td", {}, tr).appendChild(valueChip(row.PieceIsInTheCorrectPosition[piece.id]));
-      el("td", { class: "every" }, tr).appendChild(valueChip(row.Definition));
-      tableRows[key] = tr;
+    if (level >= 2) {
+      tableNote.textContent = L.fill(text.truth_table.note, names());
+      dialogTitle.textContent = L.fill(text.lean_file.file_title, names());
+      fileLabel.textContent = L.fill(text.lean_file.file_link, names());
+      fileInfo.setAttribute("aria-label", L.fill(text.lean_file.file, names()));
+      fileInfo.setAttribute("title", L.fill(text.lean_file.file, names()));
+      const columns = [[L.fill(text.truth_table.every, names()), (row) => row.Definition]];
+      if (level === 3) columns.push([L.fill(here.all, names()), (row) => row.IsComplete]);
+      if (level === 4) columns.push([here.some_out, (row) => row.AtLeastOnePieceIsOut]);
+      table.replaceChildren();
+      const headRow = el("tr", {}, el("thead", {}, table));
+      for (const piece of puzzle.pieces) el("th", { scope: "col" }, headRow, piece.label);
+      for (const [label] of columns) el("th", { scope: "col", class: "every" }, headRow, label);
+      const tbody = el("tbody", {}, table);
+      tableRows = {};
+      for (const key of keys) {
+        const row = L.decision(states, puzzle.id, key);
+        const tr = el("tr", {}, tbody);
+        for (const piece of puzzle.pieces) el("td", {}, tr).appendChild(valueChip(row.PieceIsInTheCorrectPosition[piece.id]));
+        for (const [, get] of columns) el("td", { class: "every" }, tr).appendChild(valueChip(get(row)));
+        tableRows[key] = tr;
+      }
     }
   }
 
@@ -274,21 +331,39 @@
       labels[i].style.transform = `translate(${x}px, ${y + (inPlace ? 66 : 46)}px)`;
       recesses[i].classList.toggle("empty", !inPlace);
       recesses[i].setAttribute("tabindex", inPlace ? -1 : 0);
-      lineValues[i].replaceChildren(valueChip(row.PieceIsInTheCorrectPosition[piece.id]));
-      propValues[i].replaceChildren(valueChip(row.PieceIsInTheCorrectPosition[piece.id]));
+      const atom = row.PieceIsInTheCorrectPosition[piece.id];
+      lineValues[i].replaceChildren(valueChip(atom));
+      if (propValues[i]) propValues[i].replaceChildren(valueChip(atom));
     });
     for (const [value, b] of choiceButtons) {
       b.classList.toggle("chosen", state.answer === value);
       b.setAttribute("aria-pressed", String(state.answer === value));
     }
-    result.textContent = state.answer === null ? "" : L.compare(text, puzzle.definition, state.answer, row);
+    result.textContent = state.answer === null ? ""
+      : L.compare(text, puzzle.definition, state.answer, row, answerOf(row));
     for (const [key, tr] of Object.entries(tableRows)) {
       tr.classList.toggle("current", key === state.key);
       if (key === state.key) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
     }
-    const names = { puzzle: puzzle.name };
-    andNote.replaceChildren(L.fill(text.lean.note2, names) + " ", valueChip(row.Definition));
-    allNote.replaceChildren(L.fill(text.lean.note3, names) + " ", valueChip(row.IsComplete));
+    // WHY: Lean sits beside the English from FP3 on, and on FP2 once joined.
+    defCard.classList.toggle("show-lean", level >= 3 || state.joined);
+    if (live.andSource) {
+      live.andSource.hidden = !state.joined;
+      live.andNote.hidden = !state.joined;
+      live.andNote.replaceChildren(L.fill(here.note2, names()) + " ", valueChip(row.Definition));
+    }
+    if (live.values) {
+      live.values.replaceChildren(L.fill(here.values, names()) + " ",
+        el("code", {}, null, `${puzzle.id}IsComplete`), " ", valueChip(row.Definition), "  ",
+        el("code", {}, null, `IsComplete ${puzzle.value}`), " ", valueChip(row.IsComplete));
+    }
+    if (live.someNote) live.someNote.replaceChildren(L.fill(here.note1, names()) + " ", valueChip(row.AtLeastOnePieceIsOut));
+    if (live.iffNote) {
+      live.iffNote.replaceChildren(L.fill(here.note2, names()) + " ",
+        here.complete + " ", valueChip(row.IsComplete), "  ", here.some_out + " ", valueChip(row.AtLeastOnePieceIsOut));
+    }
+    if (live.yes) live.yes.setAttribute("href", linkTo(data.nav.next));
+    for (const [a, page] of navLinks) a.setAttribute("href", linkTo(page));
     history.replaceState(null, "", `#p=${puzzle.id}&s=${state.key}`);
   }
 

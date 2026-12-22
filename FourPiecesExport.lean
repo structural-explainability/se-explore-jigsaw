@@ -19,147 +19,180 @@ def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
 def row (puzzle key : String) (names : List String) (atoms : List Bool)
-    (definition complete : Bool) : String :=
+    (definition complete someOut : Bool) : String :=
   let pairs := (names.zip atoms).map fun (name, value) => s!"\"{name}\": {jsonBool value}"
   s!"    \{\"puzzle\": \"{puzzle}\", \"key\": \"{key}\", " ++
   s!"\"PieceIsInTheCorrectPosition\": \{{", ".intercalate pairs}}, " ++
   s!"\"Definition\": {jsonBool definition}, " ++
-  s!"\"IsComplete\": {jsonBool complete}}"
+  s!"\"IsComplete\": {jsonBool complete}, " ++
+  s!"\"AtLeastOnePieceIsOut\": {jsonBool someOut}}"
 
 def rows : List String := [
   row "SunnyDay" "1111" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1111.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1111.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1111.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1111.tree)]
     (decide SunnyDay.State1111.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1111.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1111.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1111.sunnyDay)),
   row "SunnyDay" "1110" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1110.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1110.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1110.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1110.tree)]
     (decide SunnyDay.State1110.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1110.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1110.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1110.sunnyDay)),
   row "SunnyDay" "1101" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1101.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1101.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1101.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1101.tree)]
     (decide SunnyDay.State1101.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1101.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1101.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1101.sunnyDay)),
   row "SunnyDay" "1100" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1100.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1100.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1100.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1100.tree)]
     (decide SunnyDay.State1100.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1100.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1100.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1100.sunnyDay)),
   row "SunnyDay" "1011" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1011.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1011.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1011.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1011.tree)]
     (decide SunnyDay.State1011.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1011.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1011.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1011.sunnyDay)),
   row "SunnyDay" "1010" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1010.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1010.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1010.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1010.tree)]
     (decide SunnyDay.State1010.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1010.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1010.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1010.sunnyDay)),
   row "SunnyDay" "1001" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1001.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1001.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1001.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1001.tree)]
     (decide SunnyDay.State1001.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1001.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1001.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1001.sunnyDay)),
   row "SunnyDay" "1000" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State1000.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State1000.house), decide (PieceIsInTheCorrectPosition SunnyDay.State1000.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State1000.tree)]
     (decide SunnyDay.State1000.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State1000.sunnyDay)),
+    (decide (IsComplete SunnyDay.State1000.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State1000.sunnyDay)),
   row "SunnyDay" "0111" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0111.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0111.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0111.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0111.tree)]
     (decide SunnyDay.State0111.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0111.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0111.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0111.sunnyDay)),
   row "SunnyDay" "0110" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0110.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0110.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0110.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0110.tree)]
     (decide SunnyDay.State0110.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0110.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0110.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0110.sunnyDay)),
   row "SunnyDay" "0101" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0101.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0101.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0101.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0101.tree)]
     (decide SunnyDay.State0101.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0101.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0101.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0101.sunnyDay)),
   row "SunnyDay" "0100" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0100.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0100.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0100.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0100.tree)]
     (decide SunnyDay.State0100.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0100.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0100.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0100.sunnyDay)),
   row "SunnyDay" "0011" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0011.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0011.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0011.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0011.tree)]
     (decide SunnyDay.State0011.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0011.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0011.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0011.sunnyDay)),
   row "SunnyDay" "0010" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0010.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0010.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0010.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0010.tree)]
     (decide SunnyDay.State0010.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0010.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0010.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0010.sunnyDay)),
   row "SunnyDay" "0001" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0001.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0001.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0001.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0001.tree)]
     (decide SunnyDay.State0001.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0001.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0001.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0001.sunnyDay)),
   row "SunnyDay" "0000" ["sun", "house", "dog", "tree"]
     [decide (PieceIsInTheCorrectPosition SunnyDay.State0000.sun), decide (PieceIsInTheCorrectPosition SunnyDay.State0000.house), decide (PieceIsInTheCorrectPosition SunnyDay.State0000.dog), decide (PieceIsInTheCorrectPosition SunnyDay.State0000.tree)]
     (decide SunnyDay.State0000.SunnyDayIsComplete)
-    (decide (IsComplete SunnyDay.State0000.sunnyDay)),
+    (decide (IsComplete SunnyDay.State0000.sunnyDay))
+    (decide (AtLeastOnePieceIsOut SunnyDay.State0000.sunnyDay)),
   row "ZooTime" "1111" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1111.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1111.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1111.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1111.giraffe)]
     (decide ZooTime.State1111.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1111.zooTime)),
+    (decide (IsComplete ZooTime.State1111.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1111.zooTime)),
   row "ZooTime" "1110" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1110.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1110.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1110.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1110.giraffe)]
     (decide ZooTime.State1110.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1110.zooTime)),
+    (decide (IsComplete ZooTime.State1110.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1110.zooTime)),
   row "ZooTime" "1101" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1101.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1101.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1101.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1101.giraffe)]
     (decide ZooTime.State1101.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1101.zooTime)),
+    (decide (IsComplete ZooTime.State1101.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1101.zooTime)),
   row "ZooTime" "1100" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1100.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1100.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1100.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1100.giraffe)]
     (decide ZooTime.State1100.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1100.zooTime)),
+    (decide (IsComplete ZooTime.State1100.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1100.zooTime)),
   row "ZooTime" "1011" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1011.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1011.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1011.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1011.giraffe)]
     (decide ZooTime.State1011.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1011.zooTime)),
+    (decide (IsComplete ZooTime.State1011.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1011.zooTime)),
   row "ZooTime" "1010" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1010.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1010.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1010.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1010.giraffe)]
     (decide ZooTime.State1010.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1010.zooTime)),
+    (decide (IsComplete ZooTime.State1010.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1010.zooTime)),
   row "ZooTime" "1001" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1001.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1001.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1001.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1001.giraffe)]
     (decide ZooTime.State1001.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1001.zooTime)),
+    (decide (IsComplete ZooTime.State1001.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1001.zooTime)),
   row "ZooTime" "1000" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State1000.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State1000.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State1000.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State1000.giraffe)]
     (decide ZooTime.State1000.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State1000.zooTime)),
+    (decide (IsComplete ZooTime.State1000.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State1000.zooTime)),
   row "ZooTime" "0111" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0111.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0111.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0111.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0111.giraffe)]
     (decide ZooTime.State0111.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0111.zooTime)),
+    (decide (IsComplete ZooTime.State0111.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0111.zooTime)),
   row "ZooTime" "0110" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0110.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0110.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0110.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0110.giraffe)]
     (decide ZooTime.State0110.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0110.zooTime)),
+    (decide (IsComplete ZooTime.State0110.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0110.zooTime)),
   row "ZooTime" "0101" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0101.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0101.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0101.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0101.giraffe)]
     (decide ZooTime.State0101.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0101.zooTime)),
+    (decide (IsComplete ZooTime.State0101.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0101.zooTime)),
   row "ZooTime" "0100" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0100.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0100.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0100.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0100.giraffe)]
     (decide ZooTime.State0100.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0100.zooTime)),
+    (decide (IsComplete ZooTime.State0100.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0100.zooTime)),
   row "ZooTime" "0011" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0011.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0011.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0011.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0011.giraffe)]
     (decide ZooTime.State0011.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0011.zooTime)),
+    (decide (IsComplete ZooTime.State0011.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0011.zooTime)),
   row "ZooTime" "0010" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0010.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0010.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0010.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0010.giraffe)]
     (decide ZooTime.State0010.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0010.zooTime)),
+    (decide (IsComplete ZooTime.State0010.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0010.zooTime)),
   row "ZooTime" "0001" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0001.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0001.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0001.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0001.giraffe)]
     (decide ZooTime.State0001.ZooTimeIsComplete)
-    (decide (IsComplete ZooTime.State0001.zooTime)),
+    (decide (IsComplete ZooTime.State0001.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0001.zooTime)),
   row "ZooTime" "0000" ["elephant", "tiger", "monkey", "giraffe"]
     [decide (PieceIsInTheCorrectPosition ZooTime.State0000.elephant), decide (PieceIsInTheCorrectPosition ZooTime.State0000.tiger), decide (PieceIsInTheCorrectPosition ZooTime.State0000.monkey), decide (PieceIsInTheCorrectPosition ZooTime.State0000.giraffe)]
     (decide ZooTime.State0000.ZooTimeIsComplete)
     (decide (IsComplete ZooTime.State0000.zooTime))
+    (decide (AtLeastOnePieceIsOut ZooTime.State0000.zooTime))
 ]
 
 def main : IO Unit := do
   IO.println "{"
-  IO.println "  \"schema\": \"se-explore-jigsaw/four-pieces-states/3\","
+  IO.println "  \"schema\": \"se-explore-jigsaw/four-pieces-states/4\","
   IO.println "  \"decided_by\": \"Lean Decidable instances, evaluated by the compiled four-pieces-export executable\","
   IO.println s!"  \"count\": {rows.length},"
   IO.println "  \"states\": ["

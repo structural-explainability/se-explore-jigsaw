@@ -1,10 +1,11 @@
-"""Shared fixtures: the repository root and the built page."""
+"""Shared fixtures: the repository root and the built pages."""
 
 from pathlib import Path
 
 import pytest
 
 from se_explore_jigsaw.build import render
+from se_explore_jigsaw.paths import PAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,6 +17,12 @@ def root() -> Path:
 
 
 @pytest.fixture(scope="session")
-def page() -> str:
-    """Return the page as the build renders it now."""
-    return render(ROOT)
+def pages() -> dict[str, str]:
+    """Return every page as the build renders it now, by page id."""
+    return {name: render(ROOT, name) for name in PAGES}
+
+
+@pytest.fixture(scope="session")
+def page(pages: dict[str, str]) -> str:
+    """Return the last page, which embeds every decision the series shows."""
+    return pages["fp4"]

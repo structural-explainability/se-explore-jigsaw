@@ -37,16 +37,17 @@ const JigsawLogic = (() => {
   function reason(text, definition, row) {
     const falses = definition.lines
       .filter((line) => !row.PieceIsInTheCorrectPosition[line.piece])
-      .map((line) => fill(text.answer.quote, { proposition: line.proposition }));
+      .map((line) => fill(text.answer.quote, { sentence: line.proposition }));
     if (falses.length === 0) return text.answer.all_true;
     const list = falses.length === 1 ? falses[0]
       : falses.slice(0, -1).join(", ") + text.answer.list_and + falses[falses.length - 1];
-    return fill(falses.length === 1 ? text.answer.one_false : text.answer.many_false, { propositions: list });
+    return fill(falses.length === 1 ? text.answer.one_false : text.answer.many_false, { sentences: list });
   }
 
-  /** The participant's answer beside the definition's answer. */
-  function compare(text, definition, answer, row) {
-    const value = row.Definition;
+  /** The participant's answer beside the definition's answer.
+   *  value is Lean's answer to the page's question; it defaults to the
+   *  puzzle's definition of complete. */
+  function compare(text, definition, answer, row, value = row.Definition) {
     return fill(answer === value ? text.answer.agree : text.answer.differ, {
       answer: word(text, answer),
       definition: word(text, value),

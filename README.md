@@ -22,7 +22,8 @@ Sunny Day is complete means:
 | The dog is in the correct position and | `PieceIsInTheCorrectPosition dog ∧` |
 | The tree is in the correct position. | `PieceIsInTheCorrectPosition tree` |
 
-Open `docs/en/four-pieces.html` in a browser. It needs no installation and no network.
+Open `docs/en/four-pieces.html` in a browser, then follow it to parts 2 to 4.
+The pages need no installation and no network.
 
 ## How It Works
 
@@ -36,7 +37,7 @@ Open `docs/en/four-pieces.html` in a browser. It needs no installation and no ne
 | Parallel English | `reference/` |
 | Investigation specification | `investigations/01-four-pieces/FourPieces.md` |
 | Page source | `src/se_explore_jigsaw/web/` |
-| Built page | `docs/en/four-pieces.html` |
+| Built pages | `docs/en/four-pieces.html`, `four-pieces-2.html`, `four-pieces-3.html`, `four-pieces-4.html` |
 
 Lean decides every proposition. The page looks values up and never decides one itself.
 

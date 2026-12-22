@@ -1,29 +1,49 @@
-"""Curriculum boundaries: participant-facing text stays within Four Pieces.
+"""Curriculum boundaries: each Four Pieces page uses only its own words.
 
-Only what participants read is checked: the page text, the reference
-English shown on the page, and the Lean declarations shown on the page.
-Code, comments and metadata may use any word.
+Only what participants read is checked: everything a page embeds for
+display (its text, the English and Lean it shows, its Lean files) and the
+page template's fallback text. Code, comments and metadata may use any word.
 """
 
 import json
 from pathlib import Path
 import re
-import tomllib
 
 import pytest
 
-from se_explore_jigsaw.paths import WEB
+from se_explore_jigsaw.build import level_of
+from se_explore_jigsaw.paths import PAGES, WEB
 
 SPEC = Path("investigations/01-four-pieces/FourPieces.md")
 
 
-def reserved_words(root: Path) -> list[str]:
-    """Return the words reserved for later investigations, from the spec."""
+def _between(text: str, name: str) -> str:
+    return text.split(f"<!-- {name}:begin -->", 1)[1].split(f"<!-- {name}:end -->", 1)[
+        0
+    ]
+
+
+def reserved_words(root: Path, page: str | None = None) -> list[str]:
+    """Return the words a page must not use, from the spec.
+
+    Args:
+        root: Repository root.
+        page: Page id; None gives only the words reserved for later
+            investigations.
+    """
     text = (root / SPEC).read_text(encoding="utf-8")
-    section = text.split("<!-- reserved:begin -->", 1)[1].split(
-        "<!-- reserved:end -->", 1
-    )[0]
-    return [line[2:].strip() for line in section.splitlines() if line.startswith("- ")]
+    words = [
+        line[2:].strip()
+        for line in _between(text, "reserved").splitlines()
+        if line.startswith("- ")
+    ]
+    if page is None:
+        return words
+    for line in _between(text, "introduced").splitlines():
+        match = re.match(r"- (fp\d): (.*)$", line)
+        if match and level_of(match.group(1)) > level_of(page):
+            words += [w.strip() for w in match.group(2).split(",")]
+    return words
 
 
 def strings(value: object) -> list[str]:
@@ -37,26 +57,23 @@ def strings(value: object) -> list[str]:
     return []
 
 
-def participant_text(page: str) -> list[str]:
-    """Return what participants read: page text, shown English and shown Lean."""
-    with (WEB / "text.toml").open("rb") as stream:
-        texts = strings(tomllib.load(stream))
-    data = json.loads(
-        page.split('id="explore-data">', 1)[1]
+def embedded(html: str) -> dict:
+    """Return the data a page embeds."""
+    return json.loads(
+        html.split('id="explore-data">', 1)[1]
         .split("</script>", 1)[0]
         .replace("<\\/", "</")
     )
-    texts.append(data["is_complete"])
-    for puzzle in data["puzzles"]:
-        definition = puzzle["definition"]
-        texts += [
-            puzzle["name"],
-            definition["english_heading"],
-            definition["lean_heading"],
-        ]
-        texts += [line[k] for line in definition["lines"] for k in ("english", "lean")]
-        texts += [piece[k] for piece in puzzle["pieces"] for k in ("english", "label")]
-        texts += list(puzzle["files"].values())
+
+
+def participant_text(html: str) -> list[str]:
+    """Return what participants of one page read.
+
+    Everything embedded is checked except where the data came from
+    (the source record), which the page shows only as a file name and hash.
+    """
+    data = {k: v for k, v in embedded(html).items() if k != "source"}
+    texts = strings(data)
     template = (WEB / "page.html").read_text(encoding="utf-8")
     texts += re.findall(r"<noscript>(.*?)</noscript>", template, re.DOTALL)
     return texts
@@ -65,6 +82,14 @@ def participant_text(page: str) -> list[str]:
 def test_reserved_list_is_present(root: Path) -> None:
     """The spec names the reserved words, so this check cannot pass vacuously."""
     assert len(reserved_words(root)) >= 10
+
+
+def test_each_page_reserves_later_words(root: Path) -> None:
+    """FP1 reserves every later page's words; FP4 reserves none of them."""
+    assert {"proposition", "∀", "there exists"} <= set(reserved_words(root, "fp1"))
+    assert "proposition" not in reserved_words(root, "fp2")
+    assert "∀" in reserved_words(root, "fp2")
+    assert reserved_words(root, "fp4") == reserved_words(root)
 
 
 @pytest.mark.parametrize("word", ["missing", "theorem", "forall", "Alloy"])
@@ -76,12 +101,24 @@ def test_check_would_catch_a_reserved_word(root: Path, word: str) -> None:
     )
 
 
-def test_participant_text_avoids_reserved_words(root: Path, page: str) -> None:
-    """No reserved word appears in anything a participant reads."""
+@pytest.mark.parametrize("name", list(PAGES))
+def test_participant_text_avoids_reserved_words(
+    root: Path, pages: dict[str, str], name: str
+) -> None:
+    """No page shows a word reserved for a later page or investigation."""
     found = [
-        (word, text)
-        for text in participant_text(page)
-        for word in reserved_words(root)
+        (word, text[:80])
+        for text in participant_text(pages[name])
+        for word in reserved_words(root, name)
         if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.IGNORECASE)
     ]
     assert found == []
+
+
+def test_first_page_has_no_lean(pages: dict[str, str]) -> None:
+    """FP1 embeds no Lean: no files, no Lean lines, no Lean decisions beyond values."""
+    data = embedded(pages["fp1"])
+    assert "source" not in data
+    for puzzle in data["puzzles"]:
+        assert "files" not in puzzle
+        assert "lean_heading" not in puzzle["definition"]

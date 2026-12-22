@@ -25,18 +25,30 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   puzzle state (`data/four-pieces/states.json`).
 - `Puzzle` and `IsComplete (puzzle : Puzzle)`: for every piece in the
   puzzle's pieces, the piece is in the correct position.
+- `AtLeastOnePieceIsOut (puzzle : Puzzle)`: there exists a piece in the
+  puzzle's pieces that is not in the correct position.
 - Readable, commented state files (`inItsPlace`, `outOfThePuzzle`), each
-  checking its own answers and that both definitions agree (192 Lean checks).
+  checking its own answers, that both definitions agree, and that complete is
+  exactly not at least one piece out (256 Lean checks).
 - Reference English for the shown declarations and the definitions (`reference/`).
-- Four Pieces page (`docs/en/four-pieces.html`): the question, a choice of
-  puzzle, the wooden board, the definition in English and Lean line by line
-  with Lean's values, a True or False answer compared with the definition's
-  answer and its reason, the truth table with the current state highlighted,
-  the Lean step by step (four propositions, joined with and, `IsComplete`),
-  and an ⓘ that opens the Lean file for the puzzle as it is now.
+- Four Pieces, a series of four standalone pages in `docs/en`, each built
+  with only the text, Lean and decisions it teaches:
+  - FP1 `four-pieces.html`, "Is the puzzle complete?": the choice of puzzle,
+    the wooden board, the definition in English with Lean's values, a True or
+    False answer compared with the definition's and its reason, and "Can a
+    Computer Check Our Thinking?", whose Yes opens FP2. No Lean.
+  - FP2 `four-pieces-2.html`, "How does a computer check it?": propositions,
+    the definition in Lean revealed by "Join them with and", the truth table,
+    and an ⓘ that opens the Lean file for the puzzle as it is now.
+  - FP3 `four-pieces-3.html`, "One definition for every puzzle?": the
+    repeated part as a predicate, and `IsComplete` with for every.
+  - FP4 `four-pieces-4.html`, "Is at least one piece out?": there exists,
+    and two ways to reason that Lean checks always agree.
+  - Light, dark or system theme, following the site's choice.
 - `se-explore-jigsaw generate`, `export` and `build` commands.
 - Tests that run the page's own inlined JavaScript against every Lean decision,
-  check generated Lean and the page are current, and check curriculum boundaries.
+  check generated Lean and the pages are current, and check each page's
+  curriculum boundaries.
 
 ---
 

@@ -213,7 +213,7 @@ dialog.lean-file pre { overflow-x: auto; }
 .learn-no:hover, .learn-no:focus-visible { color: var(--text-primary); border-color: var(--text-secondary); }
 .learn-yes[aria-pressed="true"], .learn-no[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grid); }
 .learn-note { color: var(--text-secondary); font-size: 14px !important; }
-.panel[hidden] { display: none; }
+.panel[hidden], .step [hidden] { display: none; }
 
 /* === Introducing Lean === */
 .lean-intro { margin-top: 10px; }
@@ -228,3 +228,25 @@ dialog.lean-file pre { overflow-x: auto; }
   color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
 }
 .theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
+
+/* === FP2 to FP4: the steps below the activity === */
+.lead { margin: -8px 0 18px; font-size: 16px; max-width: 760px; }
+.lesson { padding: 6px 16px 12px; }
+.lesson .step:first-child { border-top: none; }
+.join {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+  color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action);
+}
+.join:hover, .join:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.pair pre { margin: 0; }
+.hl { background: var(--wash); border-radius: 3px; }
+.blank { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.values code { margin-left: 0.4rem; }
+.reasoning { margin: 4px 0; font-size: 15.5px; }
+
+/* === Back and next === */
+.series { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 600; }
+.series a { color: var(--action); text-decoration: none; border: 1.5px solid var(--action); border-radius: 8px; padding: 6px 14px; }
+.series a:hover, .series a:focus-visible { background: var(--action); color: var(--action-ink); }
+.learn-yes { text-decoration: none; display: inline-block; }

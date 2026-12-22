@@ -5,8 +5,10 @@
 #      and reference descriptions, lives here, so curriculum boundary
 #      checks can read exactly what participants read.
 # REQ: Use plain nouns for labels.
-# REQ: Do not introduce vocabulary reserved for later investigations
+# REQ: Do not introduce vocabulary reserved for later pages
 #      (see investigations/01-four-pieces/FourPieces.md, Scope).
+# OBS: Shared sections reach every page; lean_file, truth_table and source
+#      reach FP2 to FP4; [fp1] to [fp4] reach only their own page.
 # REQ: Compare answers as agreeing or differing, never as right or wrong.
 #      The definition is not an authority on what complete should mean.
 # OBS: Words in braces, such as {n}, are filled in by the page.
@@ -41,10 +43,6 @@ hint = "Click a piece to take it out or put it back. Then answer."
 [definition]
 english = "English"
 lean = "Lean"
-file = "Show the Lean file for {puzzle} as it is now"
-file_title = "The Lean file for {puzzle} as it is now"
-file_note = "Lean checks every line of this file whenever the project is built."
-close = "Close"
 
 [answer]
 prompt = "Is the puzzle complete? Your answer:"
@@ -52,11 +50,23 @@ true = "True"
 false = "False"
 agree = "You answered {answer}. The definition also answers {definition}, because {reason}."
 differ = "You answered {answer}. The definition answers {definition}, because {reason}."
-all_true = "all four propositions are True"
-one_false = "{propositions} is False"
-many_false = "{propositions} are False"
-quote = "“{proposition}”"
+all_true = "all four sentences are True"
+one_false = "{sentences} is False"
+many_false = "{sentences} are False"
+quote = "“{sentence}”"
 list_and = " and "
+
+[nav]
+part = "Part {n} of 4"
+back = "Back: {title}"
+next = "Next: Part {n} of 4"
+
+[lean_file]
+file = "Show the Lean file for {puzzle} as it is now"
+file_title = "The Lean file for {puzzle} as it is now"
+file_note = "Lean checks every line of this file whenever the project is built."
+file_link = "The Lean file for {puzzle} as it is now"
+close = "Close"
 
 [truth_table]
 title = "Truth table"
@@ -64,7 +74,16 @@ note = "Each row is one state of {puzzle}. Lean decided every True and False. Th
 every = "{puzzle} is complete"
 columns = "Each piece column: the piece is in the correct position."
 
-[lean]
+[source]
+label = "Where the True and False come from"
+decided = "Lean decided every True and False for all {count} puzzle states. This page only looks them up."
+file = "Data: {file}"
+sha = "SHA-256: {sha}"
+
+# === FP1: Is the puzzle complete? ===
+
+[fp1]
+title = "Is the puzzle complete?"
 intro_title = "Can a Computer Check Our Thinking?"
 intro = [
   "There is a special way of writing down our thinking, called Lean, so carefully that a computer can check every step. Then the answer does not rest on anyone's say-so.",
@@ -75,23 +94,50 @@ intro = [
 learn_question = "Would you like to learn more about how our exploration translates into the Lean language?"
 yes = "Yes"
 no = "No"
-yes_note = "Great. The Lean is now next to the English above, and the truth table and more are just below."
 no_note = "That's fine. The question stays here if you change your mind."
-steps_title = "Our puzzle, written in Lean"
-file_link = "The Lean file for {puzzle} as it is now"
+
+# === FP2: How does a computer check it? ===
+
+[fp2]
+title = "How does a computer check it?"
+lead = "Here is the same puzzle and the same definition, written so that a computer can check it."
 step1 = "1 · Four propositions"
-head1 = "One sentence, four times, with a different piece"
-note1 = "Each Lean line says what its English line says. Only the piece changes."
+head1 = "Sentences that are True or False"
+note1 = "Each of these sentences is either True or False. A sentence that is True or False is called a proposition."
+note1b = "Each Lean line says what its English line says. Only the piece changes. Lean decided each True and False."
 step2 = "2 · Joined with and"
 head2 = "Four propositions make one definition"
-note2 = "∧ is how Lean writes and. The definition is True only when all four are True. For {puzzle} as it is now, Lean decides:"
-step3 = "3 · The same idea, said once for any puzzle"
-head3 = "For every piece in the puzzle"
-note3 = "For every piece in the puzzle's pieces, the piece is in the correct position. ∀ is how Lean writes for every. One definition covers both puzzles. For {puzzle} as it is now, Lean decides:"
-same = "Lean also checks that both definitions give the same answer, in every state of both puzzles."
+join = "Join them with and"
+note2 = "A definition gives a name to an idea built from propositions. ∧ is how Lean writes and, and the Lean now sits beside the English above. The definition is True only when all four propositions are True. For {puzzle} as it is now, Lean decides:"
 
-[source]
-label = "Where the True and False come from"
-decided = "Lean decided every True and False for all {count} puzzle states. This page only looks them up."
-file = "Data: {file}"
-sha = "SHA-256: {sha}"
+# === FP3: One definition for every puzzle? ===
+
+[fp3]
+title = "One definition for every puzzle?"
+lead = "Sunny Day and Zoo Time each have their own definition. Could one definition work for every puzzle?"
+step1 = "1 · The repeated part"
+head1 = "The same sentence with a blank"
+note1 = "Every line says the same thing with a different piece in the blank: PieceIsInTheCorrectPosition ___. A sentence with a blank is called a predicate. Put a piece in the blank and you get a proposition, which is True or False."
+step2 = "2 · For every piece in the puzzle"
+head2 = "One definition for any puzzle"
+note2 = "For every piece in the puzzle's pieces, the piece is in the correct position. ∀ is how Lean writes for every. Puzzle is a noun in Lean too: a puzzle has pieces."
+values = "For {puzzle} as it is now, Lean decides both:"
+same = "Lean checks that the two definitions give the same answer, in every state of both puzzles."
+all = "IsComplete {value}"
+
+# === FP4: Is at least one piece out? ===
+
+[fp4]
+title = "Is at least one piece out?"
+prompt = "Is at least one piece out? Your answer:"
+definition_used = "Here, at least one piece is out when there exists a piece in the {puzzle} puzzle that is not in the correct position."
+step1 = "1 · There exists"
+head1 = "At least one"
+note1 = "There exists a piece in the puzzle's pieces that is not in the correct position. ∃ is how Lean writes there exists: at least one. ¬ is how Lean writes not. For {puzzle} as it is now, Lean decides:"
+step2 = "2 · Two ways to reason"
+head2 = "Different reasoning, same answer"
+one = "One way: every piece is in the correct position, so the puzzle is complete."
+another = "Another way: it is not the case that at least one piece is out, so the puzzle is complete."
+note2 = "↔ is how Lean writes exactly when. Lean checks that the two ways agree, in every state of both puzzles. For {puzzle} as it is now:"
+complete = "Complete"
+some_out = "At least one piece is out"

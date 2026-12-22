@@ -8,8 +8,11 @@ with its correct position. It is the one atomic proposition pattern of the
 Four Pieces investigation.
 
 `IsComplete puzzle` says the same of every piece in the puzzle's pieces:
-one definition for any puzzle. Lean decides both for every puzzle state,
-and those decisions are exported for the interactive page.
+one definition for any puzzle.
+
+`AtLeastOnePieceIsOut puzzle` says there exists a piece in the puzzle's
+pieces that is not in the correct position. Lean decides all of these for
+every puzzle state, and those decisions are exported for the pages.
 -/
 
 import SE.Explore.Jigsaw.FourPieces.Domain
@@ -33,5 +36,15 @@ def IsComplete (puzzle : Puzzle) : Prop :=
 instance (puzzle : Puzzle) : Decidable (IsComplete puzzle) :=
   inferInstanceAs
     (Decidable (∀ piece ∈ puzzle.pieces, PieceIsInTheCorrectPosition piece))
+
+-- explore:begin AtLeastOnePieceIsOut
+def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
+  ∃ piece ∈ puzzle.pieces,
+    ¬ PieceIsInTheCorrectPosition piece
+-- explore:end AtLeastOnePieceIsOut
+
+instance (puzzle : Puzzle) : Decidable (AtLeastOnePieceIsOut puzzle) :=
+  inferInstanceAs
+    (Decidable (∃ piece ∈ puzzle.pieces, ¬ PieceIsInTheCorrectPosition piece))
 
 end SE.Explore.Jigsaw.FourPieces

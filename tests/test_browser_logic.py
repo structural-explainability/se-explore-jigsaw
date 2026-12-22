@@ -23,7 +23,7 @@ const [logicPath, dataPath, leanPath] = process.argv.slice(2);
 eval(fs.readFileSync(logicPath, "utf8") + "\nglobalThis.L = JigsawLogic;");
 const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 const lean = JSON.parse(fs.readFileSync(leanPath, "utf8"));
-const report = { checked: 0, mismatches: [], unreachable: [], comparisons: {} };
+const report = { checked: 0, mismatches: [], unreachable: [], comparisons: {}, someOut: {} };
 for (const row of lean.states) {
   const puzzle = data.puzzles.find((p) => p.id === row.puzzle);
   const shown = L.decision(data.states, row.puzzle, row.key);
@@ -34,12 +34,14 @@ for (const row of lean.states) {
     const next = L.toggle(row.key, i);
     if (!data.states[`${row.puzzle}/${next}`]) report.unreachable.push([row.puzzle, row.key, next]);
   });
-  report.checked += 1;
-  report.checked += 1;
-  if (shown.Definition !== row.Definition) report.mismatches.push([row.puzzle, row.key, "Definition"]);
-  if (shown.IsComplete !== row.IsComplete) report.mismatches.push([row.puzzle, row.key, "IsComplete"]);
+  for (const name of ["Definition", "IsComplete", "AtLeastOnePieceIsOut"]) {
+    report.checked += 1;
+    if (shown[name] !== row[name]) report.mismatches.push([row.puzzle, row.key, name]);
+  }
   report.comparisons[`${row.puzzle}/${row.key}`] =
     [true, false].map((a) => L.compare(data.text, puzzle.definition, a, shown));
+  report.someOut[`${row.puzzle}/${row.key}`] =
+    [true, false].map((a) => L.compare(data.text, puzzle.definition, a, shown, shown.AtLeastOnePieceIsOut));
 }
 try { L.decision(data.states, "SunnyDay", "2222"); report.undecided = "accepted"; }
 catch (e) { report.undecided = "refused"; }
@@ -65,7 +67,10 @@ def _embedded_data(page: str) -> str:
 
 @pytest.fixture(scope="module")
 def report(page: str, root: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """Run the page's inlined logic against every Lean-decided puzzle state."""
+    """Run FP4's inlined logic against every Lean-decided puzzle state.
+
+    FP4 embeds every decision the series shows.
+    """
     if NODE is None:
         pytest.skip("Node is required to run the page's own JavaScript")
     folder = tmp_path_factory.mktemp("browser")
@@ -88,8 +93,8 @@ def report(page: str, root: Path, tmp_path_factory: pytest.TempPathFactory) -> d
 
 
 def test_every_lean_decision_is_what_the_page_shows(report: dict) -> None:
-    """For all 32 states, the page shows Lean's value of all 6 propositions."""
-    assert report["checked"] == 2 * 16 * 6
+    """For all 32 states, the page shows Lean's value of all 7 propositions."""
+    assert report["checked"] == 2 * 16 * 7
     assert report["mismatches"] == []
 
 
@@ -119,7 +124,19 @@ def test_comparison_names_the_false_propositions(report: dict) -> None:
     )
     assert report["comparisons"]["ZooTime/1111"][0] == (
         "You answered True. The definition also answers True, "
-        "because all four propositions are True."
+        "because all four sentences are True."
+    )
+
+
+def test_at_least_one_answer_is_compared_with_lean(report: dict) -> None:
+    """FP4 compares the answer with Lean's decision of at least one piece out."""
+    assert report["someOut"]["SunnyDay/1110"][0] == (
+        "You answered True. The definition also answers True, "
+        "because “The tree is in the correct position” is False."
+    )
+    assert report["someOut"]["SunnyDay/1111"][0] == (
+        "You answered True. The definition answers False, "
+        "because all four sentences are True."
     )
 
 

@@ -72,37 +72,56 @@ correspond line for line.
 
 Answers agree or differ. Neither is called right or wrong.
 
-The truth table of the puzzle's 16 states, with the current state
-highlighted, appears after the reader says Yes to learning about Lean.
+Every page of the series starts with this same activity: the same board,
+the same definition and the same answer. FP4 asks a different question of
+the same board.
 
-## Introducing Lean
+## The four pages
 
-The definition shows English with True and False only. Lean appears when
-the reader asks for it.
+| Page | File | Question | Adds |
+| --- | --- | --- | --- |
+| FP1 | `four-pieces.html` | Is the puzzle complete? | The activity alone, in English. No Lean. |
+| FP2 | `four-pieces-2.html` | How does a computer check it? | Propositions, the definition in Lean, the truth table |
+| FP3 | `four-pieces-3.html` | One definition for every puzzle? | Predicate, for every, `IsComplete` |
+| FP4 | `four-pieces-4.html` | Is at least one piece out? | There exists, two ways to reason |
 
-The first folded section below the activity is titled
-"Can a Computer Check Our Thinking?". It says what Lean is and why it is in
-the news: the proof of the Riemann hypothesis, Science's 2026 Breakthrough
-of the Year, and two teams extending a new result within a day. "Proof" is
-allowed for that story. It ends with a question:
+Each page embeds only what it teaches: its own text, its own Lean, and the
+decisions it shows. The puzzle and its state carry from page to page in the
+link (`#p=SunnyDay&s=1101`).
+
+### FP1: Is the puzzle complete?
+
+The definition shows English with True and False only. Below the activity,
+a folded section titled "Can a Computer Check Our Thinking?" says what Lean
+is and why it is in the news: the proof of the Riemann hypothesis, Science's
+2026 Breakthrough of the Year, and two teams extending a new result within a
+day. "Proof" is allowed for that story. It ends with a question:
 
 > Would you like to learn more about how our exploration translates into
 > the Lean language?
 
-A green Yes is the encouraged choice; No is quieter and gets a friendly
-note. Either answer can be changed.
+A green Yes is the encouraged choice and opens FP2 with the same puzzle and
+pieces. No is quieter, gets a friendly note, and stays.
 
-On Yes, the Lean column appears beside the English, with an ⓘ, and two
-folded sections appear below: the truth table and the Lean steps.
+### FP2: How does a computer check it?
 
-## Our puzzle, written in Lean
+1. Four propositions: each sentence is True or False, and a sentence that is
+   True or False is called a proposition. English, Lean and Lean's value,
+   row by row.
+2. Joined with and: a green "Join them with and" button reveals the
+   definition in Lean, and the Lean column appears beside the English
+   above. ∧ is how Lean writes and.
 
-The final folded section explains the Lean in three steps, each with Lean's
-True or False for the puzzle as it is now:
+Then the truth table of the puzzle's 16 states (folded), and an ⓘ that
+opens the Lean file for the puzzle as it is now, without the parts that
+belong to FP3 and FP4.
 
-1. Four propositions: one sentence, four times, with a different piece.
-2. Joined with and: four propositions make one definition.
-3. The same idea, said once for any puzzle:
+### FP3: One definition for every puzzle?
+
+1. The repeated part: both puzzles' definitions side by side, the repeated
+   `PieceIsInTheCorrectPosition` highlighted and the piece in its blank
+   underlined. A sentence with a blank is called a predicate.
+2. For every piece in the puzzle:
 
 ```lean
 def IsComplete (puzzle : Puzzle) : Prop :=
@@ -110,23 +129,38 @@ def IsComplete (puzzle : Puzzle) : Prop :=
     PieceIsInTheCorrectPosition piece
 ```
 
-For every piece in the puzzle's pieces, the piece is in the correct position
-(DECISIONS EXJ-D-0008).
+Both definitions' answers for the puzzle as it is now, and Lean's check that
+they agree in every state (DECISIONS EXJ-D-0008). The truth table has both
+columns.
 
-An ⓘ beside the Lean opens the Lean file for the puzzle as it is now:
-where each piece is (`inItsPlace` or `outOfThePuzzle`), the definitions,
-and Lean's checks, with comments for people.
+### FP4: Is at least one piece out?
+
+The question changes; the board does not. The answer is compared with
+Lean's decision of:
+
+```lean
+def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
+  ∃ piece ∈ puzzle.pieces,
+    ¬ PieceIsInTheCorrectPosition piece
+```
+
+Two ways to reason, with no named characters: "One way: every piece is in
+the correct position, so the puzzle is complete." and "Another way: it is
+not the case that at least one piece is out, so the puzzle is complete."
+Lean checks `IsComplete puzzle ↔ ¬ AtLeastOnePieceIsOut puzzle` in every
+state. The truth table has both columns.
 
 ## Scope
 
-Reserved for later investigations. Participant-facing text in this
-investigation must not use these words (checked by `tests/test_curriculum.py`):
+Four Pieces is a series of four pages (see `investigations/README.md`).
+Each page may use the words of its own page and earlier pages, and none of
+the words a later page introduces. Checked by `tests/test_curriculum.py`
+against everything each page embeds and shows.
+
+Reserved for later investigations; no Four Pieces page uses these:
 
 <!-- reserved:begin -->
-- there exists
 - forall
-- exists
-- ∃
 - missing
 - available
 - original
@@ -141,6 +175,18 @@ investigation must not use these words (checked by `tests/test_curriculum.py`):
 - Refinery
 <!-- reserved:end -->
 
+Introduced by a page, so reserved on every earlier page:
+
+<!-- introduced:begin -->
+- fp2: proposition, propositions, ∧, ¬
+- fp3: predicate, predicates, for every, ∀, ↔
+- fp4: there exists, exists, ∃
+<!-- introduced:end -->
+
+FP2's Lean file explains ¬ in a comment, because its checks of the puzzle
+as it is now say which propositions are not True. FP4 then uses ¬ on the
+page itself.
+
 ## Formal status of what the page shows
 
 | Shown | Status |
@@ -148,5 +194,5 @@ investigation must not use these words (checked by `tests/test_curriculum.py`):
 | Lean declarations and the definition | The Lean source itself, built by `lake build`. |
 | The 32 puzzle states | Generated from one template; each puzzle's definition text is identical in all its states. |
 | Every True and False | Lean's Decidable instances, evaluated by the compiled export and looked up by puzzle state. The page decides nothing. |
-| Lean checks | Each state file checks its own 5 answers and that both definitions agree: 192 checks with `decide`. |
+| Lean checks | Each state file checks its own 5 answers, that both definitions agree, that complete is exactly not at least one piece out, and the at-least-one answer: 256 checks with `decide`. |
 | Correspondence | Tests run the page's own inlined JavaScript in Node against every Lean decision. |

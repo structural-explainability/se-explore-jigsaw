@@ -1,4 +1,4 @@
-"""The page is current, its Lean is the real source, and its data is fresh."""
+"""The pages are current, their Lean is the real source, and the data is fresh."""
 
 import hashlib
 import json
@@ -8,18 +8,32 @@ import subprocess
 
 import pytest
 
-from se_explore_jigsaw.build import definition_block, page_data
+from se_explore_jigsaw.build import definition_block, file_view, page_data
 from se_explore_jigsaw.export import validate
 from se_explore_jigsaw.generate import KEYS, load_puzzles, outputs, state_path
 from se_explore_jigsaw.lean_source import blocks
-from se_explore_jigsaw.paths import LEAN_SOURCES, PAGE, STATES
+from se_explore_jigsaw.paths import LEAN_SOURCES, PAGES, STATES
 
 
-def test_committed_page_is_current(root: Path, page: str) -> None:
-    """docs/en/four-pieces.html matches what the build writes now."""
-    assert (root / PAGE).read_text(encoding="utf-8") == page, (
-        "Run: uv run se-explore-jigsaw build"
-    )
+def test_committed_pages_are_current(root: Path, pages: dict[str, str]) -> None:
+    """Each page in docs/en matches what the build writes now."""
+    for name, path in PAGES.items():
+        assert (root / path).read_text(encoding="utf-8") == pages[name], (
+            f"{path} is stale; run: uv run se-explore-jigsaw build"
+        )
+
+
+def test_each_page_shows_its_own_part_of_the_lean_file(root: Path) -> None:
+    """FP2 shows no for every or there exists; FP4 shows the whole checked file."""
+    puzzle = load_puzzles(root)[0]
+    source = (root / state_path(puzzle, "1101")).read_text(encoding="utf-8")
+    fp2, fp3, fp4 = (file_view(source, n) for n in (2, 3, 4))
+    assert "∀" not in fp2 and "∃" not in fp2
+    assert "∀" in fp3 and "∃" not in fp3
+    assert "∃" in fp4 and "explore:" not in fp4
+    shown = [line for line in fp4.splitlines() if line]
+    checked = [line for line in source.splitlines() if line and "explore:" not in line]
+    assert shown == checked
 
 
 def test_generated_lean_is_current(root: Path) -> None:
@@ -57,7 +71,7 @@ def test_states_were_exported_from_current_lean(root: Path) -> None:
 
 def test_english_and_lean_lines_correspond(root: Path) -> None:
     """Each English line of the definition is built from its Lean line."""
-    sunny = page_data(root)["puzzles"][0]["definition"]
+    sunny = page_data(root, "fp2")["puzzles"][0]["definition"]
     assert sunny["english_heading"] == "Sunny Day is complete means:"
     assert sunny["lean_heading"] == "def SunnyDayIsComplete : Prop :="
     assert [(line["english"], line["lean"]) for line in sunny["lines"]] == [

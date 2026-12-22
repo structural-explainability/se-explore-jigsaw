@@ -1,5 +1,5 @@
 {
-  "schema": "se-explore-jigsaw/four-pieces-states/3",
+  "schema": "se-explore-jigsaw/four-pieces-states/4",
   "decided_by": "Lean Decidable instances, evaluated by the compiled four-pieces-export executable",
   "count": 32,
   "states": [
@@ -13,7 +13,8 @@
         "tree": true
       },
       "Definition": true,
-      "IsComplete": true
+      "IsComplete": true,
+      "AtLeastOnePieceIsOut": false
     },
     {
       "puzzle": "SunnyDay",
@@ -25,7 +26,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -37,7 +39,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -49,7 +52,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -61,7 +65,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -73,7 +78,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -85,7 +91,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -97,7 +104,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -109,7 +117,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -121,7 +130,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -133,7 +143,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -145,7 +156,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -157,7 +169,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -169,7 +182,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -181,7 +195,8 @@
         "tree": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "SunnyDay",
@@ -193,7 +208,8 @@
         "tree": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -205,7 +221,8 @@
         "giraffe": true
       },
       "Definition": true,
-      "IsComplete": true
+      "IsComplete": true,
+      "AtLeastOnePieceIsOut": false
     },
     {
       "puzzle": "ZooTime",
@@ -217,7 +234,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -229,7 +247,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -241,7 +260,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -253,7 +273,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -265,7 +286,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -277,7 +299,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -289,7 +312,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -301,7 +325,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -313,7 +338,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -325,7 +351,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -337,7 +364,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -349,7 +377,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -361,7 +390,8 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -373,7 +403,8 @@
         "giraffe": true
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     },
     {
       "puzzle": "ZooTime",
@@ -385,13 +416,14 @@
         "giraffe": false
       },
       "Definition": false,
-      "IsComplete": false
+      "IsComplete": false,
+      "AtLeastOnePieceIsOut": true
     }
   ],
   "lean_sources": {
     "SE/Explore/Jigsaw/FourPieces/Domain.lean": "82fcddb2423e117f9240db98365f5b55b2309e10c1dd2debff7ca4bd49777912",
-    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "df08871710cfc22cee49bb83b05373cc342f0049c31204cdf19268892c8f19fb",
-    "templates/FourPiecesState.lean.template": "fd6f442c82d86a9837b92801b8671bc46940ed3e30a8d73043870db197ddb8a2",
+    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "d42995928be6727192b9682e6e08150573f0c53c1b8894bbc80d66d656c63979",
+    "templates/FourPiecesState.lean.template": "a63bbe363e77067fd4a3c393175a0aa1367a386efa3fa6b9d5d4b9587e55c26e",
     "reference/four-pieces-puzzles.toml": "313979d60b69a2d3b48045caecfbfce2f08958ed521cbbd4bc3a702f062f2a7c"
   }
 }

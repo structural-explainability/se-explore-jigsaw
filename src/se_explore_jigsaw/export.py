@@ -15,7 +15,7 @@ import subprocess
 from .generate import KEYS, load_puzzles
 from .paths import LEAN_SOURCES, STATES
 
-SCHEMA = "se-explore-jigsaw/four-pieces-states/3"
+SCHEMA = "se-explore-jigsaw/four-pieces-states/4"
 
 
 def sha256(path: Path) -> str:
@@ -63,16 +63,23 @@ def validate(data: dict, puzzles: list[dict]) -> None:
     pieces = {p["id"]: tuple(piece["id"] for piece in p["pieces"]) for p in puzzles}
     for row in rows:
         atoms = row["PieceIsInTheCorrectPosition"]
-        decisions = [*atoms.values(), row["Definition"], row["IsComplete"]]
+        decisions = [
+            *atoms.values(),
+            row["Definition"],
+            row["IsComplete"],
+            row["AtLeastOnePieceIsOut"],
+        ]
         if tuple(atoms) != pieces[row["puzzle"]] or not all(
             isinstance(v, bool) for v in decisions
         ):
             raise ValueError(
                 f"State {row['puzzle']}/{row['key']} lacks a decision per proposition"
             )
-        if row["Definition"] != row["IsComplete"]:
+        if row["Definition"] != row["IsComplete"] or (
+            row["IsComplete"] == row["AtLeastOnePieceIsOut"]
+        ):
             raise ValueError(
-                f"State {row['puzzle']}/{row['key']}: the two definitions disagree"
+                f"State {row['puzzle']}/{row['key']}: the definitions disagree"
             )
 
 

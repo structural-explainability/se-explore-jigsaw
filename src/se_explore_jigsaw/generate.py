@@ -130,6 +130,10 @@ def state_lean(template: str, puzzle: dict, key: str) -> str:
         "title": title(puzzle, key),
         "value": value_name(puzzle),
         "checks": checks(puzzle, key),
+        "exists_check": (
+            f"example : {'¬ ' if key == '1111' else ''}"
+            f"AtLeastOnePieceIsOut {value_name(puzzle)} := by decide"
+        ),
     }
     for i, (piece, bit) in enumerate(zip(puzzle["pieces"], key, strict=True), start=1):
         values[f"piece{i}"] = piece["id"]
@@ -181,7 +185,8 @@ def export_lean(puzzles: list[dict]) -> str:
                 f'  row "{puzzle["id"]}" "{key}" [{names}]\n'
                 f"    [{atoms}]\n"
                 f"    (decide {ns}.{puzzle['id']}IsComplete)\n"
-                f"    (decide (IsComplete {ns}.{value_name(puzzle)}))"
+                f"    (decide (IsComplete {ns}.{value_name(puzzle)}))\n"
+                f"    (decide (AtLeastOnePieceIsOut {ns}.{value_name(puzzle)}))"
             )
     body = ",\n".join(rows)
     return f"""/-
@@ -205,12 +210,13 @@ def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
 def row (puzzle key : String) (names : List String) (atoms : List Bool)
-    (definition complete : Bool) : String :=
+    (definition complete someOut : Bool) : String :=
   let pairs := (names.zip atoms).map fun (name, value) => s!"\\"{{name}}\\": {{jsonBool value}}"
   s!"    \\{{\\"puzzle\\": \\"{{puzzle}}\\", \\"key\\": \\"{{key}}\\", " ++
   s!"\\"PieceIsInTheCorrectPosition\\": \\{{{{", ".intercalate pairs}}}}, " ++
   s!"\\"Definition\\": {{jsonBool definition}}, " ++
-  s!"\\"IsComplete\\": {{jsonBool complete}}}}"
+  s!"\\"IsComplete\\": {{jsonBool complete}}, " ++
+  s!"\\"AtLeastOnePieceIsOut\\": {{jsonBool someOut}}}}"
 
 def rows : List String := [
 {body}
@@ -218,7 +224,7 @@ def rows : List String := [
 
 def main : IO Unit := do
   IO.println "{{"
-  IO.println "  \\"schema\\": \\"se-explore-jigsaw/four-pieces-states/3\\","
+  IO.println "  \\"schema\\": \\"se-explore-jigsaw/four-pieces-states/4\\","
   IO.println "  \\"decided_by\\": \\"Lean Decidable instances, evaluated by the compiled four-pieces-export executable\\","
   IO.println s!"  \\"count\\": {{rows.length}},"
   IO.println "  \\"states\\": ["

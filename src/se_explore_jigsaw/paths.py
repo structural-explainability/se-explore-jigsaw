@@ -30,7 +30,14 @@ REFERENCE = (
     Path("reference/four-pieces-types.toml"),
     Path("reference/four-pieces-propositions.toml"),
 )
-PAGE = Path("docs/en/four-pieces.html")
+# WHY: Four Pieces is a series of four pages; each adds one idea.
+PAGES = {
+    "fp1": Path("docs/en/four-pieces.html"),
+    "fp2": Path("docs/en/four-pieces-2.html"),
+    "fp3": Path("docs/en/four-pieces-3.html"),
+    "fp4": Path("docs/en/four-pieces-4.html"),
+}
+PAGE = PAGES["fp1"]
 WEB = Path(__file__).parent / "web"
 
 

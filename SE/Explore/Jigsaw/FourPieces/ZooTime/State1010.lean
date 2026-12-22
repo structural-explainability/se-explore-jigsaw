@@ -32,6 +32,7 @@ instance : Decidable ZooTimeIsComplete := by
   unfold ZooTimeIsComplete
   exact inferInstance
 
+-- explore:begin forall
 -- The puzzle and its four pieces.
 def zooTime : Puzzle := { pieces := [elephant, tiger, monkey, giraffe] }
 
@@ -43,7 +44,25 @@ def zooTime : Puzzle := { pieces := [elephant, tiger, monkey, giraffe] }
 --       PieceIsInTheCorrectPosition piece
 
 -- Lean checks that both definitions give the same answer.
+-- ↔ is how Lean writes "exactly when".
 example : ZooTimeIsComplete ↔ IsComplete zooTime := by decide
+-- explore:end forall
+
+-- explore:begin exists
+-- At least one piece is out means:
+-- there exists a piece in the puzzle's pieces that is not in the correct position.
+-- ∃ is how Lean writes "there exists".
+--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
+--     ∃ piece ∈ puzzle.pieces,
+--       ¬ PieceIsInTheCorrectPosition piece
+
+-- Two ways to reason, one answer:
+-- the puzzle is complete exactly when it is not the case that at least one piece is out.
+example : IsComplete zooTime ↔ ¬ AtLeastOnePieceIsOut zooTime := by decide
+
+-- Lean checks the answer for the puzzle as it is now.
+example : AtLeastOnePieceIsOut zooTime := by decide
+-- explore:end exists
 
 -- Lean checks the answers for the puzzle as it is now.
 -- ¬ is how Lean writes "it is not the case that".

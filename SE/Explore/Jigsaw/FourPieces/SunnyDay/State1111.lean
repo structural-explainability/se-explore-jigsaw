@@ -32,6 +32,7 @@ instance : Decidable SunnyDayIsComplete := by
   unfold SunnyDayIsComplete
   exact inferInstance
 
+-- explore:begin forall
 -- The puzzle and its four pieces.
 def sunnyDay : Puzzle := { pieces := [sun, house, dog, tree] }
 
@@ -43,7 +44,25 @@ def sunnyDay : Puzzle := { pieces := [sun, house, dog, tree] }
 --       PieceIsInTheCorrectPosition piece
 
 -- Lean checks that both definitions give the same answer.
+-- ↔ is how Lean writes "exactly when".
 example : SunnyDayIsComplete ↔ IsComplete sunnyDay := by decide
+-- explore:end forall
+
+-- explore:begin exists
+-- At least one piece is out means:
+-- there exists a piece in the puzzle's pieces that is not in the correct position.
+-- ∃ is how Lean writes "there exists".
+--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
+--     ∃ piece ∈ puzzle.pieces,
+--       ¬ PieceIsInTheCorrectPosition piece
+
+-- Two ways to reason, one answer:
+-- the puzzle is complete exactly when it is not the case that at least one piece is out.
+example : IsComplete sunnyDay ↔ ¬ AtLeastOnePieceIsOut sunnyDay := by decide
+
+-- Lean checks the answer for the puzzle as it is now.
+example : ¬ AtLeastOnePieceIsOut sunnyDay := by decide
+-- explore:end exists
 
 -- Lean checks the answers for the puzzle as it is now.
 -- ¬ is how Lean writes "it is not the case that".
