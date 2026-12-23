@@ -47,6 +47,8 @@
   const header = el("header", {}, app);
   const topRow = el("div", { class: "top-row" }, header);
   const kicker = el("p", { class: "kicker" }, topRow);
+  const home = el("span", {}, kicker);
+  el("a", { href: "./index.html" }, home, text.page.home);
   el("span", {}, kicker, text.page.kicker);
   el("span", {}, kicker, here.investigation);
   el("span", {}, kicker, here.part);

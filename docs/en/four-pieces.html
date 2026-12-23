@@ -577,6 +577,8 @@ const JigsawArt = (() => {
   const header = el("header", {}, app);
   const topRow = el("div", { class: "top-row" }, header);
   const kicker = el("p", { class: "kicker" }, topRow);
+  const home = el("span", {}, kicker);
+  el("a", { href: "./index.html" }, home, text.page.home);
   el("span", {}, kicker, text.page.kicker);
   el("span", {}, kicker, text.page.investigation);
   el("span", {}, kicker, L.fill(text.nav.part, { n: level }));
@@ -889,7 +891,7 @@ const JigsawArt = (() => {
     }
     if (live.values) {
       live.values.replaceChildren(L.fill(here.values, names()) + " ",
-        el("code", {}, null, `${puzzle.id}IsComplete`), " ", valueChip(row.Definition), "  ",
+        el("code", {}, null, puzzle.definition.name), " ", valueChip(row.Definition), "  ",
         el("code", {}, null, `IsComplete ${puzzle.value}`), " ", valueChip(row.IsComplete));
     }
     if (live.someNote) live.someNote.replaceChildren(L.fill(here.note1, names()) + " ", valueChip(row.AtLeastOnePieceIsOut));
