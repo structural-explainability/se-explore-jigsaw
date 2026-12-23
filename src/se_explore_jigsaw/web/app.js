@@ -130,6 +130,12 @@
     const s2 = step(2);
     const join = el("button", { type: "button", class: "join" }, s2, here.join);
     live.andSource = el("pre", { hidden: "" }, s2);
+
+    // Optional Lean-to-English reading guide.
+    live.guide = el("details", { class: "lean-guide", hidden: "" }, s2);
+    el("summary", {}, live.guide, here.read_title);
+    live.parts = el("dl", {}, live.guide);
+
     live.andNote = el("p", { class: "note", hidden: "" }, s2);
     join.addEventListener("click", () => { state.joined = true; join.hidden = true; render(); });
   }
@@ -307,6 +313,16 @@
         return el("span", { class: "def-value" }, row);
       });
       live.andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
+
+      // WHY: Read the actual Lean heading for the selected puzzle.
+      live.parts.replaceChildren();
+      const tokens = [...d.lean_heading.split(/\s+/), "∧"];
+
+      tokens.forEach((token, i) => {
+        const pair = el("div", {}, live.parts);
+        el("code", {}, el("dt", {}, pair), token);
+        el("dd", {}, pair, L.fill(here.read_parts[i], names()));
+      });
     }
     if (live.iff) live.iff.textContent = `IsComplete ${puzzle.value} ↔ ¬ AtLeastOnePieceIsOut ${puzzle.value}`;
 
@@ -378,6 +394,7 @@
     defCard.classList.toggle("show-lean", level >= 3 || state.joined);
     if (live.andSource) {
       live.andSource.hidden = !state.joined;
+      live.guide.hidden = !state.joined;
       live.andNote.hidden = !state.joined;
       live.andNote.replaceChildren(L.fill(here.note2, names()) + " ", valueChip(row.Definition));
     }

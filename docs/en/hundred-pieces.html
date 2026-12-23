@@ -220,6 +220,54 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1)
 /* === Panels === */
 .panel { margin-top: 14px; padding: 10px 16px; }
 .panel summary { cursor: pointer; font-weight: 600; }
+
+/* === Reading Lean: paired Lean and English blocks === */
+
+.lean-guide {
+  margin: 12px 0;
+}
+
+.lean-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lean-guide dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.lean-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--wash);
+  border-left: 4px solid var(--series-1);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.lean-guide dt {
+  font-weight: 600;
+}
+
+.lean-guide dd {
+  margin: 0;
+}
+
+.lean-guide code {
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .lean-guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
 .note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; font-size: 14px; }

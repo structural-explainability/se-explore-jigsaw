@@ -117,6 +117,15 @@ note1b = "Each Lean line says what its English line says. Notice which words sta
 step2 = "2 · Joined with “and”"
 head2 = "Four propositions make one definition"
 join = "Join them with “and”"
+read_title = "How do I read this definition?"
+read_parts = [
+  "Define",
+  "“The {puzzle} Puzzle is complete”",
+  "is a",
+  "proposition (a statement that can be True or False)",
+  "is defined as",
+  "and",
+]
 note2 = "The word “and” joins two propositions. Lean writes “and” using the symbol ∧. Notice that “and” appears outside the quotation marks. We have joined four propositions to make one statement. “The {puzzle} Puzzle is complete” is True exactly when all four propositions are True. For the {puzzle} Puzzle as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===

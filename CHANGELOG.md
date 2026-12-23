@@ -71,6 +71,9 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   references from all investigation pages and the exploration home page.
 - Accessible reference links that open in a new tab,
   preserving the current investigation state.
+- Optional, collapsible Lean-to-English reading guide in Part 2.
+- Paired explanations of Lean keywords, chosen names,
+  punctuation, propositions, and conjunction.
 
 ### Changed
 

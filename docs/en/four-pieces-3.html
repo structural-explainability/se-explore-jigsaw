@@ -220,6 +220,54 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1)
 /* === Panels === */
 .panel { margin-top: 14px; padding: 10px 16px; }
 .panel summary { cursor: pointer; font-weight: 600; }
+
+/* === Reading Lean: paired Lean and English blocks === */
+
+.lean-guide {
+  margin: 12px 0;
+}
+
+.lean-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lean-guide dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.lean-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--wash);
+  border-left: 4px solid var(--series-1);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.lean-guide dt {
+  font-weight: 600;
+}
+
+.lean-guide dd {
+  margin: 0;
+}
+
+.lean-guide code {
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .lean-guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
 .note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; font-size: 14px; }
@@ -695,6 +743,12 @@ const JigsawArt = (() => {
     const s2 = step(2);
     const join = el("button", { type: "button", class: "join" }, s2, here.join);
     live.andSource = el("pre", { hidden: "" }, s2);
+
+    // Optional Lean-to-English reading guide.
+    live.guide = el("details", { class: "lean-guide", hidden: "" }, s2);
+    el("summary", {}, live.guide, here.read_title);
+    live.parts = el("dl", {}, live.guide);
+
     live.andNote = el("p", { class: "note", hidden: "" }, s2);
     join.addEventListener("click", () => { state.joined = true; join.hidden = true; render(); });
   }
@@ -872,6 +926,16 @@ const JigsawArt = (() => {
         return el("span", { class: "def-value" }, row);
       });
       live.andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
+
+      // WHY: Read the actual Lean heading for the selected puzzle.
+      live.parts.replaceChildren();
+      const tokens = [...d.lean_heading.split(/\s+/), "∧"];
+
+      tokens.forEach((token, i) => {
+        const pair = el("div", {}, live.parts);
+        el("code", {}, el("dt", {}, pair), token);
+        el("dd", {}, pair, L.fill(here.read_parts[i], names()));
+      });
     }
     if (live.iff) live.iff.textContent = `IsComplete ${puzzle.value} ↔ ¬ AtLeastOnePieceIsOut ${puzzle.value}`;
 
@@ -943,6 +1007,7 @@ const JigsawArt = (() => {
     defCard.classList.toggle("show-lean", level >= 3 || state.joined);
     if (live.andSource) {
       live.andSource.hidden = !state.joined;
+      live.guide.hidden = !state.joined;
       live.andNote.hidden = !state.joined;
       live.andNote.replaceChildren(L.fill(here.note2, names()) + " ", valueChip(row.Definition));
     }
