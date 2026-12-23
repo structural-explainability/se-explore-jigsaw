@@ -109,7 +109,7 @@ no_note = "That's fine. The question stays here if you change your mind."
 
 [fp2]
 title = "How does a computer check it?"
-lead = "Here is the same puzzle and the same definition, written so that a computer can check it. In Lean, def means “define”, : means “is of the type”, Prop means “proposition” (a statement that can be True or False), and := means “is defined as”. The symbol ∧ looks like a little pointed roof or a caret (^). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
+lead = "Here is the same puzzle and the same definition, written so that a computer can check it. In Lean, def means “define”, : means “is of the type”, Prop means “proposition” (a statement that can be True or False), and := means “is defined as”. The symbol ∧ looks like a little pointed roof or a caret (∧). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
 step1 = "1 · Four propositions"
 head1 = "Sentences that are True or False"
 note1 = "Each sentence inside quotation marks is a statement that can be True or False. We call such a statement a proposition."
