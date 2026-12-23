@@ -39,7 +39,7 @@ out = "Out of place"
 piece_in = "{piece}, in the puzzle. Press to take it out."
 piece_out = "{piece}, out of place. Press to put it back."
 slot_aria = "The place for {piece}. Press to put it back."
-hint = "Click a piece to take it out or put it back. Then answer."
+hint = "This wooden board puzzle starts with all four pieces in place. What happens when you take one out? Click a piece to move it to the table. Click it again to put it back. Then answer."
 
 [definition]
 english = "English"
