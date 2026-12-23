@@ -116,7 +116,7 @@ Each puzzle's definition is written in `templates/FourPiecesState.lean.template`
 with that puzzle's piece names from `reference/four-pieces-puzzles.toml`:
 
 ```lean
-def SunnyDayIsComplete : Prop :=
+def SunnyDayPuzzleIsComplete : Prop :=
   PieceIsInTheCorrectPosition sun ∧
   PieceIsInTheCorrectPosition house ∧
   PieceIsInTheCorrectPosition dog ∧
@@ -165,7 +165,7 @@ For all pieces in the puzzle's pieces, the piece is in the correct position.
 The name `IsComplete` is deliberate: we are explicitly defining what we mean
 by complete, and refining or replacing that definition later is the point.
 
-Every state file checks `SunnyDayIsComplete ↔ IsComplete sunnyDay` (or the
+Every state file checks `SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDay` (or the
 Zoo Time equivalent) with `decide`, and the export carries both answers.
 The participant's answer is compared with the puzzle's own "and" definition.
 

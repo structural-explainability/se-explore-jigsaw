@@ -1,6 +1,6 @@
 """Generate every Four-Piece Board Puzzle puzzle state in Lean from one template.
 
-Each puzzle's definition, such as SunnyDayIsComplete, comes from
+Each puzzle's definition, such as SunnyDayPuzzleIsComplete, comes from
 `templates/FourPiecesState.lean.template` with that puzzle's piece names
 from `reference/four-pieces-puzzles.toml`. Each generated state says only
 where the four pieces are; the definition text is the same in every state
@@ -112,7 +112,7 @@ def checks(puzzle: dict, key: str) -> str:
             f"example : {neg}PieceIsInTheCorrectPosition {piece['id']} := by decide"
         )
     neg = "" if key == "1111" else "¬ "
-    lines.append(f"example : {neg}{puzzle['id']}IsComplete := by decide")
+    lines.append(f"example : {neg}{puzzle['id']}PuzzleIsComplete := by decide")
     return "\n".join(lines)
 
 
@@ -185,7 +185,7 @@ def export_lean(puzzles: list[dict]) -> str:
             rows.append(
                 f'  row "{puzzle["id"]}" "{key}" [{names}]\n'
                 f"    [{atoms}]\n"
-                f"    (decide {ns}.{puzzle['id']}IsComplete)\n"
+                f"    (decide {ns}.{puzzle['id']}PuzzleIsComplete)\n"
                 f"    (decide (IsComplete {ns}.{value_name(puzzle)}))\n"
                 f"    (decide (AtLeastOnePieceIsOut {ns}.{value_name(puzzle)}))\n"
                 f"    (decide (¬ AtLeastOnePieceIsOut {ns}.{value_name(puzzle)}))"

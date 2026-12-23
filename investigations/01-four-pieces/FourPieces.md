@@ -41,7 +41,7 @@ The propositions are already there. Participants do not construct them.
 
 ## Definition
 
-Sunny Day is complete means:
+Sunny Day Puzzle is complete means:
 
 - The sun is in the correct position and
 - The house is in the correct position and
@@ -49,7 +49,7 @@ Sunny Day is complete means:
 - The tree is in the correct position.
 
 ```lean
-def SunnyDayIsComplete : Prop :=
+def SunnyDayPuzzleIsComplete : Prop :=
   PieceIsInTheCorrectPosition sun ∧
   PieceIsInTheCorrectPosition house ∧
   PieceIsInTheCorrectPosition dog ∧

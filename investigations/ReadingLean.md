@@ -56,7 +56,7 @@ When x is a named piece, "the x" becomes its English: "the sun", "the elephant".
 
 | Lean | Read aloud |
 | --- | --- |
-| `SunnyDayIsComplete` | Sunny Day is complete |
+| `SunnyDayPuzzleIsComplete` | Sunny Day is complete |
 | `IsComplete x` | x is complete |
 | `AtLeastOnePieceIsOut x` | at least one piece is out of x |
 | `IsCompleteUsingOriginalPieces x` | x is complete using all original pieces |
@@ -66,9 +66,9 @@ When x is a named piece, "the x" becomes its English: "the sun", "the elephant".
 
 ## What the rules produce
 
-FP2, `SunnyDayIsComplete`:
+FP2, `SunnyDayPuzzleIsComplete`:
 
-> Sunny Day is complete means: the sun is in the correct position and the
+> Sunny Day Puzzle is complete means: the sun is in the correct position and the
 > house is in the correct position and the dog is in the correct position and
 > the tree is in the correct position.
 

@@ -455,7 +455,7 @@
   "lean_sources": {
     "SE/Explore/Jigsaw/FourPieces/Domain.lean": "00dfa1073e8a4bf654badf50d28a13350fa8121e019581eedb66b6dc8c1a3d92",
     "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "59efb4594505b79ed915df92fc59c23988f63b69a01cbd1b68f92e5f90e9633a",
-    "templates/FourPiecesState.lean.template": "f6c54d3ab854a12f4ad6b4321bbdca958b0fa8644d2de2b9d4b1f28f197abc5f",
+    "templates/FourPiecesState.lean.template": "ab6ec70c59eb8c90b3b754c2e905159f8cefb7e45fd7550e6e7fb3270f6153e9",
     "reference/four-pieces-puzzles.toml": "7bfde879b2a6e90ec1cbfb93805504ccae169cd28b0b48322531f6cc76540cce"
   }
 }

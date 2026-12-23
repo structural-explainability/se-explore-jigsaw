@@ -110,7 +110,7 @@ note1b = "Each Lean line says what its English line says. Only the piece changes
 step2 = "2 · Joined with and"
 head2 = "Four propositions make one definition"
 join = "Join them with and"
-note2 = "A definition gives a name to an idea built from propositions. ∧ is how Lean writes and, and the Lean now sits beside the English above. The proposition that “the puzzle is complete” is True when all four propositions are True. For {puzzle} as it is now, Lean decides:"
+note2 = "A definition gives a name to an idea built from propositions. “∧” is how Lean writes the operator “and”, and the Lean now sits beside the English above. The proposition that “the puzzle is complete” is True when all four propositions are True. For {puzzle} as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===
 

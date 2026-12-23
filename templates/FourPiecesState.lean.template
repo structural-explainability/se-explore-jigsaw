@@ -21,15 +21,15 @@ def ${piece4} : Piece := ${where4} position4
 --   ${english3} is in the correct position and
 --   ${english4} is in the correct position.
 -- ∧ is how Lean writes "and".
-def ${puzzle}IsComplete : Prop :=
+def ${puzzle}PuzzleIsComplete : Prop :=
   PieceIsInTheCorrectPosition ${piece1} ∧
   PieceIsInTheCorrectPosition ${piece2} ∧
   PieceIsInTheCorrectPosition ${piece3} ∧
   PieceIsInTheCorrectPosition ${piece4}
 
 -- Lets Lean work out True or False for this definition.
-instance : Decidable ${puzzle}IsComplete := by
-  unfold ${puzzle}IsComplete
+instance : Decidable ${puzzle}PuzzleIsComplete := by
+  unfold ${puzzle}PuzzleIsComplete
   exact inferInstance
 
 -- explore:begin forall
@@ -45,7 +45,7 @@ def ${value} : Puzzle := { pieces := [${piece1}, ${piece2}, ${piece3}, ${piece4}
 
 -- Lean checks that both definitions give the same answer.
 -- ↔ is how Lean writes "exactly when".
-example : ${puzzle}IsComplete ↔ IsComplete ${value} := by decide
+example : ${puzzle}PuzzleIsComplete ↔ IsComplete ${value} := by decide
 -- explore:end forall
 
 -- explore:begin exists

@@ -21,15 +21,15 @@ def giraffe  : Piece := inItsPlace position4
 --   The monkey is in the correct position and
 --   The giraffe is in the correct position.
 -- ∧ is how Lean writes "and".
-def ZooTimeIsComplete : Prop :=
+def ZooTimePuzzleIsComplete : Prop :=
   PieceIsInTheCorrectPosition elephant ∧
   PieceIsInTheCorrectPosition tiger ∧
   PieceIsInTheCorrectPosition monkey ∧
   PieceIsInTheCorrectPosition giraffe
 
 -- Lets Lean work out True or False for this definition.
-instance : Decidable ZooTimeIsComplete := by
-  unfold ZooTimeIsComplete
+instance : Decidable ZooTimePuzzleIsComplete := by
+  unfold ZooTimePuzzleIsComplete
   exact inferInstance
 
 -- explore:begin forall
@@ -45,7 +45,7 @@ def zooTime : Puzzle := { pieces := [elephant, tiger, monkey, giraffe] }
 
 -- Lean checks that both definitions give the same answer.
 -- ↔ is how Lean writes "exactly when".
-example : ZooTimeIsComplete ↔ IsComplete zooTime := by decide
+example : ZooTimePuzzleIsComplete ↔ IsComplete zooTime := by decide
 -- explore:end forall
 
 -- explore:begin exists
@@ -70,7 +70,7 @@ example : PieceIsInTheCorrectPosition elephant := by decide
 example : PieceIsInTheCorrectPosition tiger := by decide
 example : PieceIsInTheCorrectPosition monkey := by decide
 example : PieceIsInTheCorrectPosition giraffe := by decide
-example : ZooTimeIsComplete := by decide
+example : ZooTimePuzzleIsComplete := by decide
 
 end SE.Explore.Jigsaw.FourPieces.ZooTime.State1111
 

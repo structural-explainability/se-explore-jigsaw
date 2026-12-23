@@ -21,15 +21,15 @@ def tree  : Piece := outOfThePuzzle position4
 --   The dog is in the correct position and
 --   The tree is in the correct position.
 -- ∧ is how Lean writes "and".
-def SunnyDayIsComplete : Prop :=
+def SunnyDayPuzzleIsComplete : Prop :=
   PieceIsInTheCorrectPosition sun ∧
   PieceIsInTheCorrectPosition house ∧
   PieceIsInTheCorrectPosition dog ∧
   PieceIsInTheCorrectPosition tree
 
 -- Lets Lean work out True or False for this definition.
-instance : Decidable SunnyDayIsComplete := by
-  unfold SunnyDayIsComplete
+instance : Decidable SunnyDayPuzzleIsComplete := by
+  unfold SunnyDayPuzzleIsComplete
   exact inferInstance
 
 -- explore:begin forall
@@ -45,7 +45,7 @@ def sunnyDay : Puzzle := { pieces := [sun, house, dog, tree] }
 
 -- Lean checks that both definitions give the same answer.
 -- ↔ is how Lean writes "exactly when".
-example : SunnyDayIsComplete ↔ IsComplete sunnyDay := by decide
+example : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDay := by decide
 -- explore:end forall
 
 -- explore:begin exists
@@ -70,7 +70,7 @@ example : PieceIsInTheCorrectPosition sun := by decide
 example : PieceIsInTheCorrectPosition house := by decide
 example : PieceIsInTheCorrectPosition dog := by decide
 example : ¬ PieceIsInTheCorrectPosition tree := by decide
-example : ¬ SunnyDayIsComplete := by decide
+example : ¬ SunnyDayPuzzleIsComplete := by decide
 
 end SE.Explore.Jigsaw.FourPieces.SunnyDay.State1110
 

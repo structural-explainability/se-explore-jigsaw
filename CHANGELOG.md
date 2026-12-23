@@ -18,7 +18,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and the one-argument proposition `PieceIsInTheCorrectPosition piece`.
 - Two wooden puzzles, Sunny Day and Zoo Time, with named pieces
   (`reference/four-pieces-puzzles.toml`).
-- Each puzzle's definition, such as `SunnyDayIsComplete`, from one template
+- Each puzzle's definition, such as `SunnyDayPuzzleIsComplete`, from one template
   (`templates/FourPiecesState.lean.template`), and the 32 puzzle states
   generated from it (`se-explore-jigsaw generate`).
 - `four-pieces-export`: Lean's decision of every proposition in every

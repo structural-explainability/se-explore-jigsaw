@@ -72,8 +72,8 @@ def test_states_were_exported_from_current_lean(root: Path) -> None:
 def test_english_and_lean_lines_correspond(root: Path) -> None:
     """Each English line of the definition is built from its Lean line."""
     sunny = page_data(root, "fp2")["puzzles"][0]["definition"]
-    assert sunny["english_heading"] == "Sunny Day is complete means:"
-    assert sunny["lean_heading"] == "def SunnyDayIsComplete : Prop :="
+    assert sunny["english_heading"] == "Sunny Day Puzzle is complete means:"
+    assert sunny["lean_heading"] == "def SunnyDayPuzzleIsComplete : Prop :="
     assert [(line["english"], line["lean"]) for line in sunny["lines"]] == [
         ("The sun is in the correct position and", "PieceIsInTheCorrectPosition sun ∧"),
         (
