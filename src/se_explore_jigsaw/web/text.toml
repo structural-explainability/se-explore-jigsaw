@@ -121,7 +121,7 @@ read_title = "How do I read this definition?"
 read_parts = [
   "Define",
   "“The {puzzle} is complete”",
-  "is a",
+  "is of the type",
   "proposition (a statement that can be True or False)",
   "is defined as",
   "and",
