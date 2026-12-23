@@ -1,7 +1,7 @@
 /-
 SE.Explore.Jigsaw.HundredPieces.Propositions
 
-The proposition about one piece, exactly as in Four Pieces, and two
+The proposition about one piece, exactly as in Four-Piece Board Puzzle, and two
 definitions of complete in the FP3 pattern. They differ only in the
 collection of pieces they reason about: the original pieces, or the
 available pieces.

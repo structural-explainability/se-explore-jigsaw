@@ -11,7 +11,7 @@ cff-version: "1.2.0"
 message: "If you use this work, please cite it using the metadata in CITATION.cff."
 type: software
 
-title: "SE Explore: Jigsaw"
+title: "SE Explore: Puzzles"
 version: "0.1.0"
 date-released: "2026-12-21"
 
@@ -27,7 +27,7 @@ url: "https://structural-explainability.github.io/se-explore-jigsaw/"
 license: Apache-2.0
 
 abstract: >
-  SE Explore: Jigsaw is an interactive introduction to formal reasoning
+  SE Explore: Puzzles is an interactive introduction to formal reasoning
   and Lean using familiar jigsaw puzzles. Participants make predictions,
   investigate possibilities, and discover how definitions shape the
   conclusions we can draw. Parallel presentations in English and Lean

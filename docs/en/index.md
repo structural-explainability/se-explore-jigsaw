@@ -1,4 +1,4 @@
-# SE Explore: Jigsaw
+# SE Explore: Puzzles
 
 > An interactive introduction to formal reasoning and Lean using jigsaw puzzles.
 
@@ -10,9 +10,9 @@ Let's investigate.
 
 No installation, programming experience, or prior knowledge of formal logic is required.
 
-## Four Pieces
+## Four Piece Board Puzzle
 
-Choose a wooden puzzle, take pieces out, and put them back.
+Choose a wooden board puzzle, take pieces out, and put them back.
 Make predictions, compare answers, and discover how a computer
 can check our reasoning.
 
@@ -25,12 +25,12 @@ See the same ideas expressed side by side in English and Lean.
 | ---- | ----------------------------------------------------- |
 | 1    | [Is the puzzle complete?](./four-pieces.html)         |
 | 2    | [How does a computer check it?](./four-pieces-2.html) |
-| 3    | [One definition for all puzzles?](./four-pieces-3.html) |
+| 3    | [One definition for all board puzzles?](./four-pieces-3.html) |
 | 4    | [Is at least one piece out?](./four-pieces-4.html)    |
 
-## Hundred Pieces
+## Hundred Piece Jigsaw Puzzle
 
-Imagine a 100-piece puzzle.
+Imagine a 100-piece jigsaw puzzle.
 You have put every piece you have in its correct position,
 but one piece has been lost.
 
@@ -40,9 +40,9 @@ Investigate what happens when we change the definition.
 
 | Part | Investigation                                     |
 | ---- | ------------------------------------------------- |
-| 1    | [Is the puzzle complete?](./hundred-pieces.html)   |
+| 1    | [Is the jigsaw puzzle complete?](./hundred-pieces.html)   |
 
 ---
 
-SE Explore: Jigsaw is part of
+SE Explore: Puzzles is part of
 [Structural Explainability](https://github.com/structural-explainability).

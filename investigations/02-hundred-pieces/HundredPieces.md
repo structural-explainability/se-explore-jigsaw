@@ -1,13 +1,13 @@
 # Hundred Pieces
 
-Investigation specification for the second SE Explore: Jigsaw investigation.
+Investigation specification for the second SE Explore: Puzzles investigation.
 
 This file explains the investigation. It does not define anything formally:
 the Lean source is authoritative.
 
 ## HP1: Is the puzzle complete?
 
-The question is exactly the one from Four Pieces. Four Pieces taught how to
+The question is exactly the one from Four-Piece Board Puzzle. Four-Piece Board Puzzle taught how to
 answer it precisely; HP1 shows that the question was not yet fully specified.
 
 | Page | What the participant discovers |
@@ -66,7 +66,7 @@ def IsCompleteUsingAvailablePieces (puzzle : Puzzle) : Prop :=
     PieceIsInTheCorrectPosition piece
 ```
 
-The predicate is the same as in Four Pieces. For all is the same. The puzzle
+The predicate is the same as in Four-Piece Board Puzzle. For all is the same. The puzzle
 is the same. Only the collection of pieces each definition reasons about
 changes. The available pieces are derived from the one list of original
 pieces, so the two collections cannot disagree:

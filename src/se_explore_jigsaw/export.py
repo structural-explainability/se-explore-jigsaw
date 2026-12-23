@@ -1,4 +1,4 @@
-"""Export Lean's decisions for every Four Pieces puzzle state.
+"""Export Lean's decisions for every Four-Piece Board Puzzle puzzle state.
 
 Runs `lake exe four-pieces-export`, checks the result, adds the SHA-256
 of each Lean source it depends on, and writes

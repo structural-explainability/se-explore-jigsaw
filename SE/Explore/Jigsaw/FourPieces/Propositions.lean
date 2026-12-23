@@ -5,7 +5,7 @@ Propositions about a piece, and about a puzzle.
 
 `PieceIsInTheCorrectPosition piece` compares the piece's current position
 with its correct position. It is the one atomic proposition pattern of the
-Four Pieces investigation.
+Four-Piece Board Puzzle investigation.
 
 `IsComplete puzzle` says the same for all pieces in the puzzle's pieces:
 one definition for any puzzle.

@@ -1,5 +1,5 @@
 # ============================================================
-# Four Pieces: participant-facing text
+# Four-Piece Board Puzzle: participant-facing text
 # ============================================================
 # REQ: Every word a participant reads on the page, other than Lean source
 #      and reference descriptions, lives here, so curriculum boundary
@@ -7,7 +7,7 @@
 # REQ: Use plain nouns for labels.
 # REQ: Do not introduce vocabulary reserved for later pages
 #      (see investigations/01-four-pieces/FourPieces.md, Scope).
-# OBS: Shared sections reach every Four Pieces page; lean_file, truth_table
+# OBS: Shared sections reach every Four-Piece Board Puzzle page; lean_file, truth_table
 #      and source reach FP2 to FP4; [fp1] to [fp4] and [hp1] reach only their
 #      own page. HP1 reads page, theme, answer, nav, lean_file and source too.
 # REQ: Compare answers as agreeing or differing, never as right or wrong.
@@ -15,9 +15,9 @@
 # OBS: Words in braces, such as {n}, are filled in by the page.
 
 [page]
-title = "Four Pieces · SE Explore: Jigsaw"
+title = "Four-Piece Board Puzzle · SE Explore: Puzzles"
 kicker = "SE Explore · Jigsaw"
-investigation = "Four Pieces"
+investigation = "Four-Piece Board Puzzle"
 
 [question]
 text = "Is the puzzle complete?"

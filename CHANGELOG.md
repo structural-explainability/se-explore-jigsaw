@@ -13,7 +13,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Added
 
-- Four Pieces Lean domain model (`SE.Explore.Jigsaw.FourPieces`):
+- Four-Piece Board Puzzle Lean domain model (`SE.Explore.Jigsaw.FourPieces`):
   `Position`, `Piece` (carrying its correct and current position)
   and the one-argument proposition `PieceIsInTheCorrectPosition piece`.
 - Two wooden puzzles, Sunny Day and Zoo Time, with named pieces
@@ -31,7 +31,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   checking its own answers, that both definitions agree, and that complete is
   exactly not at least one piece out (256 Lean checks).
 - Reference English for the shown declarations and the definitions (`reference/`).
-- Four Pieces, a series of four standalone pages in `docs/en`, each built
+- Four-Piece Board Puzzle, a series of four standalone pages in `docs/en`, each built
   with only the text, Lean and decisions it teaches:
   - FP1 `four-pieces.html`, "Is the puzzle complete?": the choice of puzzle,
     the wooden board, the definition in English with Lean's values, a True or
@@ -67,6 +67,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Tests that run the page's own inlined JavaScript against every Lean decision,
   check generated Lean and the pages are current, and check each page's
   curriculum boundaries.
+
+- Changed 4 Pieces to Four-Piece Board Puzzle.
 
 ---
 

@@ -1,8 +1,8 @@
-# SE Explore: Jigsaw
+# SE Explore: Puzzles
 
 > An interactive introduction to formal reasoning and Lean using jigsaw puzzles.
 
-SE Explore: Jigsaw is part of [Structural Explainability](https://github.com/structural-explainability).
+SE Explore: Puzzles is part of [Structural Explainability](https://github.com/structural-explainability).
 
 It is an interactive environment for people who have never met formal logic,
 and for people who have.

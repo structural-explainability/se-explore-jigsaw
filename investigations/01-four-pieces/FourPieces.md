@@ -1,6 +1,6 @@
-# Four Pieces
+# Four-Piece Board Puzzle
 
-Investigation specification for the first SE Explore: Jigsaw investigation.
+Investigation specification for the first SE Explore: Puzzles investigation.
 
 This file explains the investigation. It does not define anything formally:
 the Lean source is authoritative, and its parallel English lives in `reference/`.
@@ -160,12 +160,12 @@ FP4 leads on to Hundred Pieces (`investigations/02-hundred-pieces/HundredPieces.
 
 ## Scope
 
-Four Pieces is a series of four pages (see `investigations/README.md`).
+Four-Piece Board Puzzle is a series of four pages (see `investigations/README.md`).
 Each page may use the words of its own page and earlier pages, and none of
 the words a later page introduces. Checked by `tests/test_curriculum.py`
 against everything each page embeds and shows.
 
-Reserved for later investigations; no Four Pieces page uses these:
+Reserved for later investigations; no Four-Piece Board Puzzle page uses these:
 
 <!-- reserved:begin -->
 - forall

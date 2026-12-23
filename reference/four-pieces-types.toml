@@ -1,8 +1,8 @@
 # ============================================================
-# Four Pieces Types
+# Four-Piece Board Puzzle Types
 # se-explore-jigsaw
 # ============================================================
-# Public Lean types of the Four Pieces domain model.
+# Public Lean types of the Four-Piece Board Puzzle domain model.
 #
 # REQ: `description` is the parallel English reading of the Lean declaration.
 

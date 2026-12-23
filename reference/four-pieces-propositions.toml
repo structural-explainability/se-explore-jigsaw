@@ -1,8 +1,8 @@
 # ============================================================
-# Four Pieces Propositions
+# Four-Piece Board Puzzle Propositions
 # se-explore-jigsaw
 # ============================================================
-# Public Prop-valued definitions of the Four Pieces investigation.
+# Public Prop-valued definitions of the Four-Piece Board Puzzle investigation.
 #
 # REQ: Lean source is authoritative for formal meaning.
 # REQ: `description` is the parallel English reading of the Lean definition.

@@ -1,13 +1,13 @@
 # Investigations
 
-The planned series of SE Explore: Jigsaw investigations.
+The planned series of SE Explore: Puzzles investigations.
 
 Each page teaches one new idea and does one kind of activity.
 Lean arrives a little at a time. The series is grouped by puzzle family;
 within a family, "Needs" says which pages come first.
 Pages are not built until their learning outcomes and a sketch are agreed.
 
-## Four Pieces
+## Four-Piece Board Puzzle
 
 Wooden puzzles: Sunny Day (sun, house, dog, tree) and
 Zoo Time (elephant, tiger, monkey, giraffe).

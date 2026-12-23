@@ -1,4 +1,4 @@
-/* app.js: the Four Pieces pages, FP1 to FP4.
+/* app.js: the Four-Piece Board Puzzle pages, FP1 to FP4.
  *
  * Every page has the same puzzle, definition and answer. Each later page adds
  * one idea below them: FP2 the propositions and the definition in Lean, FP3

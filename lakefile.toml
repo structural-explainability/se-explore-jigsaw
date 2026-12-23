@@ -25,7 +25,7 @@ license = "Apache-2.0"
 defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export", "hundred-pieces-export"]
 testDriver = "SETest"
 
-# WHY: No dependencies. Four Pieces and Hundred Pieces need only core Lean,
+# WHY: No dependencies. Four-Piece Board Puzzle and Hundred Pieces need only core Lean,
 #      which keeps builds fast for participants and contributors.
 
 # ============================================================

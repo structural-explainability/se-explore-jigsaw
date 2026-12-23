@@ -16,7 +16,7 @@ This document records current load-bearing decisions, rationale, and consequence
 
 ### Decision
 
-Four Pieces uses `PieceIsInTheCorrectPosition sun`, read as
+Four-Piece Board Puzzle uses `PieceIsInTheCorrectPosition sun`, read as
 "The sun is in the correct position." Each `Piece` carries its correct
 position and its current position, and the proposition compares them.
 No puzzle argument and no other hidden context is introduced.
@@ -64,7 +64,7 @@ when and why it may be needed.
 
 ### Consequences
 
-- The Four Pieces introduction is unchanged.
+- The Four-Piece Board Puzzle introduction is unchanged.
 
 ---
 
@@ -76,7 +76,7 @@ when and why it may be needed.
 
 ### Decision
 
-Four Pieces uses two wooden shape puzzles, Sunny Day (sun, house, dog, tree)
+Four-Piece Board Puzzle uses two wooden shape puzzles, Sunny Day (sun, house, dog, tree)
 and Zoo Time (elephant, tiger, monkey, giraffe). Each piece has its own shape
 and fits only its own cut-out, so each piece is either in its correct position
 or out of the puzzle. The participant clicks a piece to take it out or put it

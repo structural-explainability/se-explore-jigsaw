@@ -1,7 +1,7 @@
 /-
 SE.Explore.Jigsaw.FourPieces.Domain
 
-The Four Pieces domain model: the things being discussed.
+The Four-Piece Board Puzzle domain model: the things being discussed.
 
 A puzzle has pieces. A board has four positions. Each piece carries
 its correct position and its current position. A piece that has been

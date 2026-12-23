@@ -1,8 +1,8 @@
 # ============================================================
-# Four Pieces Puzzles
+# Four-Piece Board Puzzle Puzzles
 # se-explore-jigsaw
 # ============================================================
-# The two wooden puzzles of the Four Pieces investigation.
+# The two wooden puzzles of the Four-Piece Board Puzzle investigation.
 #
 # REQ: Each puzzle has four pieces, listed in the order of their
 #      correct positions (position1 to position4).

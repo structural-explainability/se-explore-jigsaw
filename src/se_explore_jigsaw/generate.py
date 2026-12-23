@@ -1,4 +1,4 @@
-"""Generate every Four Pieces puzzle state in Lean from one template.
+"""Generate every Four-Piece Board Puzzle puzzle state in Lean from one template.
 
 Each puzzle's definition, such as SunnyDayIsComplete, comes from
 `templates/FourPiecesState.lean.template` with that puzzle's piece names
@@ -163,7 +163,7 @@ def index_lean(puzzles: list[dict]) -> str:
     )
     return (
         f"/-\nSE.Explore.Jigsaw.FourPieces.Puzzles\n\n{GENERATED}\n\n"
-        f"Every state of every Four Pieces puzzle.\n-/\n\n{imports}\n"
+        f"Every state of every Four-Piece Board Puzzle puzzle.\n-/\n\n{imports}\n"
     )
 
 
@@ -197,7 +197,7 @@ FourPiecesExport
 {GENERATED}
 
 Writes, as JSON on standard output, Lean's decision of every proposition
-in every state of every Four Pieces puzzle. Run with:
+in every state of every Four-Piece Board Puzzle puzzle. Run with:
 
   lake exe four-pieces-export
 

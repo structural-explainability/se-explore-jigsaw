@@ -1,4 +1,4 @@
-"""Build the standalone Four Pieces pages.
+"""Build the standalone Four-Piece Board Puzzle pages.
 
 Combines Lean's exported decisions, the Lean source participants see,
 the reference English, the participant-facing text and the web assets

@@ -1,7 +1,7 @@
 /-
 SE.Explore.Jigsaw
 
-Formal domain models for SE Explore: Jigsaw.
+Formal domain models for SE Explore: Puzzles.
 -/
 
 import SE.Explore.Jigsaw.FourPieces.Domain

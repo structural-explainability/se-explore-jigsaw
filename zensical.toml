@@ -27,11 +27,11 @@
 # ============================================================
 
 [project]
-site_name = "SE Explore: Jigsaw" # CUSTOM: Name shown in the browser tab.
+site_name = "SE Explore: Puzzles" # CUSTOM: Name shown in the browser tab.
 site_url = "https://structural-explainability.github.io/se-explore-jigsaw/"
 repo_url = "https://github.com/structural-explainability/se-explore-jigsaw"
 repo_name = "se-explore-jigsaw"
-site_description = "Investigate definitions, propositions and reasoning with a jigsaw puzzle" # CUSTOM: Short description.
+site_description = "Investigate definitions, propositions and reasoning with puzzles" # CUSTOM: Short description.
 docs_dir = "docs"
 site_dir = "site" # WHY: Generated output; ignored by Git.
 edit_uri = "edit/main/docs/" # WHY: "Edit this page" links to GitHub.
@@ -58,7 +58,7 @@ features = [
 ]
 
 # CUSTOM: Light / dark / system toggle in the site header, as in se-math-ops.
-#      Four Pieces reads the stored choice and follows it.
+#      Four-Piece Board Puzzle reads the stored choice and follows it.
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"

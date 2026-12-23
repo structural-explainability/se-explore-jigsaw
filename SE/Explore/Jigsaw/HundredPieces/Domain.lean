@@ -11,7 +11,7 @@ pieces that are not lost, derived from the one list, so the two
 collections cannot disagree.
 
 `currentPosition` is derived from the piece's state, so
-`PieceIsInTheCorrectPosition` reads exactly as it does in Four Pieces.
+`PieceIsInTheCorrectPosition` reads exactly as it does in Four-Piece Board Puzzle.
 
 This module knows nothing about the interactive presentation.
 Text between `-- explore:begin <name>` and `-- explore:end <name>`

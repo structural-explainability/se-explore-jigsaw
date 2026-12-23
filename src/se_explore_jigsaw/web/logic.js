@@ -1,4 +1,4 @@
-/* logic.js: Four Pieces state and wording. No DOM, no decisions.
+/* logic.js: Four-Piece Board Puzzle state and wording. No DOM, no decisions.
  *
  * A puzzle state is a puzzle and a key of four characters, one per piece
  * in order: 1 in the correct position, 0 out of place. Every True and False

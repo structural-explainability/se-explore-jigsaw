@@ -1,6 +1,6 @@
-"""SE Explore: Jigsaw.
+"""SE Explore: Puzzles.
 
-Builds the interactive Four Pieces investigation from Lean-decided
+Builds the interactive Four-Piece Board Puzzle investigation from Lean-decided
 propositions, the reference vocabulary, and the web assets in `web/`.
 
 Command line (from the repository root):
