@@ -126,7 +126,7 @@ read_parts = [
   "is defined as",
   "and",
 ]
-note2 = "The symbol ∧ looks like a caret (^) or the pointed top of a capital A, for And. Read ∧ as “and”. We use it to join two propositions to make a new proposition. The combined proposition is True exactly when both individual propositions are True. Notice that “and” appears outside the quotation marks. Here we have joined four propositions using three ∧ symbols. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
+note2 = "The symbol ∧ looks like a caret (∧) or the pointed top of a capital A, for And. Read ∧ as “and”. We use it to join two propositions to make a new proposition. The combined proposition is True exactly when both individual propositions are True. Notice that “and” appears outside the quotation marks. Here we have joined four propositions using three ∧ symbols. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===
 
