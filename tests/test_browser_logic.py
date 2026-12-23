@@ -29,7 +29,7 @@ for (const row of lean.states) {
   const shown = L.decision(data.states, row.puzzle, row.key);
   puzzle.pieces.forEach((piece, i) => {
     report.checked += 1;
-    if (shown.PieceIsInTheCorrectPosition[piece.id] !== row.PieceIsInTheCorrectPosition[piece.id])
+    if (shown.IsInTheCorrectPosition[piece.id] !== row.IsInTheCorrectPosition[piece.id])
       report.mismatches.push([row.puzzle, row.key, piece.id]);
     const next = L.toggle(row.key, i);
     if (!data.states[`${row.puzzle}/${next}`]) report.unreachable.push([row.puzzle, row.key, next]);
@@ -43,7 +43,7 @@ for (const row of lean.states) {
   report.someOut[`${row.puzzle}/${row.key}`] =
     [true, false].map((a) => L.compare(data.text, puzzle.definition, a, shown, shown.AtLeastOnePieceIsOut));
 }
-try { L.decision(data.states, "SunnyDay", "2222"); report.undecided = "accepted"; }
+try { L.decision(data.states, "SunnyDayPuzzle", "2222"); report.undecided = "accepted"; }
 catch (e) { report.undecided = "refused"; }
 console.log(JSON.stringify(report));
 """
@@ -111,18 +111,18 @@ def test_page_refuses_a_state_lean_did_not_decide(report: dict) -> None:
 def test_comparison_names_the_false_propositions(report: dict) -> None:
     """The comparison says why the definition answers as it does."""
     agree, differ = (
-        report["comparisons"]["SunnyDay/1110"][1],
-        report["comparisons"]["SunnyDay/1110"][0],
+        report["comparisons"]["SunnyDayPuzzle/1110"][1],
+        report["comparisons"]["SunnyDayPuzzle/1110"][0],
     )
-    reason = "because “The tree is in the correct position” is False."
+    reason = "because “The tree piece is in the correct position” is False."
     assert agree == f"You answered False. The definition also answers False, {reason}"
     assert differ == f"You answered True. The definition answers False, {reason}"
-    many = report["comparisons"]["ZooTime/0101"][1]
+    many = report["comparisons"]["ZooTimePuzzle/0101"][1]
     assert many.endswith(
-        "because “The elephant is in the correct position” and "
-        "“The monkey is in the correct position” are False."
+        "because “The elephant piece is in the correct position” and "
+        "“The monkey piece is in the correct position” are False."
     )
-    assert report["comparisons"]["ZooTime/1111"][0] == (
+    assert report["comparisons"]["ZooTimePuzzle/1111"][0] == (
         "You answered True. The definition also answers True, "
         "because all four sentences are True."
     )
@@ -130,11 +130,11 @@ def test_comparison_names_the_false_propositions(report: dict) -> None:
 
 def test_at_least_one_answer_is_compared_with_lean(report: dict) -> None:
     """FP4 compares the answer with Lean's decision of at least one piece out."""
-    assert report["someOut"]["SunnyDay/1110"][0] == (
+    assert report["someOut"]["SunnyDayPuzzle/1110"][0] == (
         "You answered True. The definition also answers True, "
-        "because “The tree is in the correct position” is False."
+        "because “The tree piece is in the correct position” is False."
     )
-    assert report["someOut"]["SunnyDay/1111"][0] == (
+    assert report["someOut"]["SunnyDayPuzzle/1111"][0] == (
         "You answered True. The definition answers False, "
         "because all four sentences are True."
     )

@@ -1,4 +1,4 @@
-"""Generate every Four-Piece Board Puzzle puzzle state in Lean from one template.
+"""Generate every Four-Piece Board Puzzle state in Lean from one template.
 
 Each puzzle's definition, such as SunnyDayPuzzleIsComplete, comes from
 `templates/FourPiecesState.lean.template` with that puzzle's piece names
@@ -69,7 +69,7 @@ def state_path(puzzle: dict, key: str) -> Path:
 
 
 def title(puzzle: dict, key: str) -> str:
-    """Return a plain description of a state, such as "with the dog out of the puzzle".
+    """Return a plain description of a state, such as "with the dog piece out of the puzzle".
 
     Args:
         puzzle: Puzzle entry.
@@ -86,7 +86,7 @@ def title(puzzle: dict, key: str) -> str:
 
 
 def value_name(puzzle: dict) -> str:
-    """Return the Lean name of the puzzle value, such as sunnyDay.
+    """Return the Lean name of the puzzle value, such as sunnyDayPuzzle.
 
     Args:
         puzzle: Puzzle entry.
@@ -109,10 +109,10 @@ def checks(puzzle: dict, key: str) -> str:
     for piece, bit in zip(puzzle["pieces"], key, strict=True):
         neg = "" if bit == "1" else "¬ "
         lines.append(
-            f"example : {neg}PieceIsInTheCorrectPosition {piece['id']} := by decide"
+            f"example : {neg}IsInTheCorrectPosition {piece['id']} := by decide"
         )
     neg = "" if key == "1111" else "¬ "
-    lines.append(f"example : {neg}{puzzle['id']}PuzzleIsComplete := by decide")
+    lines.append(f"example : {neg}{puzzle['id']}IsComplete := by decide")
     return "\n".join(lines)
 
 
@@ -163,7 +163,7 @@ def index_lean(puzzles: list[dict]) -> str:
     )
     return (
         f"/-\nSE.Explore.Jigsaw.FourPieces.Puzzles\n\n{GENERATED}\n\n"
-        f"Every state of every Four-Piece Board Puzzle puzzle.\n-/\n\n{imports}\n"
+        f"Every state of both wooden puzzles.\n-/\n\n{imports}\n"
     )
 
 
@@ -179,13 +179,11 @@ def export_lean(puzzles: list[dict]) -> str:
         names = ", ".join(f'"{i}"' for i in ids)
         for key in KEYS:
             ns = f"{puzzle['id']}.{state_name(key)}"
-            atoms = ", ".join(
-                f"decide (PieceIsInTheCorrectPosition {ns}.{i})" for i in ids
-            )
+            atoms = ", ".join(f"decide (IsInTheCorrectPosition {ns}.{i})" for i in ids)
             rows.append(
                 f'  row "{puzzle["id"]}" "{key}" [{names}]\n'
                 f"    [{atoms}]\n"
-                f"    (decide {ns}.{puzzle['id']}PuzzleIsComplete)\n"
+                f"    (decide {ns}.{puzzle['id']}IsComplete)\n"
                 f"    (decide (IsComplete {ns}.{value_name(puzzle)}))\n"
                 f"    (decide (AtLeastOnePieceIsOut {ns}.{value_name(puzzle)}))\n"
                 f"    (decide (¬ AtLeastOnePieceIsOut {ns}.{value_name(puzzle)}))"
@@ -197,7 +195,7 @@ FourPiecesExport
 {GENERATED}
 
 Writes, as JSON on standard output, Lean's decision of every proposition
-in every state of every Four-Piece Board Puzzle puzzle. Run with:
+in every state of both wooden puzzles. Run with:
 
   lake exe four-pieces-export
 
@@ -215,7 +213,7 @@ def row (puzzle key : String) (names : List String) (atoms : List Bool)
     (definition complete someOut noneOut : Bool) : String :=
   let pairs := (names.zip atoms).map fun (name, value) => s!"\\"{{name}}\\": {{jsonBool value}}"
   s!"    \\{{\\"puzzle\\": \\"{{puzzle}}\\", \\"key\\": \\"{{key}}\\", " ++
-  s!"\\"PieceIsInTheCorrectPosition\\": \\{{{{", ".intercalate pairs}}}}, " ++
+  s!"\\"IsInTheCorrectPosition\\": \\{{{{", ".intercalate pairs}}}}, " ++
   s!"\\"Definition\\": {{jsonBool definition}}, " ++
   s!"\\"IsComplete\\": {{jsonBool complete}}, " ++
   s!"\\"AtLeastOnePieceIsOut\\": {{jsonBool someOut}}, " ++

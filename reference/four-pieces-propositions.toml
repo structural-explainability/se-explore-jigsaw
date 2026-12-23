@@ -21,29 +21,29 @@ repo = "se-explore-jigsaw"
 surface_module = "SE.Explore.Jigsaw"
 namespace = "SE.Explore.Jigsaw.FourPieces"
 
-[predicate.PieceIsInTheCorrectPosition]
+[predicate.IsInTheCorrectPosition]
 order = 1
-id = "PieceIsInTheCorrectPosition"
+id = "IsInTheCorrectPosition"
 name = "Piece is in the correct position"
-lean_symbol = "SE.Explore.Jigsaw.FourPieces.PieceIsInTheCorrectPosition"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.IsInTheCorrectPosition"
 lean_kind = "def"
 source_module = "SE.Explore.Jigsaw.FourPieces.Propositions"
 description = "The piece is in the correct position is defined as: the current position of the piece is the correct position of the piece."
 english_pattern = "{piece} is in the correct position."
-lean_pattern = "PieceIsInTheCorrectPosition {piece}"
+lean_pattern = "IsInTheCorrectPosition {piece}"
 
 [definition.IsComplete]
 order = 2
 id = "IsComplete"
 name = "The puzzle is complete"
-lean_symbol = "SE.Explore.Jigsaw.FourPieces.<Puzzle>.<State>.<Puzzle>PuzzleIsComplete"
+lean_symbol = "SE.Explore.Jigsaw.FourPieces.<Puzzle>.<State>.<Puzzle>IsComplete"
 lean_kind = "def"
 source_module = "templates/FourPiecesState.lean.template"
 description = "{puzzle} is complete means: each of its four pieces is in the correct position, joined by and."
 # REQ: The page builds each English line of a puzzle's definition from the
 #      Lean definition's own lines: english_pattern for each proposition,
 #      english_connective where the Lean has lean_connective.
-#      {puzzle} is the puzzle's name, such as Sunny Day.
-english_heading = "“The {puzzle} Puzzle is complete” means:"
+#      {puzzle} is the puzzle's name, such as Sunny Day Puzzle.
+english_heading = "“The {puzzle} is complete” means:"
 english_connective = "and"
 lean_connective = "∧"

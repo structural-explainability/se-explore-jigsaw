@@ -15,8 +15,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 - Four-Piece Board Puzzle Lean domain model (`SE.Explore.Jigsaw.FourPieces`):
   `Position`, `Piece` (carrying its correct and current position)
-  and the one-argument proposition `PieceIsInTheCorrectPosition piece`.
-- Two wooden puzzles, Sunny Day and Zoo Time, with named pieces
+  and the one-argument proposition `IsInTheCorrectPosition piece`.
+- Two wooden puzzles, Sunny Day Puzzle and Zoo Time Puzzle, with named pieces
   (`reference/four-pieces-puzzles.toml`).
 - Each puzzle's definition, such as `SunnyDayPuzzleIsComplete`, from one template
   (`templates/FourPiecesState.lean.template`), and the 32 puzzle states
@@ -90,6 +90,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Added visual memory aids and plain-English readings for logical symbols.
 - Clarified the distinction between belonging to a puzzle
   and being in the correct position.
+- Renamed the Four-Piece Board Puzzle predicate from
+  `PieceIsInTheCorrectPosition` to `IsInTheCorrectPosition`.
+- Made individual piece and puzzle names explicit in Lean,
+  including `sunPiece` and `sunnyDayPuzzle`.
+- Updated English propositions and board labels to identify
+  individual puzzle pieces explicitly.
+- Centralized the generation of Lean puzzle value names.
+- Updated artwork identifiers, reference definitions,
+  educational examples, and corresponding tests.
 
 ---
 

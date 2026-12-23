@@ -9,8 +9,8 @@ Pages are not built until their learning outcomes and a sketch are agreed.
 
 ## Four-Piece Board Puzzle
 
-Wooden puzzles: Sunny Day (sun, house, dog, tree) and
-Zoo Time (elephant, tiger, monkey, giraffe).
+Wooden puzzles: Sunny Day Puzzle (Sun piece, House piece, Dog piece, Tree piece) and
+Zoo Time Puzzle (Elephant piece, Tiger piece, Monkey piece, Giraffe piece).
 
 | Page | Question | One new idea | Lean | Opens up | Needs |
 | --- | --- | --- | --- | --- | --- |

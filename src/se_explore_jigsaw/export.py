@@ -63,7 +63,7 @@ def validate(data: dict, puzzles: list[dict]) -> None:
         raise ValueError(f"Expected the {len(expected)} puzzle states in order")
     pieces = {p["id"]: tuple(piece["id"] for piece in p["pieces"]) for p in puzzles}
     for row in rows:
-        atoms = row["PieceIsInTheCorrectPosition"]
+        atoms = row["IsInTheCorrectPosition"]
         decisions = [
             *atoms.values(),
             row["Definition"],

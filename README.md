@@ -17,22 +17,22 @@ writing and checking mathematics.
 
 > Is the puzzle complete?
 
-Choose a wooden puzzle, Sunny Day or Zoo Time.
+Choose a wooden puzzle, Sunny Day Puzzle or Zoo Time Puzzle.
 Take pieces out and put them back.
 Answer the question, then see what the definition answers, and why.
 
-Sunny Day puzzle is complete means:
+“The Sunny Day Puzzle is complete” means:
 
 | English                                        | Lean                                  |
 | ---------------------------------------------- | ------------------------------------- |
-| The sun piece is in the correct position and   | `PieceIsInTheCorrectPosition sun ∧`   |
-| The house piece is in the correct position and | `PieceIsInTheCorrectPosition house ∧` |
-| The dog piece is in the correct position and   | `PieceIsInTheCorrectPosition dog ∧`   |
-| The tree piece is in the correct position.     | `PieceIsInTheCorrectPosition tree`    |
+| “The sun piece is in the correct position” **and**   | `IsInTheCorrectPosition sunPiece ∧`   |
+| “The house piece is in the correct position” **and** | `IsInTheCorrectPosition housePiece ∧` |
+| “The dog piece is in the correct position” **and**   | `IsInTheCorrectPosition dogPiece ∧`   |
+| “The tree piece is in the correct position”.     | `IsInTheCorrectPosition treePiece`    |
 
 ## Explore Online
 
-Open [the four-piece puzzle](https://structural-explainability.github.io/se-explore-jigsaw/en/four-pieces.html#p=SunnyDay&s=1111)
+Open [the four-piece puzzle](https://structural-explainability.github.io/se-explore-jigsaw/en/four-pieces.html#p=SunnyDayPuzzle&s=1111)
 in a browser.
 
 Start with part 1, then continue to parts 2, 3, and 4.
@@ -64,7 +64,7 @@ The local pages require no installation, web server, or network connection.
 | Lean domain model and proposition       | `SE/Explore/Jigsaw/FourPieces/`                                                                                     |
 | The puzzles and their pieces            | `reference/four-pieces-puzzles.toml`                                                                                |
 | The definition pattern, written once    | `templates/FourPiecesState.lean.template`                                                                           |
-| The 32 puzzle states (generated)        | `SE/Explore/Jigsaw/FourPieces/SunnyDay/`, `ZooTime/`                                                                |
+| The 32 puzzle states (generated)        | `SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/`, `ZooTimePuzzle/`                                                                |
 | Lean's decisions for all 32 states      | `data/four-pieces/states.json`                                                                                      |
 | Parallel English                        | `reference/`                                                                                                        |
 | Investigation specification             | `investigations/01-four-pieces/FourPieces.md`                                                                       |

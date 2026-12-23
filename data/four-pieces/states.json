@@ -4,13 +4,13 @@
   "count": 32,
   "states": [
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1111",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": true,
-        "dog": true,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": true,
+        "dogPiece": true,
+        "treePiece": true
       },
       "Definition": true,
       "IsComplete": true,
@@ -18,13 +18,13 @@
       "NotAtLeastOnePieceIsOut": true
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1110",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": true,
-        "dog": true,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": true,
+        "dogPiece": true,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -32,13 +32,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1101",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": true,
-        "dog": false,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": true,
+        "dogPiece": false,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -46,13 +46,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1100",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": true,
-        "dog": false,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": true,
+        "dogPiece": false,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -60,13 +60,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1011",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": false,
-        "dog": true,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": false,
+        "dogPiece": true,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -74,13 +74,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1010",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": false,
-        "dog": true,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": false,
+        "dogPiece": true,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -88,13 +88,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1001",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": false,
-        "dog": false,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": false,
+        "dogPiece": false,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -102,13 +102,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "1000",
-      "PieceIsInTheCorrectPosition": {
-        "sun": true,
-        "house": false,
-        "dog": false,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": true,
+        "housePiece": false,
+        "dogPiece": false,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -116,13 +116,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0111",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": true,
-        "dog": true,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": true,
+        "dogPiece": true,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -130,13 +130,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0110",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": true,
-        "dog": true,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": true,
+        "dogPiece": true,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -144,13 +144,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0101",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": true,
-        "dog": false,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": true,
+        "dogPiece": false,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -158,13 +158,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0100",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": true,
-        "dog": false,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": true,
+        "dogPiece": false,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -172,13 +172,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0011",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": false,
-        "dog": true,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": false,
+        "dogPiece": true,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -186,13 +186,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0010",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": false,
-        "dog": true,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": false,
+        "dogPiece": true,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -200,13 +200,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0001",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": false,
-        "dog": false,
-        "tree": true
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": false,
+        "dogPiece": false,
+        "treePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -214,13 +214,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "SunnyDay",
+      "puzzle": "SunnyDayPuzzle",
       "key": "0000",
-      "PieceIsInTheCorrectPosition": {
-        "sun": false,
-        "house": false,
-        "dog": false,
-        "tree": false
+      "IsInTheCorrectPosition": {
+        "sunPiece": false,
+        "housePiece": false,
+        "dogPiece": false,
+        "treePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -228,13 +228,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1111",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": true,
-        "monkey": true,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": true,
+        "monkeyPiece": true,
+        "giraffePiece": true
       },
       "Definition": true,
       "IsComplete": true,
@@ -242,13 +242,13 @@
       "NotAtLeastOnePieceIsOut": true
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1110",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": true,
-        "monkey": true,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": true,
+        "monkeyPiece": true,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -256,13 +256,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1101",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": true,
-        "monkey": false,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": true,
+        "monkeyPiece": false,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -270,13 +270,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1100",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": true,
-        "monkey": false,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": true,
+        "monkeyPiece": false,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -284,13 +284,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1011",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": false,
-        "monkey": true,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": false,
+        "monkeyPiece": true,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -298,13 +298,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1010",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": false,
-        "monkey": true,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": false,
+        "monkeyPiece": true,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -312,13 +312,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1001",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": false,
-        "monkey": false,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": false,
+        "monkeyPiece": false,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -326,13 +326,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "1000",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": true,
-        "tiger": false,
-        "monkey": false,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": true,
+        "tigerPiece": false,
+        "monkeyPiece": false,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -340,13 +340,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0111",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": true,
-        "monkey": true,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": true,
+        "monkeyPiece": true,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -354,13 +354,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0110",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": true,
-        "monkey": true,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": true,
+        "monkeyPiece": true,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -368,13 +368,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0101",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": true,
-        "monkey": false,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": true,
+        "monkeyPiece": false,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -382,13 +382,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0100",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": true,
-        "monkey": false,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": true,
+        "monkeyPiece": false,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -396,13 +396,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0011",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": false,
-        "monkey": true,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": false,
+        "monkeyPiece": true,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -410,13 +410,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0010",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": false,
-        "monkey": true,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": false,
+        "monkeyPiece": true,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -424,13 +424,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0001",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": false,
-        "monkey": false,
-        "giraffe": true
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": false,
+        "monkeyPiece": false,
+        "giraffePiece": true
       },
       "Definition": false,
       "IsComplete": false,
@@ -438,13 +438,13 @@
       "NotAtLeastOnePieceIsOut": false
     },
     {
-      "puzzle": "ZooTime",
+      "puzzle": "ZooTimePuzzle",
       "key": "0000",
-      "PieceIsInTheCorrectPosition": {
-        "elephant": false,
-        "tiger": false,
-        "monkey": false,
-        "giraffe": false
+      "IsInTheCorrectPosition": {
+        "elephantPiece": false,
+        "tigerPiece": false,
+        "monkeyPiece": false,
+        "giraffePiece": false
       },
       "Definition": false,
       "IsComplete": false,
@@ -454,8 +454,8 @@
   ],
   "lean_sources": {
     "SE/Explore/Jigsaw/FourPieces/Domain.lean": "00dfa1073e8a4bf654badf50d28a13350fa8121e019581eedb66b6dc8c1a3d92",
-    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "59efb4594505b79ed915df92fc59c23988f63b69a01cbd1b68f92e5f90e9633a",
-    "templates/FourPiecesState.lean.template": "ab6ec70c59eb8c90b3b754c2e905159f8cefb7e45fd7550e6e7fb3270f6153e9",
-    "reference/four-pieces-puzzles.toml": "7bfde879b2a6e90ec1cbfb93805504ccae169cd28b0b48322531f6cc76540cce"
+    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "a7cefdb6c777b1ab88f88cd692b3807d1bc8ca3f5f9e6b067e8d07120afc6d4b",
+    "templates/FourPiecesState.lean.template": "ee8de1a64a91dd9ec3a134bcb2bcd2c10167ea2ebe58e81e69a5eba3e639653b",
+    "reference/four-pieces-puzzles.toml": "455b60867f49982056081d84b046d9c52fe6b39f84808701c4f6052425f3d8e0"
   }
 }

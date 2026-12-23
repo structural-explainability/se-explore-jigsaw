@@ -11,7 +11,7 @@ the Lean source is authoritative, and its parallel English lives in `reference/`
 
 The page says, in words, which definition of complete it uses:
 
-> Here, the Sunny Day puzzle is complete when every piece is in the correct position.
+> Here, the Sunny Day Puzzle is complete when every piece is in the correct position.
 > That is the definition we are using.
 
 The definition is not an authority on what complete should mean.
@@ -21,8 +21,8 @@ It is the definition being used.
 
 | Puzzle | Pieces |
 | --- | --- |
-| Sunny Day | sun, house, dog, tree |
-| Zoo Time | elephant, tiger, monkey, giraffe |
+| Sunny Day Puzzle | Sun piece, House piece, Dog piece, Tree piece |
+| Zoo Time Puzzle | Elephant piece, Tiger piece, Monkey piece, Giraffe piece |
 
 Each piece has its own shape and fits only its own cut-out in the board.
 Puzzle and Piece are both nouns from the start; choosing a puzzle makes
@@ -32,43 +32,44 @@ the difference between them tangible.
 
 | English | Lean |
 | --- | --- |
-| The sun is in the correct position. | `PieceIsInTheCorrectPosition sun` |
-| The house is in the correct position. | `PieceIsInTheCorrectPosition house` |
-| The dog is in the correct position. | `PieceIsInTheCorrectPosition dog` |
-| The tree is in the correct position. | `PieceIsInTheCorrectPosition tree` |
+| “The sun piece is in the correct position”. | `IsInTheCorrectPosition sunPiece` |
+| “The house piece is in the correct position”. | `IsInTheCorrectPosition housePiece` |
+| “The dog piece is in the correct position”. | `IsInTheCorrectPosition dogPiece` |
+| “The tree piece is in the correct position”. | `IsInTheCorrectPosition treePiece` |
 
 The propositions are already there. Participants do not construct them.
 
 ## Definition
 
-Sunny Day Puzzle is complete means:
+“The Sunny Day Puzzle is complete” means:
 
-- The sun is in the correct position and
-- The house is in the correct position and
-- The dog is in the correct position and
-- The tree is in the correct position.
+- “The sun piece is in the correct position” **and**
+- “The house piece is in the correct position” **and**
+- “The dog piece is in the correct position” **and**
+- “The tree piece is in the correct position”.
 
 ```lean
 def SunnyDayPuzzleIsComplete : Prop :=
-  PieceIsInTheCorrectPosition sun ∧
-  PieceIsInTheCorrectPosition house ∧
-  PieceIsInTheCorrectPosition dog ∧
-  PieceIsInTheCorrectPosition tree
+  IsInTheCorrectPosition sunPiece ∧
+  IsInTheCorrectPosition housePiece ∧
+  IsInTheCorrectPosition dogPiece ∧
+  IsInTheCorrectPosition treePiece
 ```
 
-Zoo Time has the same pattern with its own pieces. Four individual
+Zoo Time Puzzle has the same pattern with its own pieces.
+Four individual
 propositions define another proposition, and the English and the Lean
 correspond line for line.
 
 ## What the participant does
 
-1. Chooses a puzzle: Sunny Day or Zoo Time.
+1. Chooses a puzzle: Sunny Day Puzzle or Zoo Time Puzzle.
 2. Clicks a piece to take it out of the puzzle, or to put it back.
 3. Reads each line of the definition, with its True or False.
 4. Answers the question: True or False.
 5. Sees the definition's answer beside theirs, and why:
    "You answered True. The definition answers False, because
-   “The dog is in the correct position” is False."
+   “The dog piece is in the correct position” is False."
 
 Answers agree or differ. Neither is called right or wrong.
 
@@ -87,7 +88,7 @@ the same board.
 
 Each page embeds only what it teaches: its own text, its own Lean, and the
 decisions it shows. The puzzle and its state carry from page to page in the
-link (`#p=SunnyDay&s=1101`).
+link (`#p=SunnyDayPuzzle&s=1101`).
 
 ### FP1: Is the puzzle complete?
 
@@ -119,7 +120,7 @@ belong to FP3 and FP4.
 ### FP3: One definition for all puzzles?
 
 1. The repeated part: both puzzles' definitions side by side, the repeated
-   `PieceIsInTheCorrectPosition` highlighted and the piece in its blank
+   `IsInTheCorrectPosition` highlighted and the piece in its blank
    underlined. A sentence with a blank is called a predicate.
 2. For all pieces in the puzzle. ∀ is an upside-down A, for All, read
    "for all":
@@ -127,7 +128,7 @@ belong to FP3 and FP4.
 ```lean
 def IsComplete (puzzle : Puzzle) : Prop :=
   ∀ piece ∈ puzzle.pieces,
-    PieceIsInTheCorrectPosition piece
+    IsInTheCorrectPosition piece
 ```
 
 Both definitions' answers for the puzzle as it is now, and Lean's check that
@@ -143,7 +144,7 @@ Lean's decision of:
 ```lean
 def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
   ∃ piece ∈ puzzle.pieces,
-    ¬ PieceIsInTheCorrectPosition piece
+    ¬ IsInTheCorrectPosition piece
 ```
 
 Two ways to reason, with no named characters, each written so it applies

@@ -18,7 +18,7 @@ Three kinds of rule, applied from the outside in:
    NOT form. These extend the existing `english_pattern` in
    `reference/four-pieces-propositions.toml`.
 3. Name rules: how a definition's name or a puzzle value is said, such as
-   `IsComplete x` as "x is complete" and `sunnyDay` as "Sunny Day".
+   `IsComplete x` as "x is complete" and `sunnyDayPuzzle` as "Sunny Day Puzzle".
 
 If a page shows a Lean shape no rule covers, the build stops and says so.
 It never guesses.
@@ -48,29 +48,31 @@ elements of …", which says the same thing without introducing "if … then".
 
 | Lean | Read aloud | NOT form |
 | --- | --- | --- |
+| `IsInTheCorrectPosition x` | the x is in the correct position | the x is NOT in the correct position |
 | `PieceIsInTheCorrectPosition x` | the x is in the correct position | the x is NOT in the correct position |
 
-When x is a named piece, "the x" becomes its English: "the sun", "the elephant".
+When x is a named piece, "the x" becomes its English: "the sun piece", "the elephant piece".
 
 ## Name rules
 
 | Lean | Read aloud |
 | --- | --- |
-| `SunnyDayPuzzleIsComplete` | Sunny Day is complete |
+| `SunnyDayPuzzleIsComplete` | Sunny Day Puzzle is complete |
 | `IsComplete x` | x is complete |
 | `AtLeastOnePieceIsOut x` | at least one piece is out of x |
 | `IsCompleteUsingOriginalPieces x` | x is complete using all original pieces |
 | `IsCompleteUsingAvailablePieces x` | x is complete using all available pieces |
-| `sunnyDay`, `zooTime`, `hotAirBalloon` | Sunny Day, Zoo Time, the Hot-Air Balloon puzzle |
+| `sunnyDayPuzzle`, `zooTimePuzzle`, `hotAirBalloon` | Sunny Day Puzzle, Zoo Time Puzzle, the Hot-Air Balloon puzzle |
 | `puzzle.pieces` | the puzzle.pieces collection |
 
 ## What the rules produce
 
 FP2, `SunnyDayPuzzleIsComplete`:
 
-> Sunny Day Puzzle is complete means: the sun is in the correct position and the
-> house is in the correct position and the dog is in the correct position and
-> the tree is in the correct position.
+> “The Sunny Day Puzzle is complete” means: “The sun piece is in the correct position” **and**
+> “The house piece is in the correct position” **and**
+> “The dog piece is in the correct position” **and**
+> “The tree piece is in the correct position”.
 
 FP3, `IsComplete`:
 
@@ -85,8 +87,8 @@ FP4, `AtLeastOnePieceIsOut`:
 
 FP4, the two ways:
 
-> Sunny Day is complete exactly when it is NOT the case that at least one
-> piece is out of Sunny Day.
+> Sunny Day Puzzle is complete exactly when it is NOT the case that at least one
+> piece is out of Sunny Day Puzzle.
 
 HP1, the two definitions, differing in one phrase:
 
@@ -133,7 +135,7 @@ comment in the file, and none needs a reading on the page.
 
 ## Open questions
 
-1. `:=` is read "means", as the pages already say ("Sunny Day is complete
+1. `:=` is read "means", as the pages already say ("Sunny Day Puzzle is complete
    means:"). The reference files use "is defined as". One reading for both?
 2. Caps: only NOT, as in the latest FP4 wording, or every symbol word (THERE
    EXISTS, ELEMENT, FOR ALL, NOT)?

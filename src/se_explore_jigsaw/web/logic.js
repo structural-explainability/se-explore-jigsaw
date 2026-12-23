@@ -36,7 +36,7 @@ const JigsawLogic = (() => {
   /** Why the definition answers as it does, from Lean's decisions. */
   function reason(text, definition, row) {
     const falses = definition.lines
-      .filter((line) => !row.PieceIsInTheCorrectPosition[line.piece])
+      .filter((line) => !row.IsInTheCorrectPosition[line.piece])
       .map((line) => fill(text.answer.quote, { sentence: line.proposition }));
     if (falses.length === 0) return text.answer.all_true;
     const list = falses.length === 1 ? falses[0]

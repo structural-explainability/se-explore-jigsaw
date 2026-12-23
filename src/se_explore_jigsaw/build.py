@@ -18,7 +18,7 @@ import re
 import tomllib
 
 from . import hundred
-from .generate import KEYS, load_puzzles, state_path
+from .generate import KEYS, load_puzzles, state_path, value_name
 from .lean_source import read_blocks
 from .paths import (
     HP_PAGE,
@@ -36,8 +36,8 @@ from .paths import (
 SCRIPTS = ("logic.js", "art.js", "app.js")
 HP_SCRIPTS = ("logic.js", "hundred-art.js", "hundred.js")
 
-_HEAD = re.compile(r"^def (?P<puzzle>\w+)PuzzleIsComplete : Prop :=$")
-_LINE = re.compile(r"^  PieceIsInTheCorrectPosition (?P<piece>\w+)(?P<rest>.*)$")
+_HEAD = re.compile(r"^def (?P<puzzle>\w+)IsComplete : Prop :=$")
+_LINE = re.compile(r"^  IsInTheCorrectPosition (?P<piece>\w+)(?P<rest>.*)$")
 _CORRECT = re.compile(
     r"^def (?P<piece>\w+) +: Piece := (?:inItsPlace|outOfThePuzzle) position(?P<n>[1-4])$"
 )
@@ -51,7 +51,7 @@ def definition_block(source: str, puzzle: dict) -> str:
         puzzle: Puzzle entry.
     """
     lines = source.splitlines()
-    head = f"def {puzzle['id']}PuzzleIsComplete : Prop :="
+    head = f"def {puzzle['id']}IsComplete : Prop :="
     if lines.count(head) != 1:
         raise ValueError(f"{head} must appear once in each state")
     start = lines.index(head)
@@ -90,23 +90,19 @@ def definition_lines(
     Args:
         lean: The Lean definition block, exactly as written.
         puzzle: Puzzle entry.
-        predicate: Reference entry for PieceIsInTheCorrectPosition.
+        predicate: Reference entry for IsInTheCorrectPosition.
         definition: Reference entry for IsComplete.
     """
     head, *rest = lean.splitlines()
     match = _HEAD.match(head)
     if not match or match["puzzle"] != puzzle["id"]:
-        raise ValueError(
-            f"Unexpected first line of {puzzle['id']}PuzzleIsComplete: {head}"
-        )
+        raise ValueError(f"Unexpected first line of {puzzle['id']}IsComplete: {head}")
     english = {p["id"]: p["english"] for p in puzzle["pieces"]}
     lines = []
     for line in rest:
         found = _LINE.match(line)
         if not found or found["piece"] not in english:
-            raise ValueError(
-                f"Unexpected line in {puzzle['id']}PuzzleIsComplete: {line}"
-            )
+            raise ValueError(f"Unexpected line in {puzzle['id']}IsComplete: {line}")
         joined = found["rest"].strip()
         if joined not in ("", definition["lean_connective"]):
             raise ValueError(f"Unexpected connective: {line}")
@@ -123,11 +119,9 @@ def definition_lines(
             }
         )
     if [line["piece"] for line in lines] != [p["id"] for p in puzzle["pieces"]]:
-        raise ValueError(
-            f"{puzzle['id']}PuzzleIsComplete must name its four pieces in order"
-        )
+        raise ValueError(f"{puzzle['id']}IsComplete must name its four pieces in order")
     return {
-        "name": f"{puzzle['id']}PuzzleIsComplete",
+        "name": f"{puzzle['id']}IsComplete",
         "english_heading": definition["english_heading"].format(puzzle=puzzle["name"]),
         "lean_heading": head,
         "lines": lines,
@@ -216,11 +210,11 @@ def puzzle_data(root: Path, puzzle: dict, reference: dict, level: int) -> dict:
     }
     definitions = {definition_block(files[key], puzzle) for key in KEYS}
     if len(definitions) != 1:
-        raise ValueError(f"{puzzle['id']}PuzzleIsComplete differs between states")
+        raise ValueError(f"{puzzle['id']}IsComplete differs between states")
     definition = definition_lines(
         definitions.pop(),
         puzzle,
-        reference["predicates"]["PieceIsInTheCorrectPosition"],
+        reference["predicates"]["IsInTheCorrectPosition"],
         reference["definitions"]["IsComplete"],
     )
     data = {
@@ -243,7 +237,7 @@ def puzzle_data(root: Path, puzzle: dict, reference: dict, level: int) -> dict:
     data["files"] = {key: file_view(files[key], level) for key in KEYS}
     data["paths"] = {key: state_path(puzzle, key).as_posix() for key in KEYS}
     if level >= 3:
-        data["value"] = puzzle["id"][0].lower() + puzzle["id"][1:]
+        data["value"] = value_name(puzzle)
     return data
 
 
@@ -264,7 +258,7 @@ def page_data(root: Path, page: str = "fp1") -> dict:
     text = {name: all_text[name] for name in sections}
     text["here"] = all_text[page]
     # WHY: Each page shows only the decisions it explains.
-    fields = ["PieceIsInTheCorrectPosition", "Definition"]
+    fields = ["IsInTheCorrectPosition", "Definition"]
     fields += ["IsComplete"] if level >= 3 else []
     fields += ["AtLeastOnePieceIsOut", "NotAtLeastOnePieceIsOut"] if level >= 4 else []
     order = list(PAGES)

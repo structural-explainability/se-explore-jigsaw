@@ -28,7 +28,7 @@ investigation = "Four-Piece Board Puzzle"
 
 [question]
 text = "Is the puzzle complete?"
-definition_used = "Here, “The {puzzle} Puzzle is complete” means “Every piece is in the correct position.” That is the definition we are using."
+definition_used = "Here, “The {puzzle} is complete” means “Every piece is in the correct position.” That is the definition we are using."
 
 [choose]
 label = "Puzzle"
@@ -41,7 +41,7 @@ dark = "Dark"
 aria = "Theme: {theme}. Press to change."
 
 [puzzle]
-aria = "The {puzzle} Puzzle is a wooden board puzzle. Each piece is either in its correct position on the board or out of place on the table."
+aria = "The {puzzle} is a wooden board puzzle. Each piece is either in its correct position on the board or out of place on the table."
 out = "Table · Out of place"
 piece_in = "{piece} is in the correct position. Press to take it out."
 piece_out = "{piece} is out of place on the table. Press to put it back."
@@ -120,22 +120,22 @@ join = "Join them with “and”"
 read_title = "How do I read this definition?"
 read_parts = [
   "Define",
-  "“The {puzzle} Puzzle is complete”",
+  "“The {puzzle} is complete”",
   "is a",
   "proposition (a statement that can be True or False)",
   "is defined as",
   "and",
 ]
-note2 = "The word “and” joins two propositions. Lean writes “and” using the symbol ∧. Notice that “and” appears outside the quotation marks. We have joined four propositions to make one statement. “The {puzzle} Puzzle is complete” is True exactly when all four propositions are True. For the {puzzle} Puzzle as it is now, Lean decides:"
+note2 = "The word “and” joins two propositions. Lean writes “and” using the symbol ∧. Notice that “and” appears outside the quotation marks. We have joined four propositions to make one statement. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===
 
 [fp3]
 title = "One definition for all puzzles?"
-lead = "Sunny Day and Zoo Time each have their own definition. Could one definition work for all puzzles?"
+lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Could one definition work for all puzzles?"
 step1 = "1 · The repeated part"
 head1 = "The same sentence with a blank"
-note1 = "Notice the repeated words “is in the correct position”. Imagine a sentence with a blank. “___ is in the correct position.” In Lean, we write PieceIsInTheCorrectPosition ___. A sentence with a blank is like a predicate. Fill in the blank with a particular piece and we have a proposition, which is True or False."
+note1 = "Notice the repeated words “is in the correct position”. Imagine a sentence with a blank. “___ is in the correct position.” In Lean, we write IsInTheCorrectPosition ___. A sentence with a blank is like a predicate. Fill in the blank with a particular piece and we have a proposition, which is True or False."
 step2 = "2 · For all pieces in the puzzle"
 head2 = "One definition for any puzzle"
 read_title = "How do I read this definition?"
@@ -150,18 +150,18 @@ read_parts = [
   [":", "The result is of type"],
   ["Prop", "proposition (a statement that can be True or False)"],
   [":=", "is defined as"],
-  ["∀", "For every"],
+  ["∀", "For all"],
   ["piece", "piece"],
   ["∈", "in"],
   ["puzzle", "the puzzle"],
   [".", "’s"],
   ["pieces", "collection of pieces"],
   [",", "Pause before saying what must be true."],
-  ["PieceIsInTheCorrectPosition", "“___ is in the correct position”"],
+  ["IsInTheCorrectPosition", "“___ is in the correct position”"],
   ["piece", "Use that same piece to fill in the blank."],
 ]
-note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all” or “for every”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's pieces”. Putting it all together, “For every piece belonging to the puzzle, that piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
-values = "For the {puzzle} Puzzle as it is now, Lean decides both:"
+note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's pieces”. Putting it all together, “For all pieces belonging to the puzzle, each piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
+values = "For the {puzzle} as it is now, Lean decides both:"
 same = "Lean checks that the two definitions give the same answer, in every state of both puzzles."
 all = "IsComplete {value}"
 
@@ -170,15 +170,15 @@ all = "IsComplete {value}"
 [fp4]
 title = "Is at least one piece out?"
 prompt = "Is at least one piece out? Your answer:"
-definition_used = "Here, “At least one piece is out” means “There exists at least one piece belonging to the {puzzle} Puzzle that is not in the correct position.”"
+definition_used = "Here, “At least one piece is out” means “There exists at least one piece belonging to the {puzzle} that is not in the correct position.”"
 step1 = "1 · There exists"
 head1 = "Does there exist a piece that is out?"
-note1 = "The symbol ∃ looks like a backwards E, for Exists. Read it as “there exists at least one”. Remember that ∈ means “is an element of”. The symbol ¬ looks like a minus sign with one end bent down. Read it as “not” or “it is not true that”. Putting it all together, “There exists at least one piece belonging to the puzzle that is not in the correct position.” For the {puzzle} Puzzle as it is now, Lean decides:"
+note1 = "The symbol ∃ looks like a backwards E, for Exists. Read it as “there exists at least one”. Remember that ∈ means “is an element of”. The symbol ¬ looks like a minus sign with one end bent down. Read it as “not” or “it is not true that”. Putting it all together, “There exists at least one piece belonging to the puzzle that is not in the correct position.” For the {puzzle} as it is now, Lean decides:"
 step2 = "2 · Two ways to reason"
 head2 = "Different reasoning, same answer"
 one = "One way is to ask whether “Every piece is in the correct position” is True. If so, the puzzle is complete."
 another = "Another way is to ask whether “At least one piece is out” is False. If so, the puzzle is complete."
-note2 = "The symbol ↔ looks like an arrow pointing in both directions. Read it as “exactly when”. We can reason in both directions. If the puzzle is complete, no piece is out. If no piece is out, the puzzle is complete. Lean checks that the two ways give the same answer in every state of both puzzles. For the {puzzle} Puzzle as it is now, Lean decides:"
+note2 = "The symbol ↔ looks like an arrow pointing in both directions. Read it as “exactly when”. We can reason in both directions. If the puzzle is complete, no piece is out. If no piece is out, the puzzle is complete. Lean checks that the two ways give the same answer in every state of both puzzles. For the {puzzle} as it is now, Lean decides:"
 every_in = "Every piece is in the correct position."
 none_out = "It is “not true” that “at least one” piece is out."
 some_out = "At least one piece is out"

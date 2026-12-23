@@ -16,14 +16,14 @@ This document records current load-bearing decisions, rationale, and consequence
 
 ### Decision
 
-Four-Piece Board Puzzle uses `PieceIsInTheCorrectPosition sun`, read as
-"The sun is in the correct position." Each `Piece` carries its correct
+Four-Piece Board Puzzle uses `IsInTheCorrectPosition sunPiece`, read as
+"The sun piece is in the correct position." Each `Piece` carries its correct
 position and its current position, and the proposition compares them.
 No puzzle argument and no other hidden context is introduced.
 
 ### Rationale
 
-At a table with a four-piece puzzle, "Is the sun in the correct position?"
+At a table with a four-piece puzzle, "Is the sun piece in the correct position?"
 needs no further information. A second argument would need explaining
 before it solves any problem the participant has met.
 
@@ -76,8 +76,9 @@ when and why it may be needed.
 
 ### Decision
 
-Four-Piece Board Puzzle uses two wooden shape puzzles, Sunny Day (sun, house, dog, tree)
-and Zoo Time (elephant, tiger, monkey, giraffe). Each piece has its own shape
+Four-Piece Board Puzzle uses two wooden shape puzzles, Sunny Day Puzzle (Sun piece, House piece, Dog piece, Tree piece)
+and Zoo Time Puzzle (Elephant piece, Tiger piece, Monkey piece, Giraffe piece).
+Each piece has its own shape
 and fits only its own cut-out, so each piece is either in its correct position
 or out of the puzzle. The participant clicks a piece to take it out or put it
 back. Each puzzle has 16 states.
@@ -93,12 +94,12 @@ motivate the next concept.
 ### Consequences
 
 - `currentPosition` is `Option Position`; `none` means out of place.
-- Pieces are named: "The sun is in the correct position." reads as
-  `PieceIsInTheCorrectPosition sun`.
+- Pieces are named: "The sun piece is in the correct position." reads as
+  `IsInTheCorrectPosition sunPiece`.
 - Puzzle and Piece are both nouns on the page from the start; choosing between
   two puzzles makes the difference tangible. In Lean each puzzle state is
   a namespace; `Puzzle` is a structure holding its pieces (EXJ-D-0008).
-- Each state file reads like the drawing: `def dog : Piece :=
+- Each state file reads like the drawing: `def dogPiece : Piece :=
   outOfThePuzzle position3`. The page's ⓘ opens the file for the puzzle as
   it is now, with comments for people. Every line of it is checked by Lean.
 
@@ -117,10 +118,10 @@ with that puzzle's piece names from `reference/four-pieces-puzzles.toml`:
 
 ```lean
 def SunnyDayPuzzleIsComplete : Prop :=
-  PieceIsInTheCorrectPosition sun ∧
-  PieceIsInTheCorrectPosition house ∧
-  PieceIsInTheCorrectPosition dog ∧
-  PieceIsInTheCorrectPosition tree
+  IsInTheCorrectPosition sunPiece ∧
+  IsInTheCorrectPosition housePiece ∧
+  IsInTheCorrectPosition dogPiece ∧
+  IsInTheCorrectPosition treePiece
 ```
 
 `se-explore-jigsaw generate` writes one Lean state for each of the 32 puzzle
@@ -130,7 +131,7 @@ state (`lake exe four-pieces-export`), and the page looks each value up.
 
 ### Rationale
 
-The definition has no extra arguments. `sun` names the piece as it is in one
+The definition has no extra arguments. `sunPiece` names the piece as it is in one
 puzzle state, so each state is its own small Lean namespace.
 
 ### Consequences
@@ -158,15 +159,15 @@ explains one definition that says the same for any puzzle:
 ```lean
 def IsComplete (puzzle : Puzzle) : Prop :=
   ∀ piece ∈ puzzle.pieces,
-    PieceIsInTheCorrectPosition piece
+    IsInTheCorrectPosition piece
 ```
 
 For all pieces in the puzzle's pieces, the piece is in the correct position.
 The name `IsComplete` is deliberate: we are explicitly defining what we mean
 by complete, and refining or replacing that definition later is the point.
 
-Every state file checks `SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDay` (or the
-Zoo Time equivalent) with `decide`, and the export carries both answers.
+Every state file checks `SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle` (or the
+Zoo Time Puzzle equivalent) with `decide`, and the export carries both answers.
 The participant's answer is compared with the puzzle's own "and" definition.
 
 ### Rationale

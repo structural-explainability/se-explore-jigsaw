@@ -21,15 +21,15 @@ def ${piece4} : Piece := ${where4} position4
 --   ${english3} is in the correct position and
 --   ${english4} is in the correct position.
 -- ∧ is how Lean writes "and".
-def ${puzzle}PuzzleIsComplete : Prop :=
-  PieceIsInTheCorrectPosition ${piece1} ∧
-  PieceIsInTheCorrectPosition ${piece2} ∧
-  PieceIsInTheCorrectPosition ${piece3} ∧
-  PieceIsInTheCorrectPosition ${piece4}
+def ${puzzle}IsComplete : Prop :=
+  IsInTheCorrectPosition ${piece1} ∧
+  IsInTheCorrectPosition ${piece2} ∧
+  IsInTheCorrectPosition ${piece3} ∧
+  IsInTheCorrectPosition ${piece4}
 
 -- Lets Lean work out True or False for this definition.
-instance : Decidable ${puzzle}PuzzleIsComplete := by
-  unfold ${puzzle}PuzzleIsComplete
+instance : Decidable ${puzzle}IsComplete := by
+  unfold ${puzzle}IsComplete
   exact inferInstance
 
 -- explore:begin forall
@@ -41,11 +41,11 @@ def ${value} : Puzzle := { pieces := [${piece1}, ${piece2}, ${piece3}, ${piece4}
 -- ∀ is an upside-down A, for All. Read it as "for all".
 --   def IsComplete (puzzle : Puzzle) : Prop :=
 --     ∀ piece ∈ puzzle.pieces,
---       PieceIsInTheCorrectPosition piece
+--       IsInTheCorrectPosition piece
 
 -- Lean checks that both definitions give the same answer.
 -- ↔ is how Lean writes "exactly when".
-example : ${puzzle}PuzzleIsComplete ↔ IsComplete ${value} := by decide
+example : ${puzzle}IsComplete ↔ IsComplete ${value} := by decide
 -- explore:end forall
 
 -- explore:begin exists
@@ -54,7 +54,7 @@ example : ${puzzle}PuzzleIsComplete ↔ IsComplete ${value} := by decide
 -- ∃ is a backwards E, for Exists. Read it as "there exists at least one ... that".
 --   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=
 --     ∃ piece ∈ puzzle.pieces,
---       ¬ PieceIsInTheCorrectPosition piece
+--       ¬ IsInTheCorrectPosition piece
 
 -- Two ways to reason, one answer:
 -- the puzzle is complete exactly when it is not the case that at least one piece is out.

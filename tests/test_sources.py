@@ -75,14 +75,56 @@ def test_english_and_lean_lines_correspond(root: Path) -> None:
     assert sunny["english_heading"] == "“The Sunny Day Puzzle is complete” means:"
     assert sunny["lean_heading"] == "def SunnyDayPuzzleIsComplete : Prop :="
     assert [(line["english"], line["lean"]) for line in sunny["lines"]] == [
-        ("The sun is in the correct position and", "PieceIsInTheCorrectPosition sun ∧"),
         (
-            "The house is in the correct position and",
-            "PieceIsInTheCorrectPosition house ∧",
+            "The sun piece is in the correct position and",
+            "IsInTheCorrectPosition sunPiece ∧",
         ),
-        ("The dog is in the correct position and", "PieceIsInTheCorrectPosition dog ∧"),
-        ("The tree is in the correct position.", "PieceIsInTheCorrectPosition tree"),
+        (
+            "The house piece is in the correct position and",
+            "IsInTheCorrectPosition housePiece ∧",
+        ),
+        (
+            "The dog piece is in the correct position and",
+            "IsInTheCorrectPosition dogPiece ∧",
+        ),
+        (
+            "The tree piece is in the correct position.",
+            "IsInTheCorrectPosition treePiece",
+        ),
     ]
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_full_names_on_every_page(root: Path, page: str) -> None:
+    """Keep the selected puzzle, its four propositions and Lean names aligned."""
+    expected = [
+        ("Sunny Day Puzzle", "sun house dog tree"),
+        ("Zoo Time Puzzle", "elephant tiger monkey giraffe"),
+    ]
+    data = page_data(root, page)
+    for puzzle, (name, words) in zip(data["puzzles"], expected, strict=True):
+        identifier = name.replace(" ", "")
+        assert puzzle["id"] == identifier
+        assert puzzle["name"] == name
+        definition = puzzle["definition"]
+        assert definition["english_heading"] == f"“The {name} is complete” means:"
+        if page != "fp1":
+            assert definition["name"] == f"{identifier}IsComplete"
+            assert definition["lean_heading"] == f"def {identifier}IsComplete : Prop :="
+        if page in {"fp3", "fp4"}:
+            assert puzzle["value"] == identifier[0].lower() + identifier[1:]
+        for word, piece, line in zip(
+            words.split(), puzzle["pieces"], definition["lines"], strict=True
+        ):
+            assert piece["id"] == line["piece"] == f"{word}Piece"
+            assert piece["english"] == f"The {word} piece"
+            assert piece["label"] == f"{word.title()} piece"
+            assert line["proposition"] == f"The {word} piece is in the correct position"
+            if page != "fp1":
+                assert (
+                    line["lean"].removesuffix(" ∧")
+                    == f"IsInTheCorrectPosition {word}Piece"
+                )
 
 
 def test_blocks_reject_duplicates() -> None:

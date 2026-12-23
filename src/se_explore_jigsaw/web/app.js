@@ -147,9 +147,9 @@
       const pre = el("pre", {}, pair);
       pre.appendChild(document.createTextNode(p.definition.lean_heading + "\n"));
       p.definition.lines.forEach((line) => {
-        const [, piece, rest] = line.lean.match(/^PieceIsInTheCorrectPosition (\w+)(.*)$/);
+        const [, piece, rest] = line.lean.match(/^IsInTheCorrectPosition (\w+)(.*)$/);
         pre.appendChild(document.createTextNode("  "));
-        el("span", { class: "hl" }, pre, "PieceIsInTheCorrectPosition");
+        el("span", { class: "hl" }, pre, "IsInTheCorrectPosition");
         pre.appendChild(document.createTextNode(" "));
         el("span", { class: "blank" }, pre, piece);
         pre.appendChild(document.createTextNode(rest + "\n"));
@@ -359,7 +359,7 @@
       for (const key of keys) {
         const row = L.decision(states, puzzle.id, key);
         const tr = el("tr", {}, tbody);
-        for (const piece of puzzle.pieces) el("td", {}, tr).appendChild(valueChip(row.PieceIsInTheCorrectPosition[piece.id]));
+        for (const piece of puzzle.pieces) el("td", {}, tr).appendChild(valueChip(row.IsInTheCorrectPosition[piece.id]));
         for (const [, get] of columns) el("td", { class: "every" }, tr).appendChild(valueChip(get(row)));
         tableRows[key] = tr;
       }
@@ -388,7 +388,7 @@
       labels[i].style.transform = `translate(${x}px, ${y + (inPlace ? 66 : 46)}px)`;
       recesses[i].classList.toggle("empty", !inPlace);
       recesses[i].setAttribute("tabindex", inPlace ? -1 : 0);
-      const atom = row.PieceIsInTheCorrectPosition[piece.id];
+      const atom = row.IsInTheCorrectPosition[piece.id];
       lineValues[i].replaceChildren(valueChip(atom));
       if (propValues[i]) propValues[i].replaceChildren(valueChip(atom));
     });
@@ -445,7 +445,9 @@
   });
 
   const hash = new URLSearchParams(location.hash.slice(1));
-  const chosen = data.puzzles.find((p) => p.id === hash.get("p"));
+  // Older links used the puzzle ID without its final "Puzzle".
+  const requested = hash.get("p");
+  const chosen = data.puzzles.find((p) => p.id === requested || p.id === requested + "Puzzle");
   if (chosen) state.puzzle = chosen;
   if (states[`${state.puzzle.id}/${hash.get("s")}`]) state.key = hash.get("s");
   select.value = state.puzzle.id;

@@ -1,5 +1,5 @@
 # ============================================================
-# Four-Piece Board Puzzle Puzzles
+# Four-Piece Board Puzzle Definitions
 # se-explore-jigsaw
 # ============================================================
 # The two wooden puzzles of the Four-Piece Board Puzzle investigation.
@@ -16,21 +16,21 @@ schema = "se-explore-puzzles-1"
 repo = "se-explore-jigsaw"
 
 [[puzzle]]
-id = "SunnyDay"
-name = "Sunny Day"
+id = "SunnyDayPuzzle"
+name = "Sunny Day Puzzle"
 pieces = [
-    { id = "sun", english = "The sun", label = "Sun" },
-    { id = "house", english = "The house", label = "House" },
-    { id = "dog", english = "The dog", label = "Dog" },
-    { id = "tree", english = "The tree", label = "Tree" },
+    { id = "sunPiece", english = "The sun piece", label = "Sun piece" },
+    { id = "housePiece", english = "The house piece", label = "House piece" },
+    { id = "dogPiece", english = "The dog piece", label = "Dog piece" },
+    { id = "treePiece", english = "The tree piece", label = "Tree piece" },
 ]
 
 [[puzzle]]
-id = "ZooTime"
-name = "Zoo Time"
+id = "ZooTimePuzzle"
+name = "Zoo Time Puzzle"
 pieces = [
-    { id = "elephant", english = "The elephant", label = "Elephant" },
-    { id = "tiger", english = "The tiger", label = "Tiger" },
-    { id = "monkey", english = "The monkey", label = "Monkey" },
-    { id = "giraffe", english = "The giraffe", label = "Giraffe" },
+    { id = "elephantPiece", english = "The elephant piece", label = "Elephant piece" },
+    { id = "tigerPiece", english = "The tiger piece", label = "Tiger piece" },
+    { id = "monkeyPiece", english = "The monkey piece", label = "Monkey piece" },
+    { id = "giraffePiece", english = "The giraffe piece", label = "Giraffe piece" },
 ]
