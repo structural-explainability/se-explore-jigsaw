@@ -109,7 +109,7 @@ no_note = "That's fine. The question stays here if you change your mind."
 
 [fp2]
 title = "How does a computer check it?"
-lead = "Here is the same puzzle and the same definition, written so that a computer can check it."
+lead = "Here is the same puzzle and the same definition, written so that a computer can check it. In Lean, def means “define”, : means “is of the type”, Prop means “proposition” (a statement that can be True or False), and := means “is defined as”. The symbol ∧ looks like a little pointed roof or a caret (^). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
 step1 = "1 · Four propositions"
 head1 = "Sentences that are True or False"
 note1 = "Each sentence inside quotation marks is a statement that can be True or False. We call such a statement a proposition."
@@ -126,7 +126,7 @@ read_parts = [
   "is defined as",
   "and",
 ]
-note2 = "The word “and” joins two propositions. Lean writes “and” using the symbol ∧. Notice that “and” appears outside the quotation marks. We have joined four propositions to make one statement. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
+note2 = "The symbol ∧ looks like a caret (^) or the pointed top of a capital A, for And. Read ∧ as “and”. We use it to join two propositions to make a new proposition. The combined proposition is True exactly when both individual propositions are True. Notice that “and” appears outside the quotation marks. Here we have joined four propositions using three ∧ symbols. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
 
 # === FP3: One definition for all puzzles? ===
 
