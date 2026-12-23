@@ -158,6 +158,18 @@
     el("p", { class: "note" }, s1, here.note1);
     const s2 = step(2);
     el("pre", {}, s2, data.is_complete);
+
+    // Optional Lean-to-English reading guide.
+    const guide = el("details", { class: "lean-guide" }, s2);
+    el("summary", {}, guide, here.read_title);
+    const parts = el("dl", {}, guide);
+
+    for (const [token, reading] of here.read_parts) {
+      const pair = el("div", {}, parts);
+      el("code", {}, el("dt", {}, pair), token);
+      el("dd", {}, pair, reading);
+    }
+
     el("p", { class: "note" }, s2, here.note2);
     live.values = el("p", { class: "note values" }, s2);
     el("p", { class: "note" }, s2, here.same);

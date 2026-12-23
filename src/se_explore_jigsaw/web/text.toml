@@ -138,6 +138,28 @@ head1 = "The same sentence with a blank"
 note1 = "Notice the repeated words “is in the correct position”. Imagine a sentence with a blank. “___ is in the correct position.” In Lean, we write PieceIsInTheCorrectPosition ___. A sentence with a blank is like a predicate. Fill in the blank with a particular piece and we have a proposition, which is True or False."
 step2 = "2 · For all pieces in the puzzle"
 head2 = "One definition for any puzzle"
+read_title = "How do I read this definition?"
+read_parts = [
+  ["def", "Define"],
+  ["IsComplete", "The name we chose for “is complete”"],
+  ["(", "Begin describing the input."],
+  ["puzzle", "The name we give the puzzle we are talking about"],
+  [":", "is of type"],
+  ["Puzzle", "The type of the input"],
+  [")", "Finish describing the input."],
+  [":", "The result is of type"],
+  ["Prop", "proposition (a statement that can be True or False)"],
+  [":=", "is defined as"],
+  ["∀", "For every"],
+  ["piece", "piece"],
+  ["∈", "in"],
+  ["puzzle", "the puzzle"],
+  [".", "’s"],
+  ["pieces", "collection of pieces"],
+  [",", "Pause before saying what must be true."],
+  ["PieceIsInTheCorrectPosition", "“___ is in the correct position”"],
+  ["piece", "Use that same piece to fill in the blank."],
+]
 note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all” or “for every”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's pieces”. Putting it all together, “For every piece belonging to the puzzle, that piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
 values = "For the {puzzle} Puzzle as it is now, Lean decides both:"
 same = "Lean checks that the two definitions give the same answer, in every state of both puzzles."
