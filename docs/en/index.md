@@ -42,6 +42,19 @@ Investigate what happens when we change the definition.
 | ---- | ------------------------------------------------- |
 | 1    | [Is the jigsaw puzzle complete?](./hundred-pieces.html)   |
 
+## References
+
+These optional references open in a new tab.
+Close the tab to return to your investigation.
+
+- [Reading Lean ↗](https://structural-explainability.github.io/.github/en/reference/reading-lean/){ target="_blank" rel="noopener" } -
+  Learn to read mathematical statements in Lean,
+  one part at a time.
+
+- [Mathematical Symbols ↗](https://structural-explainability.github.io/.github/en/reference/mathematical-symbols/){ target="_blank" rel="noopener" } -
+  Discover what mathematical symbols mean,
+  how to remember them, and how to read them aloud.
+
 ---
 
 SE Explore: Puzzles is part of

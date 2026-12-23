@@ -67,6 +67,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Tests that run the page's own inlined JavaScript against every Lean decision,
   check generated Lean and the pages are current, and check each page's
   curriculum boundaries.
+- Shared navigation to the Reading Lean and Mathematical Symbols
+  references from all investigation pages and the exploration home page.
+- Accessible reference links that open in a new tab,
+  preserving the current investigation state.
 
 ### Changed
 

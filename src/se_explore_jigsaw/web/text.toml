@@ -18,6 +18,12 @@
 title = "Four-Piece Board Puzzle · SE Explore: Puzzles"
 kicker = "SE Explore · Jigsaw"
 home = "Home"
+references = "References"
+reading_lean = "Reading Lean"
+reading_lean_url = "https://structural-explainability.github.io/.github/en/reference/reading-lean/"
+symbols = "Mathematical Symbols"
+symbols_url = "https://structural-explainability.github.io/.github/en/reference/mathematical-symbols/"
+new_tab = "(opens in a new tab)"
 investigation = "Four-Piece Board Puzzle"
 
 [question]

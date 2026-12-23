@@ -71,6 +71,8 @@
   document.addEventListener("jigsaw-theme", showTheme);
   showTheme();
 
+  addReferenceLinks(el, header, text.page);
+
   const titleRow = el("div", { class: "title-row" }, header);
   el("h1", {}, titleRow, here.title);
   const chooser = el("label", { class: "chooser" }, titleRow);

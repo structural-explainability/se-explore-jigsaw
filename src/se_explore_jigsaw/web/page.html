@@ -58,6 +58,25 @@
 <noscript><p>This investigation needs JavaScript to move the pieces.</p></noscript>
 <script type="application/json" id="explore-data">/*DATA*/</script>
 <script>
+function addReferenceLinks(el, header, page) {
+  const nav = el("nav", {
+    class: "reference-links",
+    "aria-label": page.references,
+  }, header);
+
+  for (const [label, href] of [
+    [page.reading_lean, page.reading_lean_url],
+    [page.symbols, page.symbols_url],
+  ]) {
+    el("a", {
+      href,
+      target: "_blank",
+      rel: "noopener",
+      "aria-label": label + " " + page.new_tab,
+    }, nav, label + " ↗");
+  }
+}
+
 /*SCRIPTS*/
 </script>
 </body>

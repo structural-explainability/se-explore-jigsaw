@@ -246,6 +246,24 @@ dialog.lean-file pre { overflow-x: auto; }
 /* === Light / dark / system toggle === */
 .top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .top-row .kicker { margin: 0; }
+
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 8px 0 12px;
+  font-size: 14px;
+}
+
+.reference-links a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reference-links a:hover {
+  text-decoration-thickness: 2px;
+}
 .theme-toggle {
   font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; cursor: pointer; white-space: nowrap;
   color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
