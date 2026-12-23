@@ -15,7 +15,8 @@
   // === Board geometry (SVG units) ===
   const CELLS = { 1: [95, 95], 2: [245, 95], 3: [95, 245], 4: [245, 245] };
   const OUT = { x: 350, y: 20, w: 250, h: 300 };
-  const OUT_SPOTS = [[412, 112], [537, 112], [412, 245], [537, 245]];
+  const OUT_SPOTS = [[538, 228], [411, 242], [534, 106], [416, 118]];
+  const OUT_ANGLES = [-23, 17, 26, -16];
   const IN_SCALE = 1.3, OUT_SCALE = 0.82;
 
   const state = { puzzle: data.puzzles[0], key: L.ALL_IN, answer: null, joined: false };
@@ -330,7 +331,8 @@
       const inPlace = L.isIn(state.key, i);
       const [x, y] = inPlace ? CELLS[puzzle.correct[piece.id]] : OUT_SPOTS[i];
       const s = inPlace ? IN_SCALE : OUT_SCALE;
-      pieces[i].style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      const angle = inPlace ? 0 : OUT_ANGLES[i];
+      pieces[i].style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${s})`;
       pieces[i].classList.toggle("out", !inPlace);
       pieces[i].setAttribute("aria-label", L.fill(inPlace ? text.puzzle.piece_in : text.puzzle.piece_out, { piece: piece.english }));
       labels[i].style.transform = `translate(${x}px, ${y + (inPlace ? 66 : 46)}px)`;

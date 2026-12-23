@@ -68,7 +68,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   check generated Lean and the pages are current, and check each page's
   curriculum boundaries.
 
-- Changed 4 Pieces to Four-Piece Board Puzzle.
+### Changed
+
+- Renamed Four Pieces to Four-Piece Board Puzzle.
+- Clarified that each wooden board puzzle starts with all four pieces in place.
+- Updated piece outlines so each piece fits in exactly one orientation.
+- Distinguished the wooden puzzle board from the tabletop.
+- Repositioned and rotated removed pieces to make their out-of-place status visually apparent.
+- Added shadows to loose pieces and deepened the appearance of empty recesses.
 
 ---
 

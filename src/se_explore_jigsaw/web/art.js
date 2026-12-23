@@ -11,7 +11,9 @@ const JigsawArt = (() => {
   function sunPath() {
     let d = "";
     for (let k = 0; k < 24; k++) {
-      const r = k % 2 === 0 ? 46 : 33, a = (Math.PI * k) / 12 - Math.PI / 2;
+      const rays = [48, 40, 45, 38, 46, 42, 49, 39, 44, 41, 47, 43];
+      const r = k % 2 === 0 ? rays[k / 2] : 30;
+      const a = (Math.PI * k) / 12 - Math.PI / 2;
       d += `${k ? "L" : "M"}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
     }
     return `<path d="${d}Z"/>`;
@@ -39,7 +41,7 @@ const JigsawArt = (() => {
     },
     tree: {
       color: "#5a9a4f", peg: [0, -22],
-      shape: `<path d="M-7 42 L-7 12 A30 30 0 1 1 7 12 L7 42 Z"/>`,
+      shape: `<path d="M-7 42 L-7 12 Q-40 14 -34 -10 Q-40 -30 -17 -33 Q-10 -52 10 -44 Q31 -43 29 -24 Q46 -10 32 5 Q24 17 7 12 L7 42 Z"/>`,
       detail: `<rect x="-7" y="10" width="14" height="32" fill="#8a5a3b"/>
         <circle cx="-14" cy="-2" r="4" fill="#e85d75"/><circle cx="15" cy="-10" r="4" fill="#e85d75"/><circle cx="4" cy="4" r="4" fill="#e85d75"/>`,
     },
@@ -51,7 +53,7 @@ const JigsawArt = (() => {
     },
     tiger: {
       color: "#f08a3c", peg: [0, -10],
-      shape: C(0, 6, 30) + C(-24, -20, 11) + C(24, -20, 11),
+      shape: C(0, 6, 30) + C(-24, -20, 14) + C(24, -20, 11),
       detail: `<circle cx="-24" cy="-20" r="5" fill="#f7c58c"/><circle cx="24" cy="-20" r="5" fill="#f7c58c"/>
         <ellipse cx="0" cy="20" rx="15" ry="10" fill="#fbe3c8"/>
         <circle cx="-11" cy="4" r="3.4" fill="#2b1d12"/><circle cx="11" cy="4" r="3.4" fill="#2b1d12"/>
@@ -61,7 +63,7 @@ const JigsawArt = (() => {
     },
     monkey: {
       color: "#8b5e3c", peg: [0, -14],
-      shape: C(0, 0, 26) + C(-29, -2, 11) + C(29, -2, 11),
+      shape: C(0, 0, 26) + C(-29, -5, 15) + C(29, -2, 11),
       detail: `<circle cx="-29" cy="-2" r="5.5" fill="#e9c9a3"/><circle cx="29" cy="-2" r="5.5" fill="#e9c9a3"/>
         <ellipse cx="0" cy="8" rx="17" ry="14" fill="#e9c9a3"/>
         <circle cx="-7" cy="2" r="3" fill="#2b1d12"/><circle cx="7" cy="2" r="3" fill="#2b1d12"/>

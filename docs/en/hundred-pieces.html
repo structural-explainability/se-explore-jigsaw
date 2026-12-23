@@ -140,18 +140,39 @@ code, pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt
 .chooser select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .puzzle-svg { width: 100%; height: auto; display: block; user-select: none; }
 .board { fill: #d8b47e; stroke: #a8875a; stroke-width: 2; }
-.out-area { fill: var(--out-bg); stroke: var(--axis); stroke-width: 1; stroke-dasharray: 6 4; }
-.area-label { fill: var(--text-secondary); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.out-area {
+  fill: #c9e2ee;
+  stroke: #83acbf;
+  stroke-width: 1.5;
+}
+.area-label {
+  fill: #284e63;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .recess-outline { fill: none; stroke: #6e5232; stroke-width: 3; }
 .recess-fill { fill: #a9844f; }
+
+.recess.empty .recess-fill {
+  fill: #896134;
+}
 .recess { outline: none; }
 /* WHY: An empty cut-out is a place the participant can put a piece back. */
 .recess.empty { cursor: pointer; }
-.recess.empty .recess-outline { stroke: var(--action); stroke-dasharray: 5 4; }
+.recess.empty .recess-outline {
+  stroke: #5e401f;
+  stroke-width: 6;
+}
 .recess:focus-visible .recess-outline { stroke: var(--series-1); stroke-width: 4; stroke-dasharray: none; }
 .piece, .piece-label { transform-box: view-box; transform-origin: 0 0;
   transition: transform 320ms cubic-bezier(.2,.8,.3,1); }
 .piece { cursor: pointer; outline: none; }
+
+.piece.out {
+  filter: drop-shadow(4px 5px 3px rgba(35, 45, 55, 0.32));
+}
 /* WHY: Green outlines what can be clicked. The outline sits under the fill,
  *      so only its outer edge shows, even for shapes made of several parts. */
 .piece-outline { fill: var(--action); stroke: var(--action); stroke-width: 3.5; }
