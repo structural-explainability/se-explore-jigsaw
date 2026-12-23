@@ -44,6 +44,6 @@ description = "{puzzle} is complete means: each of its four pieces is in the cor
 #      Lean definition's own lines: english_pattern for each proposition,
 #      english_connective where the Lean has lean_connective.
 #      {puzzle} is the puzzle's name, such as Sunny Day.
-english_heading = "{puzzle} Puzzle is complete means:"
+english_heading = "“The {puzzle} Puzzle is complete” means:"
 english_connective = "and"
 lean_connective = "∧"

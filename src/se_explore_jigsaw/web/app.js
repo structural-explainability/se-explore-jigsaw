@@ -275,8 +275,24 @@
     if (level >= 2) el("code", { class: "def-lean" }, head, d.lean_heading);
     lineValues = d.lines.map((line) => {
       const row = el("div", { class: "def-row" }, defCard);
-      el("span", { class: "def-en" }, row, line.english);
-      if (level >= 2) el("code", { class: "def-lean indent" }, row, line.lean);
+      const quoted = L.fill(text.answer.quote, {
+        sentence: line.proposition,
+      });
+      const english = el("span", { class: "def-en" }, row, quoted);
+
+      // WHY: The connective joins propositions and belongs outside the quotes.
+      const prefix = line.proposition + " ";
+      if (line.english.startsWith(prefix)) {
+        el("strong", {}, english, "\u00a0" + line.english.slice(prefix.length));
+      }
+
+      if (level >= 2) {
+        const lean = el("code", { class: "def-lean indent" }, row,
+          line.lean.replace(/ ∧$/, ""));
+        if (line.lean.endsWith(" ∧")) {
+          el("strong", {}, lean, " ∧");
+        }
+      }
       return el("span", { class: "def-value" }, row);
     });
 
@@ -284,7 +300,9 @@
       live.props.replaceChildren();
       propValues = d.lines.map((line) => {
         const row = el("div", { class: "prop-row" }, live.props);
-        el("span", {}, row, line.proposition + ".");
+        el("span", {}, row, L.fill(text.answer.quote, {
+          sentence: line.proposition,
+        }));
         el("code", {}, row, line.lean.replace(/ ∧$/, ""));
         return el("span", { class: "def-value" }, row);
       });

@@ -80,6 +80,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Distinguished the wooden puzzle board from the tabletop.
 - Repositioned and rotated removed pieces to make their out-of-place status visually apparent.
 - Added shadows to loose pieces and deepened the appearance of empty recesses.
+- Distinguished individual English propositions using quotation marks.
+- Emphasized the English and Lean connectives that join propositions.
+- Clarified the relationship between propositions, predicates,
+  and definitions.
+- Added visual memory aids and plain-English readings for logical symbols.
+- Clarified the distinction between belonging to a puzzle
+  and being in the correct position.
 
 ---
 
@@ -141,17 +148,6 @@ uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
 uvx zizmor@latest .github/
 ```
 
-Check the local command-line interface, generate the Lean source,
-build the Lean models, export the results, and build the interactive pages.
-
-```shell
-uv run se-explore-jigsaw --help
-uv run se-explore-jigsaw generate
-lake build
-uv run se-explore-jigsaw export
-uv run se-explore-jigsaw build
-```
-
 Validate the citation, Python project configuration,
 and Structural Explainability manifest.
 
@@ -161,17 +157,23 @@ uvx --with packaging validate-pyproject pyproject.toml
 uvx se-manifest-schema validate-manifest --strict
 ```
 
-Always last. Get situated for release.
-If Mac/linux, use `bash sit.sh`.
+Check the local command-line interface, generate the Lean source,
+build the Lean models, export the results, and build the interactive pages.
 
-```shell
-uv run se-explore-jigsaw build
-./sit.ps1
-```
+Get situated for release is always last.
+If Mac/linux, use `bash sit.sh`.
 
 Build and validate distributions.
 
 ```shell
+uv run se-explore-jigsaw --help
+uv run se-explore-jigsaw generate
+lake build
+uv run se-explore-jigsaw export
+uv run se-explore-jigsaw build
+
+./sit.ps1
+
 uv build
 uvx twine check dist/*
 ```
