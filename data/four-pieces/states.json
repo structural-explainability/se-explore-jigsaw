@@ -453,9 +453,9 @@
     }
   ],
   "lean_sources": {
-    "SE/Explore/Jigsaw/FourPieces/Domain.lean": "82fcddb2423e117f9240db98365f5b55b2309e10c1dd2debff7ca4bd49777912",
-    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "1e3bc29f3d6247c9c2c4ffaa3069dd9ab7ea3953c6bea8168ca13a6ddb58c54a",
+    "SE/Explore/Jigsaw/FourPieces/Domain.lean": "00dfa1073e8a4bf654badf50d28a13350fa8121e019581eedb66b6dc8c1a3d92",
+    "SE/Explore/Jigsaw/FourPieces/Propositions.lean": "59efb4594505b79ed915df92fc59c23988f63b69a01cbd1b68f92e5f90e9633a",
     "templates/FourPiecesState.lean.template": "f6c54d3ab854a12f4ad6b4321bbdca958b0fa8644d2de2b9d4b1f28f197abc5f",
-    "reference/four-pieces-puzzles.toml": "313979d60b69a2d3b48045caecfbfce2f08958ed521cbbd4bc3a702f062f2a7c"
+    "reference/four-pieces-puzzles.toml": "7bfde879b2a6e90ec1cbfb93805504ccae169cd28b0b48322531f6cc76540cce"
   }
 }
