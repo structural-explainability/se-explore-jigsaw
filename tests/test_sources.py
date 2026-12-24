@@ -24,14 +24,14 @@ def test_committed_pages_are_current(root: Path, pages: dict[str, str]) -> None:
 
 
 def test_each_page_shows_its_own_part_of_the_lean_file(root: Path) -> None:
-    """FP2 shows no for all or there exists; FP4 shows the whole checked file."""
+    """FP5 shows no for all or there exists; FP7 shows the whole checked file."""
     puzzle = load_puzzles(root)[0]
     source = (root / state_path(puzzle, "1101")).read_text(encoding="utf-8")
-    fp2, fp3, fp4 = (file_view(source, n) for n in (2, 3, 4))
-    assert "∀" not in fp2 and "∃" not in fp2
-    assert "∀" in fp3 and "∃" not in fp3
-    assert "∃" in fp4 and "explore:" not in fp4
-    shown = [line for line in fp4.splitlines() if line]
+    fp5, fp6, fp7 = (file_view(source, n) for n in (5, 6, 7))
+    assert "∀" not in fp5 and "∃" not in fp5
+    assert "∀" in fp6 and "∃" not in fp6
+    assert "∃" in fp7 and "explore:" not in fp7
+    shown = [line for line in fp7.splitlines() if line]
     checked = [line for line in source.splitlines() if line and "explore:" not in line]
     assert shown == checked
 
@@ -71,7 +71,7 @@ def test_states_were_exported_from_current_lean(root: Path) -> None:
 
 def test_english_and_lean_lines_correspond(root: Path) -> None:
     """Each English line of the definition is built from its Lean line."""
-    sunny = page_data(root, "fp2")["puzzles"][0]["definition"]
+    sunny = page_data(root, "fp4")["puzzles"][0]["definition"]
     assert sunny["english_heading"] == "“The Sunny Day Puzzle is complete” means:"
     assert sunny["lean_heading"] == "def SunnyDayPuzzleIsComplete : Prop :="
     assert [(line["english"], line["lean"]) for line in sunny["lines"]] == [
@@ -108,10 +108,10 @@ def test_full_names_on_every_page(root: Path, page: str) -> None:
         assert puzzle["name"] == name
         definition = puzzle["definition"]
         assert definition["english_heading"] == f"“The {name} is complete” means:"
-        if page != "fp1":
+        if page not in {"fp1", "fp2", "fp3"}:
             assert definition["name"] == f"{identifier}IsComplete"
             assert definition["lean_heading"] == f"def {identifier}IsComplete : Prop :="
-        if page in {"fp3", "fp4"}:
+        if page in {"fp6", "fp7"}:
             assert puzzle["value"] == identifier[0].lower() + identifier[1:]
         for word, piece, line in zip(
             words.split(), puzzle["pieces"], definition["lines"], strict=True
@@ -120,11 +120,25 @@ def test_full_names_on_every_page(root: Path, page: str) -> None:
             assert piece["english"] == f"The {word} piece"
             assert piece["label"] == f"{word.title()} piece"
             assert line["proposition"] == f"The {word} piece is in the correct position"
-            if page != "fp1":
+            if page not in {"fp1", "fp2"}:
                 assert (
                     line["lean"].removesuffix(" ∧")
                     == f"IsInTheCorrectPosition {word}Piece"
                 )
+
+
+def test_piece_names_come_from_the_lean_file(root: Path) -> None:
+    """FP2 names each piece exactly as every Lean state file does."""
+    for puzzle, shown in zip(
+        load_puzzles(root), page_data(root, "fp2")["puzzles"], strict=True
+    ):
+        names = [named["name"] for named in shown["names"]]
+        assert names == [piece["id"] for piece in puzzle["pieces"]]
+        for key in KEYS:
+            source = (root / state_path(puzzle, key)).read_text(encoding="utf-8")
+            lines = [" ".join(line.split()) for line in source.splitlines()]
+            for named in shown["names"]:
+                assert any(line.startswith(f"{named['lean']} :=") for line in lines)
 
 
 def test_blocks_reject_duplicates() -> None:

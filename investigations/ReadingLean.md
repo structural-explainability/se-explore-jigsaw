@@ -67,25 +67,25 @@ When x is a named piece, "the x" becomes its English: "the sun piece", "the elep
 
 ## What the rules produce
 
-FP2, `SunnyDayPuzzleIsComplete`:
+FP4, `SunnyDayPuzzleIsComplete`:
 
 > “The Sunny Day Puzzle is complete” means: “The sun piece is in the correct position” **and**
 > “The house piece is in the correct position” **and**
 > “The dog piece is in the correct position” **and**
 > “The tree piece is in the correct position”.
 
-FP3, `IsComplete`:
+FP6, `IsComplete`:
 
 > A puzzle is complete means: for all pieces that are elements of the
 > puzzle.pieces collection, the piece is in the correct position.
 
-FP4, `AtLeastOnePieceIsOut`:
+FP7, `AtLeastOnePieceIsOut`:
 
 > At least one piece is out of a puzzle means: there exists (at least one)
 > piece that is an element of the puzzle.pieces collection and the piece is
 > NOT in the correct position.
 
-FP4, the two ways:
+FP7, the two ways:
 
 > Sunny Day Puzzle is complete exactly when it is NOT the case that at least one
 > piece is out of Sunny Day Puzzle.
@@ -114,17 +114,17 @@ check does for words.
 
 | Notation | Introduced | Read as | Memory hook |
 | --- | --- | --- | --- |
-| `def` … `:=` | FP2 | means | |
-| `: Prop` | FP2 | is a proposition | |
-| `∧` | FP2 | and | |
-| `¬` | FP2 (in the Lean file), FP4 (on the page) | NOT | |
-| `(puzzle : Puzzle)` | FP3 | said of any puzzle | |
-| `puzzle.pieces` | FP3 | the puzzle.pieces collection | |
-| `∀` | FP3 | for all | an upside-down A, for All |
-| `∈` | FP3 | is an element of | looks like an E, for Element |
-| `,` after ∀ or ∃ | FP3 | part of the quantifier | |
-| `↔` | FP3 (in the Lean file), FP4 (on the page) | exactly when | |
-| `∃` | FP4 | there exists (at least one) | a backwards E, for "there exists" |
+| `def` … `:=` | FP2 (`def`), FP4 (`:=`) | means | |
+| `: Prop` | FP4 | is a proposition | |
+| `∧` | FP4 | and | |
+| `¬` | FP4 (in the Lean file), FP7 (on the page) | NOT | |
+| `(puzzle : Puzzle)` | FP6 | said of any puzzle | |
+| `puzzle.pieces` | FP6 | the puzzle.pieces collection | |
+| `∀` | FP6 | for all | an upside-down A, for All |
+| `∈` | FP6 | is an element of | looks like an E, for Element |
+| `,` after ∀ or ∃ | FP6 | part of the quantifier | |
+| `↔` | FP6 (in the Lean file), FP7 (on the page) | exactly when | |
+| `∃` | FP7 | there exists (at least one) | a backwards E, for "there exists" |
 | `List Piece` | HP1 | a collection of pieces, in order, possibly repeated | |
 | `.filter fun x =>` | HP1 | keeping each x where | |
 | `!=` | HP1 | is NOT | |
@@ -137,11 +137,11 @@ comment in the file, and none needs a reading on the page.
 
 1. `:=` is read "means", as the pages already say ("Sunny Day Puzzle is complete
    means:"). The reference files use "is defined as". One reading for both?
-2. Caps: only NOT, as in the latest FP4 wording, or every symbol word (THERE
+2. Caps: only NOT, as in the latest FP7 wording, or every symbol word (THERE
    EXISTS, ELEMENT, FOR ALL, NOT)?
 3. `¬` before a definition reads "it is NOT the case that"; before a
    predicate it uses the predicate's NOT form. Keep both?
-4. FP3's English changes from "For all pieces in the puzzle's pieces" to the
+4. FP6's English changes from "For all pieces in the puzzle's pieces" to the
    "element of the puzzle.pieces collection" form. Agreed?
 5. Where do the rules live: a new `reference/reading.toml` for shape and name
    rules, with the predicate NOT forms added beside the existing

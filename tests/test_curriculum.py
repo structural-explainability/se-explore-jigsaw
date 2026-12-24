@@ -86,11 +86,12 @@ def test_reserved_list_is_present(root: Path) -> None:
 
 
 def test_each_page_reserves_later_words(root: Path) -> None:
-    """FP1 reserves every later page's words; FP4 reserves none of them."""
+    """FP1 reserves every later page's words; FP7 reserves none of them."""
     assert {"proposition", "∀", "there exists"} <= set(reserved_words(root, "fp1"))
-    assert "proposition" not in reserved_words(root, "fp2")
-    assert "∀" in reserved_words(root, "fp2")
-    assert reserved_words(root, "fp4") == reserved_words(root)
+    assert "proposition" not in reserved_words(root, "fp3")
+    assert "∧" in reserved_words(root, "fp3")
+    assert "∀" in reserved_words(root, "fp5")
+    assert reserved_words(root, "fp7") == reserved_words(root)
 
 
 @pytest.mark.parametrize("word", ["missing", "theorem", "forall", "Alloy"])

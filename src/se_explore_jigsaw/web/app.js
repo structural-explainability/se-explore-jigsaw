@@ -1,8 +1,9 @@
-/* app.js: the Four-Piece Board Puzzle pages, FP1 to FP4.
+/* app.js: the Four-Piece Board Puzzle pages, FP1 to FP7.
  *
  * Every page has the same puzzle, definition and answer. Each later page adds
- * one idea below them: FP2 the propositions and the definition in Lean, FP3
- * one definition for all puzzles, FP4 at least one piece out. Every True and
+ * one idea below them: FP2 the names, FP3 the propositions, FP4 the definition in Lean, FP5
+ * the repeated part, FP6 one definition for all puzzles, FP7 at least one
+ * piece out. Every True and
  * False shown comes from Lean's decisions in the page data.
  */
 (() => {
@@ -42,7 +43,7 @@
   const names = () => ({ puzzle: state.puzzle.name, value: state.puzzle.value });
   const linkTo = (page) => `${data.nav.files[page]}#p=${state.puzzle.id}&s=${state.key}`;
   // WHY: Lean's answer to this page's question.
-  const answerOf = (row) => (level === 4 ? row.AtLeastOnePieceIsOut : row.Definition);
+  const answerOf = (row) => (level === 7 ? row.AtLeastOnePieceIsOut : row.Definition);
 
   // === Header ===
   const app = document.getElementById("app");
@@ -98,7 +99,7 @@
   });
   const result = el("p", { class: "result", "aria-live": "polite" }, answerCard);
 
-  // === Steps below the activity (FP2 to FP4) ===
+  // === Steps below the activity (FP2 to FP7) ===
   const lesson = level >= 2 ? el("section", { class: "panel lesson" }, app) : null;
   function step(n) {
     const s = el("div", { class: "step" }, lesson);
@@ -125,11 +126,23 @@
   if (level === 2) {
     const s1 = step(1);
     el("p", { class: "note" }, s1, here.note1);
+    live.names = el("div", { class: "props" }, s1);
+    live.nameNote = el("p", { class: "note" }, s1);
+  }
+
+  if (level === 3) {
+    const s1 = step(1);
+    el("p", { class: "note" }, s1, here.note1);
     live.props = el("div", { class: "props" }, s1);
     el("p", { class: "note" }, s1, here.note1b);
-    const s2 = step(2);
+  }
+
+  if (level === 4) {
+    const s2 = step(1);
     const join = el("button", { type: "button", class: "join" }, s2, here.join);
     live.andSource = el("pre", { hidden: "" }, s2);
+
+    live.defNote = el("p", { class: "note", hidden: "" }, s2, here.def_note);
 
     // Optional Lean-to-English reading guide.
     live.guide = el("details", { class: "lean-guide", hidden: "" }, s2);
@@ -140,7 +153,7 @@
     join.addEventListener("click", () => { state.joined = true; join.hidden = true; render(); });
   }
 
-  if (level === 3) {
+  if (level === 5) {
     const s1 = step(1);
     const pair = el("div", { class: "pair" }, s1);
     for (const p of data.puzzles) {
@@ -156,7 +169,10 @@
       });
     }
     el("p", { class: "note" }, s1, here.note1);
-    const s2 = step(2);
+  }
+
+  if (level === 6) {
+    const s2 = step(1);
     el("pre", {}, s2, data.is_complete);
 
     // Optional Lean-to-English reading guide.
@@ -175,7 +191,7 @@
     el("p", { class: "note" }, s2, here.same);
   }
 
-  if (level === 4) {
+  if (level === 7) {
     const s1 = step(1);
     el("pre", {}, s1, data.at_least_one);
     live.someNote = el("p", { class: "note" }, s1);
@@ -187,9 +203,9 @@
     live.ways = el("div", { class: "props" }, s2);
   }
 
-  // === Truth table, Lean file and source (FP2 to FP4) ===
+  // === Truth table and Lean file (FP4 to FP7), source (FP3 to FP7) ===
   let tablePanel, tableNote, table, dialog, dialogTitle, dialogPath, dialogSource, fileLabel, fileInfo;
-  if (level >= 2) {
+  if (level >= 4) {
     tablePanel = el("details", { class: "panel" }, app);
     el("summary", {}, tablePanel, text.truth_table.title);
     tableNote = el("p", { class: "note" }, tablePanel);
@@ -211,6 +227,8 @@
     dialogPath = el("p", { class: "note mono" }, dialog);
     dialogSource = el("pre", {}, dialog);
 
+  }
+  if (level >= 3) {
     // WHY: Where every True and False came from, for readers who want to check.
     const source = el("details", { class: "source" }, lesson);
     el("summary", {}, source, text.source.label);
@@ -224,7 +242,7 @@
     dialog.showModal();
   }
 
-  // === Back and next (FP2 to FP4) ===
+  // === Back and next (FP2 to FP7) ===
   const navLinks = [];
   if (level >= 2) {
     const nav = el("nav", { class: "series" }, app);
@@ -282,7 +300,7 @@
     defCard.replaceChildren();
     const heads = el("div", { class: "def-row def-columns" }, defCard);
     el("span", {}, heads, text.definition.english);
-    if (level >= 2) {
+    if (level >= 4) {
       const leanHead = el("span", { class: "lean-head" }, heads, text.definition.lean);
       const info = el("button", { type: "button", class: "info",
         "aria-label": L.fill(text.lean_file.file, names()), title: L.fill(text.lean_file.file, names()) }, leanHead, "i");
@@ -290,7 +308,7 @@
     }
     const head = el("div", { class: "def-row def-head" }, defCard);
     el("span", { class: "def-en" }, head, d.english_heading);
-    if (level >= 2) el("code", { class: "def-lean" }, head, d.lean_heading);
+    if (level >= 4) el("code", { class: "def-lean" }, head, d.lean_heading);
     lineValues = d.lines.map((line) => {
       const row = el("div", { class: "def-row" }, defCard);
       const quoted = L.fill(text.answer.quote, {
@@ -304,7 +322,7 @@
         el("strong", {}, english, "\u00a0" + line.english.slice(prefix.length));
       }
 
-      if (level >= 2) {
+      if (level >= 4) {
         const lean = el("code", { class: "def-lean indent" }, row,
           line.lean.replace(/ ∧$/, ""));
         if (line.lean.endsWith(" ∧")) {
@@ -314,6 +332,15 @@
       return el("span", { class: "def-value" }, row);
     });
 
+    if (live.names) {
+      live.names.replaceChildren();
+      for (const named of puzzle.names) {
+        const row = el("div", { class: "prop-row" }, live.names);
+        el("span", {}, row, L.fill(here.reading, named));
+        el("code", {}, row, named.lean);
+      }
+      live.nameNote.textContent = L.fill(here.note2, puzzle.names[0]);
+    }
     if (live.props) {
       live.props.replaceChildren();
       propValues = d.lines.map((line) => {
@@ -324,6 +351,8 @@
         el("code", {}, row, line.lean.replace(/ ∧$/, ""));
         return el("span", { class: "def-value" }, row);
       });
+    }
+    if (live.andSource) {
       live.andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
 
       // WHY: Read the actual Lean heading for the selected puzzle.
@@ -333,20 +362,20 @@
       tokens.forEach((token, i) => {
         const pair = el("div", {}, live.parts);
         el("code", {}, el("dt", {}, pair), token);
-        el("dd", {}, pair, L.fill(here.read_parts[i], names()));
+        el("dd", {}, pair, L.fill(here.read_parts[i], { name: d.name }));
       });
     }
     if (live.iff) live.iff.textContent = `IsComplete ${puzzle.value} ↔ ¬ AtLeastOnePieceIsOut ${puzzle.value}`;
 
-    if (level >= 2) {
+    if (level >= 4) {
       tableNote.textContent = L.fill(text.truth_table.note, names());
       dialogTitle.textContent = L.fill(text.lean_file.file_title, names());
       fileLabel.textContent = L.fill(text.lean_file.file_link, names());
       fileInfo.setAttribute("aria-label", L.fill(text.lean_file.file, names()));
       fileInfo.setAttribute("title", L.fill(text.lean_file.file, names()));
       const columns = [[L.fill(text.truth_table.every, names()), (row) => row.Definition]];
-      if (level === 3) columns.push([L.fill(here.all, names()), (row) => row.IsComplete]);
-      if (level === 4) {
+      if (level === 6) columns.push([L.fill(here.all, names()), (row) => row.IsComplete]);
+      if (level === 7) {
         columns.push([here.some_out, (row) => row.AtLeastOnePieceIsOut]);
         columns.push([here.none_out_column, (row) => row.NotAtLeastOnePieceIsOut]);
       }
@@ -402,10 +431,11 @@
       tr.classList.toggle("current", key === state.key);
       if (key === state.key) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
     }
-    // WHY: Lean sits beside the English from FP3 on, and on FP2 once joined.
-    defCard.classList.toggle("show-lean", level >= 3 || state.joined);
+    // WHY: Lean sits beside the English from FP5 on, and on FP4 once joined.
+    defCard.classList.toggle("show-lean", level >= 5 || state.joined);
     if (live.andSource) {
       live.andSource.hidden = !state.joined;
+      live.defNote.hidden = !state.joined;
       live.guide.hidden = !state.joined;
       live.andNote.hidden = !state.joined;
       live.andNote.replaceChildren(L.fill(here.note2, names()) + " ", valueChip(row.Definition));

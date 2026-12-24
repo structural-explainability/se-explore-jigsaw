@@ -25,4 +25,4 @@ def pages() -> dict[str, str]:
 @pytest.fixture(scope="session")
 def page(pages: dict[str, str]) -> str:
     """Return the last page, which embeds every decision the series shows."""
-    return pages["fp4"]
+    return pages["fp7"]

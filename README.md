@@ -35,7 +35,7 @@ Answer the question, then see what the definition answers, and why.
 Open [the four-piece puzzle](https://structural-explainability.github.io/se-explore-jigsaw/en/four-pieces.html#p=SunnyDayPuzzle&s=1111)
 in a browser.
 
-Start with part 1, then continue to parts 2, 3, and 4.
+Start with part 1, then continue to parts 2 through 7.
 
 ## Explore Locally
 
@@ -69,7 +69,7 @@ The local pages require no installation, web server, or network connection.
 | Parallel English                        | `reference/`                                                                                                        |
 | Investigation specification             | `investigations/01-four-pieces/FourPieces.md`                                                                       |
 | Page source                             | `src/se_explore_jigsaw/web/`                                                                                        |
-| Built pages                             | `docs/en/four-pieces.html`, `four-pieces-2.html`, `four-pieces-3.html`, `four-pieces-4.html`, `hundred-pieces.html` |
+| Built pages                             | `docs/en/four-pieces.html`, `four-pieces-2.html` through `four-pieces-7.html`, `hundred-pieces.html` |
 | Hundred Pieces model and situations     | `SE/Explore/Jigsaw/HundredPieces/`, `reference/hundred-pieces-situations.toml`                                      |
 | Lean's decisions for the HP1 situations | `data/hundred-pieces/situations.json`                                                                               |
 | Hundred Pieces specification            | `investigations/02-hundred-pieces/HundredPieces.md`                                                                 |

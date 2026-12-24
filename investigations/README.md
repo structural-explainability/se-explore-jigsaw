@@ -15,9 +15,12 @@ Zoo Time Puzzle (Elephant piece, Tiger piece, Monkey piece, Giraffe piece).
 | Page | Question | One new idea | Lean | Opens up | Needs |
 | --- | --- | --- | --- | --- | --- |
 | FP1 | Is the puzzle complete? | Four sentences, each True or False, joined with "and" | None. Ends with "Can a Computer Check Our Thinking?", which leads to FP2 | | |
-| FP2 | How does a computer check it? | The same puzzle in Lean, a little at a time: the four propositions, then the definition | First Lean; the truth table | proposition, ∧, ¬ (¬ in the Lean file) | FP1 |
-| FP3 | One definition for all puzzles? | The repeated part is a predicate; `IsComplete (puzzle : Puzzle)` with for all (∀, an upside-down A, for All) | `Puzzle`, ∀ | predicate, for all, ∀, ↔ | FP2 |
-| FP4 | Is at least one piece out? | There exists at least one … that (∃, a backwards E, for Exists); "not complete" exactly when "at least one piece is out": two people reasoning differently, both correctly | ∃, ¬ | there exists, ∃ | FP3 |
+| FP2 | How do we name things? | `def` gives a custom name to something | First Lean: `def sunPiece : Piece` | custom name, type | FP1 |
+| FP3 | How does a computer check it? | The same puzzle in Lean, a little at a time: the four propositions | `IsInTheCorrectPosition sunPiece` | proposition | FP2 |
+| FP4 | Can we join them with “and”? | Four propositions joined with "and" define another proposition with its own name | `Prop`, ∧; the truth table | ∧, ¬ (¬ in the Lean file) | FP3 |
+| FP5 | What goes in the blank? | The repeated part is a predicate | `IsInTheCorrectPosition ___` | predicate | FP4 |
+| FP6 | One definition for all puzzles? | `IsComplete (puzzle : Puzzle)` with for all (∀, an upside-down A, for All) | `Puzzle`, ∀ | for all, ∀, ↔ | FP5 |
+| FP7 | Is at least one piece out? | There exists at least one … that (∃, a backwards E, for Exists); "not complete" exactly when "at least one piece is out": two people reasoning differently, both correctly | ∃, ¬ | there exists, ∃ | FP6 |
 
 ## 100 Pieces
 
@@ -27,7 +30,7 @@ pieces. Lean decides a set of hand-picked situations. Specification:
 
 | Page | Question | One new idea | Needs |
 | --- | --- | --- | --- |
-| HP1 | Is the puzzle complete? (one piece lost, one on the table, all in place) Yes, No, or It depends | We can reason correctly and reach different conclusions: complete using all original pieces; complete using all available pieces | FP3 |
+| HP1 | Is the puzzle complete? (one piece lost, one on the table, all in place) Yes, No, or It depends | We can reason correctly and reach different conclusions: complete using all original pieces; complete using all available pieces | FP6 |
 | HP2 | How complete is complete enough? | A definition with a setting (90%? 99%?) and its edge cases | HP1 |
 | HP3 | What makes a piece correct? | "In the correct position" becomes its own definition: shape, color, makes sense (DECISIONS EXJ-D-0009, from Bruce Johnson) | FP1 |
 | HP4 | What do you mean by complete? | Designing a definition | HP1 |

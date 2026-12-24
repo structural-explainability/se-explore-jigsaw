@@ -4,9 +4,10 @@ Combines Lean's exported decisions, the Lean source participants see,
 the reference English, the participant-facing text and the web assets
 into one HTML file per page, with no external requests.
 
-Each page embeds only what it teaches: FP1 has no Lean at all, FP2 adds
-the propositions and the definition, FP3 adds for all, FP4 adds there
-exists at least one. The curriculum tests read each page's embedded data.
+Each page embeds only what it teaches: FP1 has no Lean at all, FP2 names
+the pieces, FP3 adds the propositions, FP4 joins them in a definition, FP5
+finds the repeated part, FP6 adds for all, FP7 adds there exists at least
+one. The curriculum tests read each page's embedded data.
 
     uv run se-explore-jigsaw build
 """
@@ -144,8 +145,21 @@ def correct_positions(pieces_block: str) -> dict[str, int]:
     return found
 
 
+def piece_names(source: str) -> list[dict[str, str]]:
+    """Return the name and type of each piece, read from a Lean state file.
+
+    Args:
+        source: The Lean state file.
+    """
+    return [
+        {"name": m["piece"], "lean": f"def {m['piece']} : Piece"}
+        for m in map(_CORRECT.match, source.splitlines())
+        if m
+    ]
+
+
 # WHY: Blocks of a state file that belong to a later page.
-LATER_BLOCKS = {"forall": 3, "exists": 4}
+LATER_BLOCKS = {"forall": 6, "exists": 7}
 _MARK = re.compile(r"^-- explore:(begin|end) (\w+)$")
 # WHY: Text sections every page reads; the rest belong to one page or
 #      appear only once Lean has been introduced.
@@ -159,14 +173,15 @@ SHARED_TEXT = (
     "answer",
     "nav",
 )
-LEAN_TEXT = ("lean_file", "truth_table", "source")
+LEAN_TEXT = ("source",)
+DEFINITION_TEXT = ("lean_file", "truth_table")
 
 
 def level_of(page: str) -> int:
     """Return a page's place in the series: fp1 is 1.
 
     Args:
-        page: Page id, such as fp2.
+        page: Page id, such as fp3.
     """
     return int(page.removeprefix("fp"))
 
@@ -224,8 +239,9 @@ def puzzle_data(root: Path, puzzle: dict, reference: dict, level: int) -> dict:
         "correct": correct_positions(files["1111"]),
         "definition": definition,
     }
-    if level == 1:
-        # WHY: FP1 has no Lean; keep only the English of the definition.
+    if level <= 2:
+        # WHY: FP1 has no Lean and FP2 only names the pieces; keep only the
+        #      English of the definition.
         data["definition"] = {
             "english_heading": definition["english_heading"],
             "lines": [
@@ -233,10 +249,23 @@ def puzzle_data(root: Path, puzzle: dict, reference: dict, level: int) -> dict:
                 for line in definition["lines"]
             ],
         }
+        if level == 2:
+            data["names"] = piece_names(files["1111"])
+        return data
+    if level == 3:
+        # WHY: FP3 shows each proposition by itself; FP4 joins them.
+        connective = reference["definitions"]["IsComplete"]["lean_connective"]
+        data["definition"] = {
+            "english_heading": definition["english_heading"],
+            "lines": [
+                {**line, "lean": line["lean"].removesuffix(connective).rstrip()}
+                for line in definition["lines"]
+            ],
+        }
         return data
     data["files"] = {key: file_view(files[key], level) for key in KEYS}
     data["paths"] = {key: state_path(puzzle, key).as_posix() for key in KEYS}
-    if level >= 3:
+    if level >= 6:
         data["value"] = value_name(puzzle)
     return data
 
@@ -246,7 +275,7 @@ def page_data(root: Path, page: str = "fp1") -> dict:
 
     Args:
         root: Repository root.
-        page: Page id, fp1 to fp4.
+        page: Page id, fp1 to fp7.
     """
     level = level_of(page)
     raw = (root / STATES).read_bytes()
@@ -254,13 +283,14 @@ def page_data(root: Path, page: str = "fp1") -> dict:
     reference = load_reference(root)
     shown = read_blocks([root / path for path in LEAN_SOURCES[:2]])
     all_text = load_text()
-    sections = SHARED_TEXT + (LEAN_TEXT if level >= 2 else ())
+    sections = SHARED_TEXT + (LEAN_TEXT if level >= 3 else ())
+    sections += DEFINITION_TEXT if level >= 4 else ()
     text = {name: all_text[name] for name in sections}
     text["here"] = all_text[page]
     # WHY: Each page shows only the decisions it explains.
     fields = ["IsInTheCorrectPosition", "Definition"]
-    fields += ["IsComplete"] if level >= 3 else []
-    fields += ["AtLeastOnePieceIsOut", "NotAtLeastOnePieceIsOut"] if level >= 4 else []
+    fields += ["IsComplete"] if level >= 6 else []
+    fields += ["AtLeastOnePieceIsOut", "NotAtLeastOnePieceIsOut"] if level >= 7 else []
     order = list(PAGES)
     index = order.index(page)
     data = {
@@ -282,10 +312,10 @@ def page_data(root: Path, page: str = "fp1") -> dict:
             for row in exported["states"]
         },
     }
-    if page == "fp4":
+    if page == "fp7":
         data["nav"]["next"] = "hp1"
         data["nav"]["files"]["hp1"] = HP_PAGE.name
-    if level >= 2:
+    if level >= 3:
         data["source"] = {
             "schema": exported["schema"],
             "decided_by": exported["decided_by"],
@@ -294,9 +324,9 @@ def page_data(root: Path, page: str = "fp1") -> dict:
             "sha256": hashlib.sha256(raw).hexdigest(),
             "lean_sources": exported["lean_sources"],
         }
-    if level >= 3:
+    if level >= 6:
         data["is_complete"] = shown["IsComplete"]
-    if level >= 4:
+    if level >= 7:
         data["at_least_one"] = shown["AtLeastOnePieceIsOut"]
     return data
 
@@ -348,7 +378,7 @@ def hp_page_data(root: Path) -> dict:
             "here": all_text["hp1"],
             "back": all_text["nav"]["back"],
         },
-        "nav": {"back": PAGES["fp4"].name, "back_title": all_text["fp4"]["title"]},
+        "nav": {"back": PAGES["fp7"].name, "back_title": all_text["fp7"]["title"]},
         "situations": situations,
         "lean": {
             name: shown[name]
@@ -374,7 +404,7 @@ def render(root: Path, page: str = "fp1") -> str:
 
     Args:
         root: Repository root.
-        page: Page id: fp1 to fp4, or hp1.
+        page: Page id: fp1 to fp7, or hp1.
     """
     if page == "hp1":
         data, scripts = hp_page_data(root), HP_SCRIPTS

@@ -17,16 +17,19 @@ Make predictions, compare answers, and discover how a computer
 can check our reasoning.
 
 Part 1 is entirely in English.
-Parts 2 through 4 gradually introduce Lean,
+Parts 2 through 7 gradually introduce Lean,
 a language for writing and checking mathematics.
 See the same ideas expressed side by side in English and Lean.
 
 | Part | Investigation                                         |
 | ---- | ----------------------------------------------------- |
 | 1    | [Is the puzzle complete?](./four-pieces.html)         |
-| 2    | [How does a computer check it?](./four-pieces-2.html) |
-| 3    | [One definition for all board puzzles?](./four-pieces-3.html) |
-| 4    | [Is at least one piece out?](./four-pieces-4.html)    |
+| 2    | [How do we name things?](./four-pieces-2.html) |
+| 3    | [How does a computer check it?](./four-pieces-3.html) |
+| 4    | [Can we join them with “and”?](./four-pieces-4.html) |
+| 5    | [What goes in the blank?](./four-pieces-5.html) |
+| 6    | [One definition for all board puzzles?](./four-pieces-6.html) |
+| 7    | [Is at least one piece out?](./four-pieces-7.html)    |
 
 ## Hundred Piece Jigsaw Puzzle
 

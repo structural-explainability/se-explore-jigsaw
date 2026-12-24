@@ -45,12 +45,15 @@ REFERENCE = (
     Path("reference/four-pieces-types.toml"),
     Path("reference/four-pieces-propositions.toml"),
 )
-# WHY: Four-Piece Board Puzzle is a series of four pages; each adds one idea.
+# WHY: Four-Piece Board Puzzle is a series of seven pages; each adds one idea.
 PAGES = {
     "fp1": Path("docs/en/four-pieces.html"),
     "fp2": Path("docs/en/four-pieces-2.html"),
     "fp3": Path("docs/en/four-pieces-3.html"),
     "fp4": Path("docs/en/four-pieces-4.html"),
+    "fp5": Path("docs/en/four-pieces-5.html"),
+    "fp6": Path("docs/en/four-pieces-6.html"),
+    "fp7": Path("docs/en/four-pieces-7.html"),
 }
 PAGE = PAGES["fp1"]
 WEB = Path(__file__).parent / "web"

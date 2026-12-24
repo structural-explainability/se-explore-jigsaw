@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is at least one piece out? · Four-Piece Board Puzzle · SE Explore: Puzzles</title>
+<script>
+/* Light, dark or system: the page's own choice if the reader made one,
+   otherwise the documentation site's stored choice, otherwise the system. */
+(function () {
+  var OWN = "se-explore-jigsaw.theme";
+  function own() {
+    try {
+      var v = localStorage.getItem(OWN);
+      return v === "light" || v === "dark" || v === "system" ? v : null;
+    } catch (e) { return null; }
+  }
+  function site() {
+    try {
+      var key = null, len = -1;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.slice(-10) === ".__palette") {
+          var root = k.slice(0, -10);
+          if (location.pathname.indexOf(root) === 0 && root.length > len) { key = k; len = root.length; }
+        }
+      }
+      if (!key) return null;
+      var c = (JSON.parse(localStorage.getItem(key)) || {}).color || {};
+      if (c.media === "(prefers-color-scheme)") return null;
+      return c.scheme === "slate" ? "dark" : c.scheme === "default" ? "light" : null;
+    } catch (e) { return null; }
+  }
+  function choice() {
+    var o = own();
+    if (o) return o;
+    return site() || "system";
+  }
+  function apply() {
+    var t = choice(), r = document.documentElement;
+    if (t === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    document.dispatchEvent(new Event("jigsaw-theme"));
+  }
+  window.JigsawTheme = {
+    get: choice,
+    set: function (t) { try { localStorage.setItem(OWN, t); } catch (e) {} apply(); },
+  };
+  apply();
+  window.addEventListener("storage", apply);
+})();
+</script>
+<style>
+/* explore.css: SE Explore visual language.
+ *
+ * Tokens follow the MathOps pages (surface, page, text, grid, series-1
+ * blue, series-2 orange) so Explore and MathOps read as one family.
+ * REQ: Green marks available user actions only. It never marks a value,
+ *      a definition or an answer as right.
+ * REQ: True and False are words with fixed marks (filled, outlined),
+ *      never green and red.
+ */
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f3f4f6; --page: #f9f9f9;
+  --text-primary: #191919; --text-secondary: #5f5f5f;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --wash: rgba(37,125,224,0.08);
+  --action: #1f883d; --action-hover: #1a7f37; --action-ink: #ffffff;
+  --action-soft: rgba(31,136,61,0.12);
+  --board: #eef1ec; --out-bg: #f1ede6;
+  --chip-bg: rgba(255,255,255,0.92); --chip-ink: #1f2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #a3a3a3;
+    --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+    --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+    --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+    --action-soft: rgba(46,160,67,0.18);
+    --board: #1d231e; --out-bg: #231f1a;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+  --text-primary: #efefef; --text-secondary: #a3a3a3;
+  --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+  --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+  --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+  --action-soft: rgba(46,160,67,0.18);
+  --board: #1d231e; --out-bg: #231f1a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.art-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 20px clamp(12px, 3vw, 32px) 32px;
+  line-height: 1.5; font-size: 15px;
+}
+.viz-root > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+h1 { font-size: clamp(26px, 4vw, 36px); margin: 4px 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+/* WHY: Show Lean exactly as written: no ligatures turning != into ≠. */
+code, pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* === Header === */
+.kicker { margin: 0; display: flex; gap: 10px; color: var(--text-secondary);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.kicker span + span::before { content: "/"; margin-right: 10px; color: var(--axis); }
+.definition-used { margin: 0 0 18px; color: var(--text-secondary); font-size: 16px; max-width: 760px; }
+
+/* === Layout === */
+/* WHY: The answer sits under the puzzle, so a participant can move a piece
+ *      and answer without scrolling; the definition gets the wide column
+ *      so its Lean reads line for line beside the English. */
+.layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-areas: "puzzle definition" "answer definition"; gap: 14px 18px; align-items: start; }
+.stage { grid-area: puzzle; }
+.definition { grid-area: definition; }
+.answer { grid-area: answer; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "puzzle" "definition" "answer"; }
+}
+.stage, .card, .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; }
+.stage { padding: 14px 16px; }
+.card { padding: 14px 16px; }
+.hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; text-align: center; }
+
+/* === Puzzle: a wooden board with four cut-outs === */
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.chooser { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.chooser select { font: inherit; font-size: 15px; color: var(--text-primary); background: var(--surface-1);
+  border: 1.5px solid var(--action); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.chooser select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.puzzle-svg { width: 100%; height: auto; display: block; user-select: none; }
+.board { fill: #d8b47e; stroke: #a8875a; stroke-width: 2; }
+.out-area {
+  fill: #c9e2ee;
+  stroke: #83acbf;
+  stroke-width: 1.5;
+}
+.area-label {
+  fill: #284e63;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.recess-outline { fill: none; stroke: #6e5232; stroke-width: 3; }
+.recess-fill { fill: #a9844f; }
+
+.recess.empty .recess-fill {
+  fill: #896134;
+}
+.recess { outline: none; }
+/* WHY: An empty cut-out is a place the participant can put a piece back. */
+.recess.empty { cursor: pointer; }
+.recess.empty .recess-outline {
+  stroke: #5e401f;
+  stroke-width: 6;
+}
+.recess:focus-visible .recess-outline { stroke: var(--series-1); stroke-width: 4; stroke-dasharray: none; }
+.piece, .piece-label { transform-box: view-box; transform-origin: 0 0;
+  transition: transform 320ms cubic-bezier(.2,.8,.3,1); }
+.piece { cursor: pointer; outline: none; }
+
+.piece.out {
+  filter: drop-shadow(4px 5px 3px rgba(35, 45, 55, 0.32));
+}
+/* WHY: Green outlines what can be clicked. The outline sits under the fill,
+ *      so only its outer edge shows, even for shapes made of several parts. */
+.piece-outline { fill: var(--action); stroke: var(--action); stroke-width: 3.5; }
+.piece:hover .piece-outline { stroke-width: 6; }
+.piece:focus-visible .piece-outline { fill: var(--series-1); stroke: var(--series-1); stroke-width: 7; }
+.peg { fill: #f1dfbf; stroke: #a8875a; stroke-width: 1.5; }
+.piece-label { pointer-events: none; }
+.piece-label rect { fill: var(--chip-bg); stroke: rgba(20,30,40,0.25); }
+.piece-label text { fill: var(--chip-ink); font-size: 12.5px; font-weight: 600; }
+
+/* === Values: True filled, False outlined; never green or red === */
+.value { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px;
+  border: 1.5px solid var(--text-primary); min-width: 58px; text-align: center; }
+.value-true { background: var(--text-primary); color: var(--page); }
+.value-false { background: transparent; color: var(--text-primary); }
+
+/* === Definition === */
+.def-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) 64px;
+  gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); }
+.def-columns { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.def-head { border-top: 0; font-weight: 600; }
+.def-en { font-size: 15.5px; }
+/* WHY: Lean may wrap at a space on narrow screens, never inside a name. */
+.def-lean { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; overflow-wrap: normal; }
+.def-lean.indent { padding-left: 2ch; }
+.def-value { justify-self: end; }
+@media (max-width: 560px) {
+  .def-row { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 2px; }
+  .def-row .def-lean { grid-column: 1; grid-row: 2; }
+  .def-columns > span:first-child { display: none; }
+}
+
+/* === Answer: green means "you can do this" === */
+.prompt { margin: 0 0 10px; font-size: 17px; font-weight: 600; text-align: center; }
+.choices { display: flex; gap: 12px; justify-content: center; }
+button { font: inherit; cursor: pointer; border-radius: 6px; }
+.choice { min-width: 110px; padding: 7px 18px; font-weight: 600; font-size: 16px;
+  background: var(--surface-1); color: var(--action); border: 1.5px solid var(--action); }
+.choice:hover { background: var(--action-soft); }
+.choice.chosen { background: var(--action); color: var(--action-ink); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.result { margin: 14px 0 0; min-height: 1.5em; font-size: 16px; text-align: center; }
+
+/* === Panels === */
+.panel { margin-top: 14px; padding: 10px 16px; }
+.panel summary { cursor: pointer; font-weight: 600; }
+
+/* === Reading Lean: paired Lean and English blocks === */
+
+.lean-guide {
+  margin: 12px 0;
+}
+
+.lean-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lean-guide dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.lean-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--wash);
+  border-left: 4px solid var(--series-1);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.lean-guide dt {
+  font-weight: 600;
+}
+
+.lean-guide dd {
+  margin: 0;
+}
+
+.lean-guide code {
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .lean-guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+.note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { text-align: center; padding: 4px 10px; border-bottom: 1px solid var(--grid); }
+thead th { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.truth .every { border-left: 2px solid var(--grid); }
+.truth tr.current td { background: var(--wash); }
+.truth tr.current td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+.step pre, dialog.lean-file pre { margin: 6px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
+.source { margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.source summary { cursor: pointer; font-size: 13px; }
+.source p { margin: 2px 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece, .piece-label { transition: none; }
+}
+
+/* === Lean file: the ⓘ button and its dialog === */
+.lean-head { display: inline-flex; align-items: center; gap: 0.4rem; }
+.info {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; padding: 0;
+  font: 700 0.85rem/1 Georgia, "Times New Roman", serif; text-transform: none;
+  color: var(--action); background: none; border: 1.5px solid var(--action);
+  border-radius: 999px; cursor: pointer;
+}
+.info:hover, .info:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file {
+  width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+  padding: 1rem 1.25rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+dialog.lean-file::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.close {
+  font: inherit; padding: 0.3rem 0.9rem; cursor: pointer; color: var(--action);
+  background: none; border: 1.5px solid var(--action); border-radius: 8px;
+}
+.close:hover, .close:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file pre { overflow-x: auto; }
+
+/* === The Lean, step by step === */
+.step { padding: 0.75rem 0; border-top: 1px solid var(--grid); }
+.step:first-of-type { border-top: none; }
+.step-number { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.step h2 { margin: 0.15rem 0 0.4rem; font-size: 1.05rem; }
+.prop-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 0.75rem; align-items: center; padding: 0.35rem 0; border-top: 1px solid var(--border);
+}
+.prop-row code { word-break: keep-all; }
+.note .value { margin-left: 0.25rem; }
+
+/* === The Lean column: off until the reader says Yes === */
+.definition:not(.show-lean) .def-lean,
+.definition:not(.show-lean) .lean-head { display: none; }
+.definition:not(.show-lean) .def-row { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* === Yes (green, the encouraged choice) and No (quiet) === */
+.learn-question { font-weight: 600; margin-top: 14px !important; }
+.learn-choices { display: flex; gap: 10px; margin: 4px 0 8px; }
+.learn-yes, .learn-no { font: inherit; font-size: 15px; font-weight: 600; padding: 6px 22px; border-radius: 8px; cursor: pointer; }
+.learn-yes { color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action); }
+.learn-yes:hover, .learn-yes:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.learn-no { color: var(--text-secondary); background: none; border: 1.5px solid var(--axis); }
+.learn-no:hover, .learn-no:focus-visible { color: var(--text-primary); border-color: var(--text-secondary); }
+.learn-yes[aria-pressed="true"], .learn-no[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grid); }
+.learn-note { color: var(--text-secondary); font-size: 14px !important; }
+.panel[hidden], .step [hidden] { display: none; }
+
+/* === Introducing Lean === */
+.lean-intro { margin-top: 10px; }
+.lean-intro p { max-width: 760px; margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
+.file-row { display: flex; align-items: center; gap: 0.5rem; margin: 6px 0 4px; font-size: 14px; }
+
+/* === Light / dark / system toggle === */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top-row .kicker { margin: 0; }
+
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 8px 0 12px;
+  font-size: 14px;
+}
+
+.reference-links a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reference-links a:hover {
+  text-decoration-thickness: 2px;
+}
+.theme-toggle {
+  font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; cursor: pointer; white-space: nowrap;
+  color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
+
+/* === FP2 to FP7: the steps below the activity === */
+.lead { margin: -8px 0 18px; font-size: 16px; max-width: 760px; }
+.lesson { padding: 6px 16px 12px; }
+.lesson .step:first-child { border-top: none; }
+.join {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+  color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action);
+}
+.join:hover, .join:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.pair pre { margin: 0; }
+.hl { background: var(--wash); border-radius: 3px; }
+.blank { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.values code { margin-left: 0.4rem; }
+.reasoning { margin: 4px 0; font-size: 15.5px; }
+
+/* === Back and next === */
+.series { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 600; }
+.series a { color: var(--action); text-decoration: none; border: 1.5px solid var(--action); border-radius: 8px; padding: 6px 14px; }
+.series a:hover, .series a:focus-visible { background: var(--action); color: var(--action-ink); }
+.learn-yes { text-decoration: none; display: inline-block; }
+
+/* === Hundred Pieces === */
+.story { color: var(--text-primary); }
+.hp-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+.hp-layout .stage, .hp-layout .answer { grid-area: auto; }
+.hp-layout .stage { position: sticky; top: 8px; }
+.hp-side { display: grid; gap: 12px; }
+.hp-side .lead { margin: 4px 0 0; font-size: 15px; }
+@media (max-width: 900px) { .hp-layout .stage { position: static; } }
+@media (max-width: 900px) { .hp-layout { grid-template-columns: minmax(0, 1fr); } }
+.hp-layout .choices { flex-wrap: wrap; }
+.hp-layout .choice { min-width: 92px; }
+.hp-slot { fill: #a9844f; stroke: #6e5232; stroke-width: 1; }
+.hp-edge { fill: none; stroke: rgb(0 0 0 / 0.28); stroke-width: 0.8; }
+.hp-lost path { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+.hp-note { fill: var(--text-secondary); font-size: 13px; }
+/* WHY: Blue outlines the collection a definition reasons about; green stays
+ *      for what the participant can press. */
+.hp-highlight path { fill: none; stroke: var(--series-1); stroke-width: 2.6; }
+.hp-dim { opacity: 0.28; }
+.hp-defs h2 { margin-top: 4px; }
+.hp-def-grid { display: grid; gap: 12px; }
+.hp-def { background: var(--surface-1); }
+.hp-def.showing { box-shadow: inset 0 0 0 2px var(--series-1); }
+.hp-def h3 { margin: 0 0 4px; font-size: 16px; }
+.hp-english { margin: 0 0 8px; font-size: 15.5px; }
+.hp-count-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.hp-count { font-weight: 600; }
+.show { font: inherit; font-size: 13.5px; font-weight: 600; padding: 3px 12px; border-radius: 999px;
+  color: var(--action); background: none; border: 1.5px solid var(--action); }
+.show:hover, .show:focus-visible, .show[aria-pressed="true"] { background: var(--action); color: var(--action-ink); }
+.prompt.small { font-size: 15px; }
+.same-board { font-size: 14.5px; }
+.lesson-title { font-size: 17px; margin: 8px 0 0; }
+.truth td.left { text-align: left; }
+
+</style>
+</head>
+<body>
+<div id="app" class="viz-root"></div>
+<noscript><p>This investigation needs JavaScript to move the pieces.</p></noscript>
+<script type="application/json" id="explore-data">{"page":"fp7","level":7,"text":{"page":{"title":"Four-Piece Board Puzzle · SE Explore: Puzzles","kicker":"SE Explore · Jigsaw","home":"Home","references":"References","reading_lean":"Reading Lean","reading_lean_url":"https://structural-explainability.github.io/.github/en/reference/reading-lean/","symbols":"Mathematical Symbols","symbols_url":"https://structural-explainability.github.io/.github/en/reference/mathematical-symbols/","new_tab":"(opens in a new tab)","investigation":"Four-Piece Board Puzzle"},"question":{"text":"Is the puzzle complete?","definition_used":"Here, “The {puzzle} is complete” means “Every piece is in the correct position.” That is the definition we are using."},"choose":{"label":"Puzzle"},"theme":{"label":"Theme","system":"System","light":"Light","dark":"Dark","aria":"Theme: {theme}. Press to change."},"puzzle":{"aria":"The {puzzle} is a wooden board puzzle. Each piece is either in its correct position on the board or out of place on the table.","out":"Table · Out of place","piece_in":"{piece} is in the correct position. Press to take it out.","piece_out":"{piece} is out of place on the table. Press to put it back.","slot_aria":"The place for {piece}. Press to put it back.","hint":"This wooden board puzzle starts with all four pieces in place. What happens when you take one out? Click a piece to move it to the table. Click it again to put it back. Then answer."},"definition":{"english":"English","lean":"Lean"},"answer":{"prompt":"Is the puzzle complete? Your answer:","true":"True","false":"False","agree":"You answered {answer}. The definition also answers {definition}, because {reason}.","differ":"You answered {answer}. The definition answers {definition}, because {reason}.","all_true":"all four sentences are True","one_false":"{sentences} is False","many_false":"{sentences} are False","quote":"“{sentence}”","list_and":" and "},"nav":{"part":"Part {n} of 7","back":"Back: {title}","next":"Next: Part {n} of 7","next_investigation":"Next: Hundred Pieces"},"source":{"label":"Where the True and False come from","decided":"Lean decided every True and False in all {count} puzzle states. This page only looks them up.","file":"Data: {file}","sha":"SHA-256: {sha}"},"lean_file":{"file":"Show the Lean file for {puzzle} as it is now","file_title":"The Lean file for {puzzle} as it is now","file_note":"Lean checks every line of this file whenever the project is built.","file_link":"The Lean file for {puzzle} as it is now","close":"Close"},"truth_table":{"title":"Truth table","note":"Each row is one state of {puzzle}. Lean decided every True and False. The highlighted row is the puzzle as it is now.","every":"{puzzle} is complete","columns":"Each piece column: the piece is in the correct position."},"here":{"title":"Is at least one piece out?","prompt":"Is at least one piece out? Your answer:","definition_used":"Here, “At least one piece is out” means “There exists at least one piece belonging to the {puzzle} that is not in the correct position.”","step1":"1 · There exists","head1":"Does there exist a piece that is out?","note1":"The symbol ∃ looks like a backwards E, for Exists. Read it as “there exists at least one”. Remember that ∈ means “is an element of”. The symbol ¬ looks like a minus sign with one end bent down. Read it as “not” or “it is not true that”. Putting it all together, “There exists at least one piece belonging to the puzzle that is not in the correct position.” For the {puzzle} as it is now, Lean decides:","step2":"2 · Two ways to reason","head2":"Different reasoning, same answer","one":"One way is to ask whether “Every piece is in the correct position” is True. If so, the puzzle is complete.","another":"Another way is to ask whether “At least one piece is out” is False. If so, the puzzle is complete.","note2":"The symbol ↔ looks like an arrow pointing in both directions. Read it as “exactly when”. We can reason in both directions. If the puzzle is complete, no piece is out. If no piece is out, the puzzle is complete. Lean checks that the two ways give the same answer in every state of both puzzles. For the {puzzle} as it is now, Lean decides:","every_in":"Every piece is in the correct position.","none_out":"It is “not true” that “at least one” piece is out.","some_out":"At least one piece is out","none_out_column":"Not “at least one” piece out"}},"nav":{"back":"fp6","next":"hp1","files":{"fp1":"four-pieces.html","fp2":"four-pieces-2.html","fp3":"four-pieces-3.html","fp4":"four-pieces-4.html","fp5":"four-pieces-5.html","fp6":"four-pieces-6.html","fp7":"four-pieces-7.html","hp1":"hundred-pieces.html"},"titles":{"fp1":"Is the puzzle complete?","fp2":"How do we name things?","fp3":"How does a computer check it?","fp4":"Can we join them with “and”?","fp5":"What goes in the blank?","fp6":"One definition for all puzzles?"}},"puzzles":[{"id":"SunnyDayPuzzle","name":"Sunny Day Puzzle","pieces":[{"id":"sunPiece","english":"The sun piece","label":"Sun piece"},{"id":"housePiece","english":"The house piece","label":"House piece"},{"id":"dogPiece","english":"The dog piece","label":"Dog piece"},{"id":"treePiece","english":"The tree piece","label":"Tree piece"}],"correct":{"sunPiece":1,"housePiece":2,"dogPiece":3,"treePiece":4},"definition":{"name":"SunnyDayPuzzleIsComplete","english_heading":"“The Sunny Day Puzzle is complete” means:","lean_heading":"def SunnyDayPuzzleIsComplete : Prop :=","lines":[{"piece":"sunPiece","proposition":"The sun piece is in the correct position","english":"The sun piece is in the correct position and","lean":"IsInTheCorrectPosition sunPiece ∧"},{"piece":"housePiece","proposition":"The house piece is in the correct position","english":"The house piece is in the correct position and","lean":"IsInTheCorrectPosition housePiece ∧"},{"piece":"dogPiece","proposition":"The dog piece is in the correct position","english":"The dog piece is in the correct position and","lean":"IsInTheCorrectPosition dogPiece ∧"},{"piece":"treePiece","proposition":"The tree piece is in the correct position","english":"The tree piece is in the correct position.","lean":"IsInTheCorrectPosition treePiece"}]},"files":{"1111":"/-\nSunny Day Puzzle, with every piece in its place\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1111\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1111\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1110":"/-\nSunny Day Puzzle, with the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1110\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1110\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1101":"/-\nSunny Day Puzzle, with the dog piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1101\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1101\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1100":"/-\nSunny Day Puzzle, with the dog piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1100\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1100\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1011":"/-\nSunny Day Puzzle, with the house piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1011\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1011\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1010":"/-\nSunny Day Puzzle, with the house piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1010\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1010\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1001":"/-\nSunny Day Puzzle, with the house piece and the dog piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1001\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1001\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1000":"/-\nSunny Day Puzzle, with the house piece, the dog piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1000\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := inItsPlace position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State1000\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0111":"/-\nSunny Day Puzzle, with the sun piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0111\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0111\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0110":"/-\nSunny Day Puzzle, with the sun piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0110\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0110\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0101":"/-\nSunny Day Puzzle, with the sun piece and the dog piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0101\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0101\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0100":"/-\nSunny Day Puzzle, with the sun piece, the dog piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0100\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := inItsPlace position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0100\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0011":"/-\nSunny Day Puzzle, with the sun piece and the house piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0011\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0011\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0010":"/-\nSunny Day Puzzle, with the sun piece, the house piece and the tree piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0010\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := inItsPlace position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0010\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0001":"/-\nSunny Day Puzzle, with the sun piece, the house piece and the dog piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0001\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := inItsPlace position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0001\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0000":"/-\nSunny Day Puzzle, with every piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0000\n\n-- Where each piece is right now.\ndef sunPiece   : Piece := outOfThePuzzle position1\ndef housePiece : Piece := outOfThePuzzle position2\ndef dogPiece   : Piece := outOfThePuzzle position3\ndef treePiece  : Piece := outOfThePuzzle position4\n\n-- Sunny Day Puzzle is complete means:\n--   The sun piece is in the correct position and\n--   The house piece is in the correct position and\n--   The dog piece is in the correct position and\n--   The tree piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece ∧\n  IsInTheCorrectPosition housePiece ∧\n  IsInTheCorrectPosition dogPiece ∧\n  IsInTheCorrectPosition treePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable SunnyDayPuzzleIsComplete := by\n  unfold SunnyDayPuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, treePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut sunnyDayPuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition sunPiece := by decide\nexample : ¬ IsInTheCorrectPosition housePiece := by decide\nexample : ¬ IsInTheCorrectPosition dogPiece := by decide\nexample : ¬ IsInTheCorrectPosition treePiece := by decide\nexample : ¬ SunnyDayPuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.SunnyDayPuzzle.State0000\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n"},"paths":{"1111":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1111.lean","1110":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1110.lean","1101":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1101.lean","1100":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1100.lean","1011":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1011.lean","1010":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1010.lean","1001":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1001.lean","1000":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1000.lean","0111":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0111.lean","0110":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0110.lean","0101":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0101.lean","0100":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0100.lean","0011":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0011.lean","0010":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0010.lean","0001":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0001.lean","0000":"SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State0000.lean"},"value":"sunnyDayPuzzle"},{"id":"ZooTimePuzzle","name":"Zoo Time Puzzle","pieces":[{"id":"elephantPiece","english":"The elephant piece","label":"Elephant piece"},{"id":"tigerPiece","english":"The tiger piece","label":"Tiger piece"},{"id":"monkeyPiece","english":"The monkey piece","label":"Monkey piece"},{"id":"giraffePiece","english":"The giraffe piece","label":"Giraffe piece"}],"correct":{"elephantPiece":1,"tigerPiece":2,"monkeyPiece":3,"giraffePiece":4},"definition":{"name":"ZooTimePuzzleIsComplete","english_heading":"“The Zoo Time Puzzle is complete” means:","lean_heading":"def ZooTimePuzzleIsComplete : Prop :=","lines":[{"piece":"elephantPiece","proposition":"The elephant piece is in the correct position","english":"The elephant piece is in the correct position and","lean":"IsInTheCorrectPosition elephantPiece ∧"},{"piece":"tigerPiece","proposition":"The tiger piece is in the correct position","english":"The tiger piece is in the correct position and","lean":"IsInTheCorrectPosition tigerPiece ∧"},{"piece":"monkeyPiece","proposition":"The monkey piece is in the correct position","english":"The monkey piece is in the correct position and","lean":"IsInTheCorrectPosition monkeyPiece ∧"},{"piece":"giraffePiece","proposition":"The giraffe piece is in the correct position","english":"The giraffe piece is in the correct position.","lean":"IsInTheCorrectPosition giraffePiece"}]},"files":{"1111":"/-\nZoo Time Puzzle, with every piece in its place\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1111\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1111\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1110":"/-\nZoo Time Puzzle, with the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1110\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1110\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1101":"/-\nZoo Time Puzzle, with the monkey piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1101\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1101\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1100":"/-\nZoo Time Puzzle, with the monkey piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1100\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1100\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1011":"/-\nZoo Time Puzzle, with the tiger piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1011\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1011\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1010":"/-\nZoo Time Puzzle, with the tiger piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1010\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1010\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1001":"/-\nZoo Time Puzzle, with the tiger piece and the monkey piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1001\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1001\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","1000":"/-\nZoo Time Puzzle, with the tiger piece, the monkey piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1000\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := inItsPlace position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State1000\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0111":"/-\nZoo Time Puzzle, with the elephant piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0111\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0111\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0110":"/-\nZoo Time Puzzle, with the elephant piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0110\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0110\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0101":"/-\nZoo Time Puzzle, with the elephant piece and the monkey piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0101\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0101\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0100":"/-\nZoo Time Puzzle, with the elephant piece, the monkey piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0100\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := inItsPlace position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0100\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0011":"/-\nZoo Time Puzzle, with the elephant piece and the tiger piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0011\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0011\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0010":"/-\nZoo Time Puzzle, with the elephant piece, the tiger piece and the giraffe piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0010\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := inItsPlace position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0010\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0001":"/-\nZoo Time Puzzle, with the elephant piece, the tiger piece and the monkey piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0001\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := inItsPlace position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0001\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n","0000":"/-\nZoo Time Puzzle, with every piece out of the puzzle\n\nLean checks every line of this file.\nLines that start with -- are comments: notes for people. Lean skips them.\n-/\n\nimport SE.Explore.Jigsaw.FourPieces.Propositions\n\nnamespace SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0000\n\n-- Where each piece is right now.\ndef elephantPiece : Piece := outOfThePuzzle position1\ndef tigerPiece    : Piece := outOfThePuzzle position2\ndef monkeyPiece   : Piece := outOfThePuzzle position3\ndef giraffePiece  : Piece := outOfThePuzzle position4\n\n-- Zoo Time Puzzle is complete means:\n--   The elephant piece is in the correct position and\n--   The tiger piece is in the correct position and\n--   The monkey piece is in the correct position and\n--   The giraffe piece is in the correct position.\n-- ∧ is how Lean writes \"and\".\ndef ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece ∧\n  IsInTheCorrectPosition tigerPiece ∧\n  IsInTheCorrectPosition monkeyPiece ∧\n  IsInTheCorrectPosition giraffePiece\n\n-- Lets Lean work out True or False for this definition.\ninstance : Decidable ZooTimePuzzleIsComplete := by\n  unfold ZooTimePuzzleIsComplete\n  exact inferInstance\n\n-- The puzzle and its four pieces.\ndef zooTimePuzzle : Puzzle := { pieces := [elephantPiece, tigerPiece, monkeyPiece, giraffePiece] }\n\n-- The same idea, said once for any puzzle:\n-- For all pieces in the puzzle's pieces, the piece is in the correct position.\n-- ∀ is an upside-down A, for All. Read it as \"for all\".\n--   def IsComplete (puzzle : Puzzle) : Prop :=\n--     ∀ piece ∈ puzzle.pieces,\n--       IsInTheCorrectPosition piece\n\n-- Lean checks that both definitions give the same answer.\n-- ↔ is how Lean writes \"exactly when\".\nexample : ZooTimePuzzleIsComplete ↔ IsComplete zooTimePuzzle := by decide\n\n-- At least one piece is out means:\n-- there exists at least one piece in the puzzle's pieces that is not in the correct position.\n-- ∃ is a backwards E, for Exists. Read it as \"there exists at least one ... that\".\n--   def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n--     ∃ piece ∈ puzzle.pieces,\n--       ¬ IsInTheCorrectPosition piece\n\n-- Two ways to reason, one answer:\n-- the puzzle is complete exactly when it is not the case that at least one piece is out.\nexample : IsComplete zooTimePuzzle ↔ ¬ AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answer for the puzzle as it is now.\nexample : AtLeastOnePieceIsOut zooTimePuzzle := by decide\n\n-- Lean checks the answers for the puzzle as it is now.\n-- ¬ is how Lean writes \"it is not the case that\".\nexample : ¬ IsInTheCorrectPosition elephantPiece := by decide\nexample : ¬ IsInTheCorrectPosition tigerPiece := by decide\nexample : ¬ IsInTheCorrectPosition monkeyPiece := by decide\nexample : ¬ IsInTheCorrectPosition giraffePiece := by decide\nexample : ¬ ZooTimePuzzleIsComplete := by decide\n\nend SE.Explore.Jigsaw.FourPieces.ZooTimePuzzle.State0000\n\n-- Written by `uv run se-explore-jigsaw generate` from\n-- templates/FourPiecesState.lean.template. Do not edit.\n"},"paths":{"1111":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1111.lean","1110":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1110.lean","1101":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1101.lean","1100":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1100.lean","1011":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1011.lean","1010":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1010.lean","1001":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1001.lean","1000":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1000.lean","0111":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0111.lean","0110":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0110.lean","0101":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0101.lean","0100":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0100.lean","0011":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0011.lean","0010":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0010.lean","0001":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0001.lean","0000":"SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State0000.lean"},"value":"zooTimePuzzle"}],"keys":["1111","1110","1101","1100","1011","1010","1001","1000","0111","0110","0101","0100","0011","0010","0001","0000"],"states":{"SunnyDayPuzzle/1111":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":true,"dogPiece":true,"treePiece":true},"Definition":true,"IsComplete":true,"AtLeastOnePieceIsOut":false,"NotAtLeastOnePieceIsOut":true},"SunnyDayPuzzle/1110":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":true,"dogPiece":true,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1101":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":true,"dogPiece":false,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1100":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":true,"dogPiece":false,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1011":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":false,"dogPiece":true,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1010":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":false,"dogPiece":true,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1001":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":false,"dogPiece":false,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/1000":{"IsInTheCorrectPosition":{"sunPiece":true,"housePiece":false,"dogPiece":false,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0111":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":true,"dogPiece":true,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0110":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":true,"dogPiece":true,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0101":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":true,"dogPiece":false,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0100":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":true,"dogPiece":false,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0011":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":false,"dogPiece":true,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0010":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":false,"dogPiece":true,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0001":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":false,"dogPiece":false,"treePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"SunnyDayPuzzle/0000":{"IsInTheCorrectPosition":{"sunPiece":false,"housePiece":false,"dogPiece":false,"treePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1111":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":true,"monkeyPiece":true,"giraffePiece":true},"Definition":true,"IsComplete":true,"AtLeastOnePieceIsOut":false,"NotAtLeastOnePieceIsOut":true},"ZooTimePuzzle/1110":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":true,"monkeyPiece":true,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1101":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":true,"monkeyPiece":false,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1100":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":true,"monkeyPiece":false,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1011":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":false,"monkeyPiece":true,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1010":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":false,"monkeyPiece":true,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1001":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":false,"monkeyPiece":false,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/1000":{"IsInTheCorrectPosition":{"elephantPiece":true,"tigerPiece":false,"monkeyPiece":false,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0111":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":true,"monkeyPiece":true,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0110":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":true,"monkeyPiece":true,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0101":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":true,"monkeyPiece":false,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0100":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":true,"monkeyPiece":false,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0011":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":false,"monkeyPiece":true,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0010":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":false,"monkeyPiece":true,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0001":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":false,"monkeyPiece":false,"giraffePiece":true},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false},"ZooTimePuzzle/0000":{"IsInTheCorrectPosition":{"elephantPiece":false,"tigerPiece":false,"monkeyPiece":false,"giraffePiece":false},"Definition":false,"IsComplete":false,"AtLeastOnePieceIsOut":true,"NotAtLeastOnePieceIsOut":false}},"source":{"schema":"se-explore-jigsaw/four-pieces-states/5","decided_by":"Lean Decidable instances, evaluated by the compiled four-pieces-export executable","count":32,"file":"data/four-pieces/states.json","sha256":"e533fed772578756db3e1c2338a4aea06baa7a61e05dedbf8eeff33173f83ee6","lean_sources":{"SE/Explore/Jigsaw/FourPieces/Domain.lean":"00dfa1073e8a4bf654badf50d28a13350fa8121e019581eedb66b6dc8c1a3d92","SE/Explore/Jigsaw/FourPieces/Propositions.lean":"a7cefdb6c777b1ab88f88cd692b3807d1bc8ca3f5f9e6b067e8d07120afc6d4b","templates/FourPiecesState.lean.template":"ee8de1a64a91dd9ec3a134bcb2bcd2c10167ea2ebe58e81e69a5eba3e639653b","reference/four-pieces-puzzles.toml":"455b60867f49982056081d84b046d9c52fe6b39f84808701c4f6052425f3d8e0"}},"is_complete":"def IsComplete (puzzle : Puzzle) : Prop :=\n  ∀ piece ∈ puzzle.pieces,\n    IsInTheCorrectPosition piece","at_least_one":"def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n  ∃ piece ∈ puzzle.pieces,\n    ¬ IsInTheCorrectPosition piece"}</script>
+<script>
+function addReferenceLinks(el, header, page) {
+  const nav = el("nav", {
+    class: "reference-links",
+    "aria-label": page.references,
+  }, header);
+
+  for (const [label, href] of [
+    [page.reading_lean, page.reading_lean_url],
+    [page.symbols, page.symbols_url],
+  ]) {
+    el("a", {
+      href,
+      target: "_blank",
+      rel: "noopener",
+      "aria-label": label + " " + page.new_tab,
+    }, nav, label + " ↗");
+  }
+}
+
+/* logic.js: Four-Piece Board Puzzle state and wording. No DOM, no decisions.
+ *
+ * A puzzle state is a puzzle and a key of four characters, one per piece
+ * in order: 1 in the correct position, 0 out of place. Every True and False
+ * comes from Lean's exported decisions; this file only looks them up and
+ * puts them into words. The tests run this exact code in Node.
+ */
+/* logic:begin */
+const JigsawLogic = (() => {
+  const ALL_IN = "1111";
+
+  function isIn(key, index) {
+    return key[index] === "1";
+  }
+
+  /** The state after taking a piece out, or putting it back. */
+  function toggle(key, index) {
+    return key.slice(0, index) + (key[index] === "1" ? "0" : "1") + key.slice(index + 1);
+  }
+
+  /** Lean's decisions for a state. Throws if Lean did not decide it. */
+  function decision(states, puzzle, key) {
+    const row = states[`${puzzle}/${key}`];
+    if (!row) throw new Error(`Lean did not decide ${puzzle} state ${key}`);
+    return row;
+  }
+
+  function fill(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, k) => (k in values ? values[k] : all));
+  }
+
+  function word(text, value) {
+    return value ? text.answer.true : text.answer.false;
+  }
+
+  /** Why the definition answers as it does, from Lean's decisions. */
+  function reason(text, definition, row) {
+    const falses = definition.lines
+      .filter((line) => !row.IsInTheCorrectPosition[line.piece])
+      .map((line) => fill(text.answer.quote, { sentence: line.proposition }));
+    if (falses.length === 0) return text.answer.all_true;
+    const list = falses.length === 1 ? falses[0]
+      : falses.slice(0, -1).join(", ") + text.answer.list_and + falses[falses.length - 1];
+    return fill(falses.length === 1 ? text.answer.one_false : text.answer.many_false, { sentences: list });
+  }
+
+  /** The participant's answer beside the definition's answer.
+   *  value is Lean's answer to the page's question; it defaults to the
+   *  puzzle's definition of complete. */
+  function compare(text, definition, answer, row, value = row.Definition) {
+    return fill(answer === value ? text.answer.agree : text.answer.differ, {
+      answer: word(text, answer),
+      definition: word(text, value),
+      reason: reason(text, definition, row),
+    });
+  }
+
+  return { ALL_IN, isIn, toggle, decision, fill, word, reason, compare };
+})();
+/* logic:end */
+if (typeof module !== "undefined") module.exports = JigsawLogic;
+
+/* art.js: the wooden puzzle boards and their pieces. Pure SVG markup, no state.
+ *
+ * Each piece is a solid shape drawn around (0, 0), about 92 units across.
+ * Its cut-out in the board has exactly the same outline, so a piece fits
+ * only its own place. Which place is correct comes from the Lean source
+ * of each piece (page data "correct"), not from this file.
+ */
+const JigsawArt = (() => {
+  const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+
+  function sunPath() {
+    let d = "";
+    for (let k = 0; k < 24; k++) {
+      const rays = [48, 40, 45, 38, 46, 42, 49, 39, 44, 41, 47, 43];
+      const r = k % 2 === 0 ? rays[k / 2] : 30;
+      const a = (Math.PI * k) / 12 - Math.PI / 2;
+      d += `${k ? "L" : "M"}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+    }
+    return `<path d="${d}Z"/>`;
+  }
+
+  // WHY: shape is the outline (board cut-out and piece); detail is painted on the piece only.
+  const SHAPES = {
+    sunPiece: {
+      color: "#f6b93b", peg: [0, 0], shape: sunPath(),
+      detail: `<circle cx="0" cy="0" r="24" fill="#f9cc5f"/>`,
+    },
+    housePiece: {
+      color: "#e07a5f", peg: [0, -20],
+      shape: `<path d="M-38 -4 L0 -40 L16 -25 L16 -36 L26 -36 L26 -16 L38 -4 L30 -4 L30 40 L-30 40 L-30 -4 Z"/>`,
+      detail: `<rect x="-30" y="-4" width="60" height="44" fill="#f2e2c4"/>
+        <rect x="-8" y="14" width="16" height="26" rx="2" fill="#8c4a32"/>
+        <rect x="-24" y="4" width="11" height="11" fill="#9fd3f0"/><rect x="13" y="4" width="11" height="11" fill="#9fd3f0"/>`,
+    },
+    dogPiece: {
+      color: "#b07d4f", peg: [-8, 2],
+      shape: `<path d="M-36 -4 L-46 -16 L-40 -20 L-30 -8 L16 -8 L18 -26 Q22 -38 34 -36 L46 -26 L46 -16 L34 -14 L32 12 L26 12 L26 40 L16 40 L16 14 L-20 14 L-20 40 L-30 40 L-30 12 Q-40 6 -36 -4 Z"/>`,
+      detail: `<path d="M24 -33 L19 -16 L29 -22 Z" fill="#7a5233"/>
+        <circle cx="36" cy="-27" r="2.6" fill="#2b1d12"/><circle cx="46" cy="-21" r="2.6" fill="#2b1d12"/>
+        <rect x="15" y="-12" width="19" height="4" fill="#d6453d"/>`,
+    },
+    treePiece: {
+      color: "#5a9a4f", peg: [0, -22],
+      shape: `<path d="M-7 42 L-7 12 Q-40 14 -34 -10 Q-40 -30 -17 -33 Q-10 -52 10 -44 Q31 -43 29 -24 Q46 -10 32 5 Q24 17 7 12 L7 42 Z"/>`,
+      detail: `<rect x="-7" y="10" width="14" height="32" fill="#8a5a3b"/>
+        <circle cx="-14" cy="-2" r="4" fill="#e85d75"/><circle cx="15" cy="-10" r="4" fill="#e85d75"/><circle cx="4" cy="4" r="4" fill="#e85d75"/>`,
+    },
+    elephantPiece: {
+      color: "#9aa5b1", peg: [-14, -12],
+      shape: `<path d="M-44 -2 Q-46 -30 -14 -32 L20 -32 Q44 -34 46 -6 L50 20 L42 22 L38 4 L32 8 L32 38 L20 38 L20 14 L-14 14 L-14 38 L-26 38 L-26 12 Q-44 10 -44 -2 Z"/>`,
+      detail: `<ellipse cx="14" cy="-12" rx="11" ry="15" fill="#b9c2cc" stroke="#7d8894" stroke-width="1.5"/>
+        <circle cx="34" cy="-16" r="2.6" fill="#2b2f35"/>`,
+    },
+    tigerPiece: {
+      color: "#f08a3c", peg: [0, -10],
+      shape: C(0, 6, 30) + C(-24, -20, 14) + C(24, -20, 11),
+      detail: `<circle cx="-24" cy="-20" r="5" fill="#f7c58c"/><circle cx="24" cy="-20" r="5" fill="#f7c58c"/>
+        <ellipse cx="0" cy="20" rx="15" ry="10" fill="#fbe3c8"/>
+        <circle cx="-11" cy="4" r="3.4" fill="#2b1d12"/><circle cx="11" cy="4" r="3.4" fill="#2b1d12"/>
+        <path d="M-5 14 L5 14 L0 20 Z" fill="#2b1d12"/>
+        <g stroke="#3b2a1a" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M-29 4 L-19 8M-29 14 L-19 14M29 4 L19 8M29 14 L19 14"/></g>`,
+    },
+    monkeyPiece: {
+      color: "#8b5e3c", peg: [0, -14],
+      shape: C(0, 0, 26) + C(-29, -5, 15) + C(29, -2, 11),
+      detail: `<circle cx="-29" cy="-2" r="5.5" fill="#e9c9a3"/><circle cx="29" cy="-2" r="5.5" fill="#e9c9a3"/>
+        <ellipse cx="0" cy="8" rx="17" ry="14" fill="#e9c9a3"/>
+        <circle cx="-7" cy="2" r="3" fill="#2b1d12"/><circle cx="7" cy="2" r="3" fill="#2b1d12"/>
+        <path d="M-7 13 Q0 19 7 13" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    },
+    giraffePiece: {
+      color: "#f2c14e", peg: [-14, 2],
+      shape: `<path d="M-40 8 Q-40 -6 -24 -6 L8 -6 L14 -40 L18 -46 L22 -50 L24 -44 L34 -44 L44 -36 L40 -30 L28 -30 L22 -2 L22 14 L18 14 L18 42 L10 42 L10 16 L-22 16 L-22 42 L-30 42 L-30 16 Q-40 16 -40 8 Z"/>`,
+      detail: `<g fill="#b4702c"><circle cx="-28" cy="4" r="4"/><circle cx="-2" cy="6" r="4.5"/><circle cx="12" cy="-2" r="3.5"/>
+        <circle cx="16" cy="-20" r="3"/><circle cx="6" cy="9" r="3"/></g><circle cx="33" cy="-38" r="2.3" fill="#2b1d12"/>`,
+    },
+  };
+
+  /** A piece: green outline (it can be clicked), solid color, painted detail, wooden peg. */
+  function piece(id) {
+    const s = SHAPES[id];
+    return `<g class="piece-outline">${s.shape}</g>
+<g fill="${s.color}">${s.shape}</g>${s.detail}
+<circle class="peg" cx="${s.peg[0]}" cy="${s.peg[1]}" r="6"/>`;
+  }
+
+  /** The cut-out in the board: the same outline, sunk into the wood. */
+  function recess(id) {
+    const s = SHAPES[id];
+    return `<g class="recess-outline">${s.shape}</g><g class="recess-fill">${s.shape}</g>`;
+  }
+
+  return { SHAPES, piece, recess };
+})();
+
+/* app.js: the Four-Piece Board Puzzle pages, FP1 to FP7.
+ *
+ * Every page has the same puzzle, definition and answer. Each later page adds
+ * one idea below them: FP2 the names, FP3 the propositions, FP4 the definition in Lean, FP5
+ * the repeated part, FP6 one definition for all puzzles, FP7 at least one
+ * piece out. Every True and
+ * False shown comes from Lean's decisions in the page data.
+ */
+(() => {
+  const data = JSON.parse(document.getElementById("explore-data").textContent);
+  const { text, states, keys, level } = data;
+  const here = text.here;
+  const L = JigsawLogic;
+  const NS = "http://www.w3.org/2000/svg";
+
+  // === Board geometry (SVG units) ===
+  const CELLS = { 1: [95, 95], 2: [245, 95], 3: [95, 245], 4: [245, 245] };
+  const OUT = { x: 350, y: 20, w: 250, h: 300 };
+  const OUT_SPOTS = [[538, 228], [411, 242], [534, 106], [416, 118]];
+  const OUT_ANGLES = [-23, 17, 26, -16];
+  const IN_SCALE = 1.3, OUT_SCALE = 0.82;
+
+  const state = { puzzle: data.puzzles[0], key: L.ALL_IN, answer: null, joined: false };
+
+  // === Small helpers ===
+  function el(tag, attrs = {}, parent, content) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (content !== undefined) node.textContent = content;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function svg(tag, attrs = {}, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function valueChip(value) {
+    return el("span", { class: `value ${value ? "value-true" : "value-false"}` }, null, L.word(text, value));
+  }
+  const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  const names = () => ({ puzzle: state.puzzle.name, value: state.puzzle.value });
+  const linkTo = (page) => `${data.nav.files[page]}#p=${state.puzzle.id}&s=${state.key}`;
+  // WHY: Lean's answer to this page's question.
+  const answerOf = (row) => (level === 7 ? row.AtLeastOnePieceIsOut : row.Definition);
+
+  // === Header ===
+  const app = document.getElementById("app");
+  const header = el("header", {}, app);
+  const topRow = el("div", { class: "top-row" }, header);
+  const kicker = el("p", { class: "kicker" }, topRow);
+  const home = el("span", {}, kicker);
+  el("a", { href: "./index.html" }, home, text.page.home);
+  el("span", {}, kicker, text.page.kicker);
+  el("span", {}, kicker, text.page.investigation);
+  el("span", {}, kicker, L.fill(text.nav.part, { n: level }));
+
+  // === Light, dark or system, in the same order as the site's toggle ===
+  const ORDER = ["system", "light", "dark"];
+  const ICON = { system: "◐", light: "☀", dark: "☾" };
+  const themeButton = el("button", { type: "button", class: "theme-toggle" }, topRow);
+  function showTheme() {
+    const t = window.JigsawTheme ? window.JigsawTheme.get() : "system";
+    themeButton.textContent = `${ICON[t]} ${text.theme.label}: ${text.theme[t]}`;
+    themeButton.setAttribute("aria-label", L.fill(text.theme.aria, { theme: text.theme[t] }));
+  }
+  themeButton.addEventListener("click", () => {
+    const t = window.JigsawTheme.get();
+    window.JigsawTheme.set(ORDER[(ORDER.indexOf(t) + 1) % ORDER.length]);
+  });
+  document.addEventListener("jigsaw-theme", showTheme);
+  showTheme();
+
+  addReferenceLinks(el, header, text.page);
+
+  const titleRow = el("div", { class: "title-row" }, header);
+  el("h1", {}, titleRow, here.title);
+  const chooser = el("label", { class: "chooser" }, titleRow);
+  el("span", {}, chooser, text.choose.label);
+  const select = el("select", {}, chooser);
+  for (const p of data.puzzles) el("option", { value: p.id }, select, p.name);
+  const used = el("p", { class: "definition-used" }, header);
+  if (here.lead) el("p", { class: "lead" }, header, here.lead);
+
+  // === Puzzle, definition and answer ===
+  const layout = el("div", { class: "layout" }, app);
+  const stage = el("section", { class: "stage" }, layout);
+  const board = svg("svg", { viewBox: "0 0 620 340", class: "puzzle-svg", role: "group" }, stage);
+  el("p", { class: "hint" }, stage, text.puzzle.hint);
+  const defCard = el("section", { class: "definition card" }, layout);
+  const answerCard = el("section", { class: "answer card" }, layout);
+  el("p", { class: "prompt" }, answerCard, here.prompt || text.answer.prompt);
+  const choices = el("div", { class: "choices" }, answerCard);
+  const choiceButtons = [true, false].map((value) => {
+    const b = el("button", { type: "button", class: "choice", "aria-pressed": "false" }, choices, L.word(text, value));
+    b.addEventListener("click", () => { state.answer = value; render(); });
+    return [value, b];
+  });
+  const result = el("p", { class: "result", "aria-live": "polite" }, answerCard);
+
+  // === Steps below the activity (FP2 to FP7) ===
+  const lesson = level >= 2 ? el("section", { class: "panel lesson" }, app) : null;
+  function step(n) {
+    const s = el("div", { class: "step" }, lesson);
+    el("p", { class: "step-number" }, s, here[`step${n}`]);
+    el("h2", {}, s, here[`head${n}`]);
+    return s;
+  }
+  const live = {}; // nodes whose content follows the puzzle as it is now
+
+  if (level === 1) {
+    // === FP1: Can a computer check our thinking? Yes opens FP2 ===
+    const intro = el("details", { class: "panel lean" }, app);
+    el("summary", {}, intro, here.intro_title);
+    const body = el("div", { class: "lean-intro" }, intro);
+    for (const paragraph of here.intro) el("p", {}, body, paragraph);
+    el("p", { class: "learn-question" }, body, here.learn_question);
+    const row = el("div", { class: "learn-choices" }, body);
+    live.yes = el("a", { class: "learn-yes" }, row, here.yes);
+    const no = el("button", { type: "button", class: "learn-no", "aria-pressed": "false" }, row, here.no);
+    const note = el("p", { class: "learn-note", "aria-live": "polite" }, body);
+    no.addEventListener("click", () => { no.setAttribute("aria-pressed", "true"); note.textContent = here.no_note; });
+  }
+
+  if (level === 2) {
+    const s1 = step(1);
+    el("p", { class: "note" }, s1, here.note1);
+    live.names = el("div", { class: "props" }, s1);
+    live.nameNote = el("p", { class: "note" }, s1);
+  }
+
+  if (level === 3) {
+    const s1 = step(1);
+    el("p", { class: "note" }, s1, here.note1);
+    live.props = el("div", { class: "props" }, s1);
+    el("p", { class: "note" }, s1, here.note1b);
+  }
+
+  if (level === 4) {
+    const s2 = step(1);
+    const join = el("button", { type: "button", class: "join" }, s2, here.join);
+    live.andSource = el("pre", { hidden: "" }, s2);
+
+    live.defNote = el("p", { class: "note", hidden: "" }, s2, here.def_note);
+
+    // Optional Lean-to-English reading guide.
+    live.guide = el("details", { class: "lean-guide", hidden: "" }, s2);
+    el("summary", {}, live.guide, here.read_title);
+    live.parts = el("dl", {}, live.guide);
+
+    live.andNote = el("p", { class: "note", hidden: "" }, s2);
+    join.addEventListener("click", () => { state.joined = true; join.hidden = true; render(); });
+  }
+
+  if (level === 5) {
+    const s1 = step(1);
+    const pair = el("div", { class: "pair" }, s1);
+    for (const p of data.puzzles) {
+      const pre = el("pre", {}, pair);
+      pre.appendChild(document.createTextNode(p.definition.lean_heading + "\n"));
+      p.definition.lines.forEach((line) => {
+        const [, piece, rest] = line.lean.match(/^IsInTheCorrectPosition (\w+)(.*)$/);
+        pre.appendChild(document.createTextNode("  "));
+        el("span", { class: "hl" }, pre, "IsInTheCorrectPosition");
+        pre.appendChild(document.createTextNode(" "));
+        el("span", { class: "blank" }, pre, piece);
+        pre.appendChild(document.createTextNode(rest + "\n"));
+      });
+    }
+    el("p", { class: "note" }, s1, here.note1);
+  }
+
+  if (level === 6) {
+    const s2 = step(1);
+    el("pre", {}, s2, data.is_complete);
+
+    // Optional Lean-to-English reading guide.
+    const guide = el("details", { class: "lean-guide" }, s2);
+    el("summary", {}, guide, here.read_title);
+    const parts = el("dl", {}, guide);
+
+    for (const [token, reading] of here.read_parts) {
+      const pair = el("div", {}, parts);
+      el("code", {}, el("dt", {}, pair), token);
+      el("dd", {}, pair, reading);
+    }
+
+    el("p", { class: "note" }, s2, here.note2);
+    live.values = el("p", { class: "note values" }, s2);
+    el("p", { class: "note" }, s2, here.same);
+  }
+
+  if (level === 7) {
+    const s1 = step(1);
+    el("pre", {}, s1, data.at_least_one);
+    live.someNote = el("p", { class: "note" }, s1);
+    const s2 = step(2);
+    el("p", { class: "reasoning" }, s2, here.one);
+    el("p", { class: "reasoning" }, s2, here.another);
+    live.iff = el("pre", {}, s2);
+    live.iffNote = el("p", { class: "note" }, s2);
+    live.ways = el("div", { class: "props" }, s2);
+  }
+
+  // === Truth table and Lean file (FP4 to FP7), source (FP3 to FP7) ===
+  let tablePanel, tableNote, table, dialog, dialogTitle, dialogPath, dialogSource, fileLabel, fileInfo;
+  if (level >= 4) {
+    tablePanel = el("details", { class: "panel" }, app);
+    el("summary", {}, tablePanel, text.truth_table.title);
+    tableNote = el("p", { class: "note" }, tablePanel);
+    table = el("table", { class: "truth" }, el("div", { class: "table-wrap" }, tablePanel));
+    el("p", { class: "note" }, tablePanel, text.truth_table.columns);
+
+    const fileRow = el("p", { class: "file-row" }, lesson);
+    fileLabel = el("span", {}, fileRow);
+    fileInfo = el("button", { type: "button", class: "info" }, fileRow, "i");
+    fileInfo.addEventListener("click", () => openFile());
+
+    dialog = el("dialog", { class: "lean-file" }, app);
+    const dialogHead = el("div", { class: "dialog-head" }, dialog);
+    dialogTitle = el("h2", {}, dialogHead);
+    const close = el("button", { type: "button", class: "close" }, dialogHead, text.lean_file.close);
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    el("p", { class: "note" }, dialog, text.lean_file.file_note);
+    dialogPath = el("p", { class: "note mono" }, dialog);
+    dialogSource = el("pre", {}, dialog);
+
+  }
+  if (level >= 3) {
+    // WHY: Where every True and False came from, for readers who want to check.
+    const source = el("details", { class: "source" }, lesson);
+    el("summary", {}, source, text.source.label);
+    el("p", {}, source, L.fill(text.source.decided, { count: data.source.count }));
+    el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
+    el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));
+  }
+  function openFile() {
+    dialogPath.textContent = state.puzzle.paths[state.key];
+    dialogSource.textContent = state.puzzle.files[state.key];
+    dialog.showModal();
+  }
+
+  // === Back and next (FP2 to FP7) ===
+  const navLinks = [];
+  if (level >= 2) {
+    const nav = el("nav", { class: "series" }, app);
+    for (const [dir, page] of [["back", data.nav.back], ["next", data.nav.next]]) {
+      if (!page) { el("span", {}, nav); continue; }
+      const label = page === "hp1" ? text.nav.next_investigation
+        : L.fill(text.nav[dir], { title: data.nav.titles[page], n: level + 1 });
+      const a = el("a", { class: `series-${dir}` }, nav, label);
+      navLinks.push([a, page]);
+    }
+  }
+
+  // === One puzzle's board, definition and table ===
+  let pieces = [], labels = [], recesses = [], lineValues = [], propValues = [], tableRows = {};
+
+  function showPuzzle() {
+    const puzzle = state.puzzle;
+    used.textContent = L.fill(here.definition_used || text.question.definition_used, names());
+    board.setAttribute("aria-label", L.fill(text.puzzle.aria, names()));
+
+    board.replaceChildren();
+    svg("rect", { class: "board", x: 20, y: 20, width: 300, height: 300, rx: 18 }, board);
+    svg("rect", { class: "out-area", x: OUT.x, y: OUT.y, width: OUT.w, height: OUT.h, rx: 12 }, board);
+    const outLabel = svg("text", { class: "area-label", x: OUT.x + 14, y: OUT.y + 24 }, board);
+    outLabel.textContent = text.puzzle.out;
+    recesses = puzzle.pieces.map((piece, i) => {
+      const [x, y] = CELLS[puzzle.correct[piece.id]];
+      const g = svg("g", { class: "recess", role: "button",
+        transform: `translate(${x} ${y}) scale(${IN_SCALE})`,
+        "aria-label": L.fill(text.puzzle.slot_aria, { piece: lower(piece.english) }) }, board);
+      g.innerHTML = JigsawArt.recess(piece.id);
+      const act = () => { if (!L.isIn(state.key, i)) change(i); };
+      g.addEventListener("click", act);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+      return g;
+    });
+    pieces = puzzle.pieces.map((piece, i) => {
+      const g = svg("g", { class: "piece", role: "button", tabindex: 0 }, board);
+      g.innerHTML = JigsawArt.piece(piece.id);
+      g.addEventListener("click", () => change(i));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); change(i); } });
+      return g;
+    });
+    labels = puzzle.pieces.map((piece) => {
+      const g = svg("g", { class: "piece-label", "aria-hidden": "true" }, board);
+      const w = 14 + 7.2 * piece.label.length;
+      svg("rect", { x: -w / 2, y: -11, width: w, height: 22, rx: 11 }, g);
+      const t = svg("text", { x: 0, y: 4.5, "text-anchor": "middle" }, g);
+      t.textContent = piece.label;
+      return g;
+    });
+
+    // The definition: English always; Lean beside it once it has been met.
+    const d = puzzle.definition;
+    defCard.replaceChildren();
+    const heads = el("div", { class: "def-row def-columns" }, defCard);
+    el("span", {}, heads, text.definition.english);
+    if (level >= 4) {
+      const leanHead = el("span", { class: "lean-head" }, heads, text.definition.lean);
+      const info = el("button", { type: "button", class: "info",
+        "aria-label": L.fill(text.lean_file.file, names()), title: L.fill(text.lean_file.file, names()) }, leanHead, "i");
+      info.addEventListener("click", () => openFile());
+    }
+    const head = el("div", { class: "def-row def-head" }, defCard);
+    el("span", { class: "def-en" }, head, d.english_heading);
+    if (level >= 4) el("code", { class: "def-lean" }, head, d.lean_heading);
+    lineValues = d.lines.map((line) => {
+      const row = el("div", { class: "def-row" }, defCard);
+      const quoted = L.fill(text.answer.quote, {
+        sentence: line.proposition,
+      });
+      const english = el("span", { class: "def-en" }, row, quoted);
+
+      // WHY: The connective joins propositions and belongs outside the quotes.
+      const prefix = line.proposition + " ";
+      if (line.english.startsWith(prefix)) {
+        el("strong", {}, english, "\u00a0" + line.english.slice(prefix.length));
+      }
+
+      if (level >= 4) {
+        const lean = el("code", { class: "def-lean indent" }, row,
+          line.lean.replace(/ ∧$/, ""));
+        if (line.lean.endsWith(" ∧")) {
+          el("strong", {}, lean, " ∧");
+        }
+      }
+      return el("span", { class: "def-value" }, row);
+    });
+
+    if (live.names) {
+      live.names.replaceChildren();
+      for (const named of puzzle.names) {
+        const row = el("div", { class: "prop-row" }, live.names);
+        el("span", {}, row, L.fill(here.reading, named));
+        el("code", {}, row, named.lean);
+      }
+      live.nameNote.textContent = L.fill(here.note2, puzzle.names[0]);
+    }
+    if (live.props) {
+      live.props.replaceChildren();
+      propValues = d.lines.map((line) => {
+        const row = el("div", { class: "prop-row" }, live.props);
+        el("span", {}, row, L.fill(text.answer.quote, {
+          sentence: line.proposition,
+        }));
+        el("code", {}, row, line.lean.replace(/ ∧$/, ""));
+        return el("span", { class: "def-value" }, row);
+      });
+    }
+    if (live.andSource) {
+      live.andSource.textContent = [d.lean_heading, ...d.lines.map((line) => "  " + line.lean)].join("\n");
+
+      // WHY: Read the actual Lean heading for the selected puzzle.
+      live.parts.replaceChildren();
+      const tokens = [...d.lean_heading.split(/\s+/), "∧"];
+
+      tokens.forEach((token, i) => {
+        const pair = el("div", {}, live.parts);
+        el("code", {}, el("dt", {}, pair), token);
+        el("dd", {}, pair, L.fill(here.read_parts[i], { name: d.name }));
+      });
+    }
+    if (live.iff) live.iff.textContent = `IsComplete ${puzzle.value} ↔ ¬ AtLeastOnePieceIsOut ${puzzle.value}`;
+
+    if (level >= 4) {
+      tableNote.textContent = L.fill(text.truth_table.note, names());
+      dialogTitle.textContent = L.fill(text.lean_file.file_title, names());
+      fileLabel.textContent = L.fill(text.lean_file.file_link, names());
+      fileInfo.setAttribute("aria-label", L.fill(text.lean_file.file, names()));
+      fileInfo.setAttribute("title", L.fill(text.lean_file.file, names()));
+      const columns = [[L.fill(text.truth_table.every, names()), (row) => row.Definition]];
+      if (level === 6) columns.push([L.fill(here.all, names()), (row) => row.IsComplete]);
+      if (level === 7) {
+        columns.push([here.some_out, (row) => row.AtLeastOnePieceIsOut]);
+        columns.push([here.none_out_column, (row) => row.NotAtLeastOnePieceIsOut]);
+      }
+      table.replaceChildren();
+      const headRow = el("tr", {}, el("thead", {}, table));
+      for (const piece of puzzle.pieces) el("th", { scope: "col" }, headRow, piece.label);
+      for (const [label] of columns) el("th", { scope: "col", class: "every" }, headRow, label);
+      const tbody = el("tbody", {}, table);
+      tableRows = {};
+      for (const key of keys) {
+        const row = L.decision(states, puzzle.id, key);
+        const tr = el("tr", {}, tbody);
+        for (const piece of puzzle.pieces) el("td", {}, tr).appendChild(valueChip(row.IsInTheCorrectPosition[piece.id]));
+        for (const [, get] of columns) el("td", { class: "every" }, tr).appendChild(valueChip(get(row)));
+        tableRows[key] = tr;
+      }
+    }
+  }
+
+  // === Behavior ===
+  function change(i) {
+    state.key = L.toggle(state.key, i);
+    state.answer = null;
+    render();
+    pieces[i].focus({ preventScroll: true });
+  }
+
+  function render() {
+    const puzzle = state.puzzle;
+    const row = L.decision(states, puzzle.id, state.key);
+    puzzle.pieces.forEach((piece, i) => {
+      const inPlace = L.isIn(state.key, i);
+      const [x, y] = inPlace ? CELLS[puzzle.correct[piece.id]] : OUT_SPOTS[i];
+      const s = inPlace ? IN_SCALE : OUT_SCALE;
+      const angle = inPlace ? 0 : OUT_ANGLES[i];
+      pieces[i].style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${s})`;
+      pieces[i].classList.toggle("out", !inPlace);
+      pieces[i].setAttribute("aria-label", L.fill(inPlace ? text.puzzle.piece_in : text.puzzle.piece_out, { piece: piece.english }));
+      labels[i].style.transform = `translate(${x}px, ${y + (inPlace ? 66 : 46)}px)`;
+      recesses[i].classList.toggle("empty", !inPlace);
+      recesses[i].setAttribute("tabindex", inPlace ? -1 : 0);
+      const atom = row.IsInTheCorrectPosition[piece.id];
+      lineValues[i].replaceChildren(valueChip(atom));
+      if (propValues[i]) propValues[i].replaceChildren(valueChip(atom));
+    });
+    for (const [value, b] of choiceButtons) {
+      b.classList.toggle("chosen", state.answer === value);
+      b.setAttribute("aria-pressed", String(state.answer === value));
+    }
+    result.textContent = state.answer === null ? ""
+      : L.compare(text, puzzle.definition, state.answer, row, answerOf(row));
+    for (const [key, tr] of Object.entries(tableRows)) {
+      tr.classList.toggle("current", key === state.key);
+      if (key === state.key) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
+    }
+    // WHY: Lean sits beside the English from FP5 on, and on FP4 once joined.
+    defCard.classList.toggle("show-lean", level >= 5 || state.joined);
+    if (live.andSource) {
+      live.andSource.hidden = !state.joined;
+      live.defNote.hidden = !state.joined;
+      live.guide.hidden = !state.joined;
+      live.andNote.hidden = !state.joined;
+      live.andNote.replaceChildren(L.fill(here.note2, names()) + " ", valueChip(row.Definition));
+    }
+    if (live.values) {
+      live.values.replaceChildren(L.fill(here.values, names()) + " ",
+        el("code", {}, null, puzzle.definition.name), " ", valueChip(row.Definition), "  ",
+        el("code", {}, null, `IsComplete ${puzzle.value}`), " ", valueChip(row.IsComplete));
+    }
+    if (live.someNote) live.someNote.replaceChildren(L.fill(here.note1, names()) + " ", valueChip(row.AtLeastOnePieceIsOut));
+    if (live.iffNote) {
+      live.iffNote.textContent = L.fill(here.note2, names());
+      // WHY: Both sides of the ↔, each with Lean's own decision, so the
+      //      agreement is visible whether or not the puzzle is complete.
+      live.ways.replaceChildren(...[
+        [here.every_in, `IsComplete ${puzzle.value}`, row.IsComplete],
+        [here.none_out, `¬ AtLeastOnePieceIsOut ${puzzle.value}`, row.NotAtLeastOnePieceIsOut],
+      ].map(([english, lean, value]) => {
+        const r = el("div", { class: "prop-row" });
+        el("span", {}, r, english);
+        el("code", {}, r, lean);
+        el("span", { class: "def-value" }, r).appendChild(valueChip(value));
+        return r;
+      }));
+    }
+    if (live.yes) live.yes.setAttribute("href", linkTo(data.nav.next));
+    for (const [a, page] of navLinks) a.setAttribute("href", linkTo(page));
+    history.replaceState(null, "", `#p=${puzzle.id}&s=${state.key}`);
+  }
+
+  select.addEventListener("change", () => {
+    state.puzzle = data.puzzles.find((p) => p.id === select.value);
+    state.key = L.ALL_IN;
+    state.answer = null;
+    showPuzzle();
+    render();
+  });
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  // Older links used the puzzle ID without its final "Puzzle".
+  const requested = hash.get("p");
+  const chosen = data.puzzles.find((p) => p.id === requested || p.id === requested + "Puzzle");
+  if (chosen) state.puzzle = chosen;
+  if (states[`${state.puzzle.id}/${hash.get("s")}`]) state.key = hash.get("s");
+  select.value = state.puzzle.id;
+  showPuzzle();
+  render();
+})();
+
+</script>
+</body>
+</html>

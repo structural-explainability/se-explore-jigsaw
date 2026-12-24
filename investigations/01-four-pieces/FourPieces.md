@@ -74,17 +74,20 @@ correspond line for line.
 Answers agree or differ. Neither is called right or wrong.
 
 Every page of the series starts with this same activity: the same board,
-the same definition and the same answer. FP4 asks a different question of
+the same definition and the same answer. FP7 asks a different question of
 the same board.
 
-## The four pages
+## The seven pages
 
 | Page | File | Question | Adds |
 | --- | --- | --- | --- |
 | FP1 | `four-pieces.html` | Is the puzzle complete? | The activity alone, in English. No Lean. |
-| FP2 | `four-pieces-2.html` | How does a computer check it? | Propositions, the definition in Lean, the truth table |
-| FP3 | `four-pieces-3.html` | One definition for all puzzles? | Predicate, for all, `IsComplete` |
-| FP4 | `four-pieces-4.html` | Is at least one piece out? | There exists at least one, two ways to reason |
+| FP2 | `four-pieces-2.html` | How do we name things? | `def`, a custom name and its type |
+| FP3 | `four-pieces-3.html` | How does a computer check it? | Propositions |
+| FP4 | `four-pieces-4.html` | Can we join them with “and”? | ∧, the definition in Lean, the truth table |
+| FP5 | `four-pieces-5.html` | What goes in the blank? | Predicate |
+| FP6 | `four-pieces-6.html` | One definition for all puzzles? | For all, `IsComplete` |
+| FP7 | `four-pieces-7.html` | Is at least one piece out? | There exists at least one, two ways to reason |
 
 Each page embeds only what it teaches: its own text, its own Lean, and the
 decisions it shows. The puzzle and its state carry from page to page in the
@@ -104,26 +107,39 @@ day. "Proof" is allowed for that story. It ends with a question:
 A green Yes is the encouraged choice and opens FP2 with the same puzzle and
 pieces. No is quieter, gets a friendly note, and stays.
 
-### FP2: How does a computer check it?
+### FP2: How do we name things?
 
-1. Four propositions: each sentence is True or False, and a sentence that is
-   True or False is called a proposition. English, Lean and Lean's value,
-   row by row.
-2. Joined with and: a green "Join them with and" button reveals the
-   definition in Lean, and the Lean column appears beside the English
-   above. ∧ is how Lean writes and.
+The four pieces, each with its name and its type, such as `def sunPiece : Piece`,
+read "Define the custom name sunPiece of the type Piece". The letters after
+`def` are chosen by the author; Lean would accept Banana.
+
+### FP3: How does a computer check it?
+
+Four propositions: each sentence is True or False, and a sentence that is
+True or False is called a proposition. English, Lean and Lean's value,
+row by row. Each proposition stands by itself, without symbols.
+
+### FP4: Can we join them with “and”?
+
+A green "Join them with and" button reveals the definition in Lean, and the
+Lean column appears beside the English above. ∧ is how Lean writes and.
+`def` now gives a custom name to a proposition, read "Define the custom name … of
+the type … as …". A folded guide reads the definition one part at a time.
 
 Then the truth table of the puzzle's 16 states (folded), and an ⓘ that
 opens the Lean file for the puzzle as it is now, without the parts that
-belong to FP3 and FP4.
+belong to FP6 and FP7.
 
-### FP3: One definition for all puzzles?
+### FP5: What goes in the blank?
 
-1. The repeated part: both puzzles' definitions side by side, the repeated
-   `IsInTheCorrectPosition` highlighted and the piece in its blank
-   underlined. A sentence with a blank is called a predicate.
-2. For all pieces in the puzzle. ∀ is an upside-down A, for All, read
-   "for all":
+The repeated part: both puzzles' definitions side by side, the repeated
+`IsInTheCorrectPosition` highlighted and the piece in its blank
+underlined. A sentence with a blank is called a predicate.
+
+### FP6: One definition for all puzzles?
+
+For all pieces in the puzzle. ∀ is an upside-down A, for All, read
+"for all":
 
 ```lean
 def IsComplete (puzzle : Puzzle) : Prop :=
@@ -135,7 +151,7 @@ Both definitions' answers for the puzzle as it is now, and Lean's check that
 they agree in every state (DECISIONS EXJ-D-0008). The truth table has both
 columns.
 
-### FP4: Is at least one piece out?
+### FP7: Is at least one piece out?
 
 The question changes; the board does not. ∃ is a backwards E, for Exists,
 read "there exists at least one … that". The answer is compared with
@@ -157,11 +173,11 @@ puzzle`), which agree in every state. Lean checks
 `IsComplete puzzle ↔ ¬ AtLeastOnePieceIsOut puzzle` in every state, and the
 export carries `¬ AtLeastOnePieceIsOut` as its own decision. The truth table
 shows complete, at least one piece out, and not at least one piece out.
-FP4 leads on to Hundred Pieces (`investigations/02-hundred-pieces/HundredPieces.md`).
+FP7 leads on to Hundred Pieces (`investigations/02-hundred-pieces/HundredPieces.md`).
 
 ## Scope
 
-Four-Piece Board Puzzle is a series of four pages (see `investigations/README.md`).
+Four-Piece Board Puzzle is a series of seven pages (see `investigations/README.md`).
 Each page may use the words of its own page and earlier pages, and none of
 the words a later page introduces. Checked by `tests/test_curriculum.py`
 against everything each page embeds and shows.
@@ -187,13 +203,15 @@ Reserved for later investigations; no Four-Piece Board Puzzle page uses these:
 Introduced by a page, so reserved on every earlier page:
 
 <!-- introduced:begin -->
-- fp2: proposition, propositions, ∧, ¬
-- fp3: predicate, predicates, for all, ∀, ↔
-- fp4: there exists, exists, ∃
+- fp3: proposition, propositions
+- fp4: ∧, ¬
+- fp5: predicate, predicates
+- fp6: for all, ∀, ↔
+- fp7: there exists, exists, ∃
 <!-- introduced:end -->
 
-FP2's Lean file explains ¬ in a comment, because its checks of the puzzle
-as it is now say which propositions are not True. FP4 then uses ¬ on the
+FP4's Lean file explains ¬ in a comment, because its checks of the puzzle
+as it is now say which propositions are not True. FP7 then uses ¬ on the
 page itself.
 
 ## Formal status of what the page shows

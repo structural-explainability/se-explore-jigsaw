@@ -225,9 +225,9 @@ Every page, Lean comment and reference reading says each symbol the same way:
 | ∀ | for all | an upside-down A, for All |
 | ∃ | there exists at least one … that | a backwards E, for Exists |
 
-"For all" replaces the earlier "for every", including FP3's title,
+"For all" replaces the earlier "for every", including FP6's title,
 "One definition for all puzzles?". The opening line, "complete when every
-piece is in the correct position", stays: it is plain English, and FP3
+piece is in the correct position", stays: it is plain English, and FP6
 shows that it says the same as "for all pieces".
 
 ### Rationale
@@ -250,7 +250,7 @@ correct position, on the table, or lost. The puzzle holds one list, its
 original pieces; its available pieces are derived as the original pieces
 that are not lost. `PieceIsInTheCorrectPosition` reads exactly as in Four
 Pieces (`currentPosition` is derived from the piece's state). The two
-definitions follow the FP3 pattern and differ only in the collection:
+definitions follow the FP6 pattern and differ only in the collection:
 
 - `IsCompleteUsingOriginalPieces`: for all pieces in the original pieces.
 - `IsCompleteUsingAvailablePieces`: for all pieces in the available pieces.
@@ -268,6 +268,29 @@ collections cannot disagree, and keeping the predicate, the quantifier and
 the puzzle the same protects the lesson: only the collection changes. In
 HP1 the piece is known to be lost; pieces whose whereabouts cannot be seen,
 and what partial evidence can establish, belong to a later investigation.
+
+---
+
+## EXJ-D-0012: Four-Piece Board Puzzle has seven parts
+
+### Date recorded
+
+2026-12-23
+
+### Decision
+
+Four-Piece Board Puzzle is a series of seven pages, each with one new idea:
+the activity in English, naming the pieces, propositions, joining with "and", the sentence with
+a blank, for all, and there exists at least one.
+
+`def` is read "Define the custom name … of the type … as …".
+
+### Rationale
+
+Decided by the user. `def` comes early, so a newcomer sees that every name
+is chosen before any proposition uses it, and meets propositions before
+any symbol. A definition says what a chosen name stands
+for; it does not say that the proposition is True.
 
 ---
 

@@ -31,22 +31,27 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   checking its own answers, that both definitions agree, and that complete is
   exactly not at least one piece out (256 Lean checks).
 - Reference English for the shown declarations and the definitions (`reference/`).
-- Four-Piece Board Puzzle, a series of four standalone pages in `docs/en`, each built
+- Four-Piece Board Puzzle, a series of seven standalone pages in `docs/en`, each built
   with only the text, Lean and decisions it teaches:
   - FP1 `four-pieces.html`, "Is the puzzle complete?": the choice of puzzle,
     the wooden board, the definition in English with Lean's values, a True or
     False answer compared with the definition's and its reason, and "Can a
     Computer Check Our Thinking?", whose Yes opens FP2. No Lean.
-  - FP2 `four-pieces-2.html`, "How does a computer check it?": propositions,
-    the definition in Lean revealed by "Join them with and", the truth table,
-    and an ⓘ that opens the Lean file for the puzzle as it is now.
-  - FP3 `four-pieces-3.html`, "One definition for all puzzles?": the
-    repeated part as a predicate, and `IsComplete` with for all
-    (∀, an upside-down A, for All).
-  - FP4 `four-pieces-4.html`, "Is at least one piece out?": there exists at
+  - FP2 `four-pieces-2.html`, "How do we name things?": a custom name and
+    a type for each piece, such as `def sunPiece : Piece`.
+  - FP3 `four-pieces-3.html`, "How does a computer check it?": the four
+    propositions, each in English and Lean with Lean's value.
+  - FP4 `four-pieces-4.html`, "Can we join them with “and”?": the definition
+    in Lean revealed by "Join them with and", the truth table, and an ⓘ that
+    opens the Lean file for the puzzle as it is now.
+  - FP5 `four-pieces-5.html`, "What goes in the blank?": the repeated part
+    as a predicate.
+  - FP6 `four-pieces-6.html`, "One definition for all puzzles?":
+    `IsComplete` with for all (∀, an upside-down A, for All).
+  - FP7 `four-pieces-7.html`, "Is at least one piece out?": there exists at
     least one (∃, a backwards E, for Exists),
     and two ways to reason that Lean checks always agree.
-  - FP4's two ways to reason apply whether or not the puzzle is complete,
+  - FP7's two ways to reason apply whether or not the puzzle is complete,
     and show both sides of the equivalence with Lean's values, including
     `¬ AtLeastOnePieceIsOut` as its own exported decision.
   - Light, dark or system theme, following the site's choice.
@@ -61,7 +66,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   original piece is in its correct position, on the table, or lost; available
   pieces are derived from the original pieces that are not lost;
   `IsCompleteUsingOriginalPieces` and `IsCompleteUsingAvailablePieces` in the
-  FP3 pattern; situations generated from one template, with Lean checks; and
+  FP6 pattern; situations generated from one template, with Lean checks; and
   `hundred-pieces-export` (`data/hundred-pieces/situations.json`).
 - `se-explore-jigsaw generate`, `export` and `build` commands.
 - Tests that run the page's own inlined JavaScript against every Lean decision,
@@ -71,13 +76,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   references from all investigation pages and the exploration home page.
 - Accessible reference links that open in a new tab,
   preserving the current investigation state.
-- Optional, collapsible Lean-to-English reading guide in Part 2.
+- Optional, collapsible Lean-to-English reading guides in Parts 4 and 6.
 - Paired explanations of Lean keywords, chosen names,
   punctuation, propositions, and conjunction.
 
 ### Changed
 
 - Renamed Four Pieces to Four-Piece Board Puzzle.
+- Spread Four-Piece Board Puzzle from four parts to seven, with a slower introduction.
+- Read `def` as “Define the custom name … of the type … as …”.
 - Clarified that each wooden board puzzle starts with all four pieces in place.
 - Updated piece outlines so each piece fits in exactly one orientation.
 - Distinguished the wooden puzzle board from the tabletop.

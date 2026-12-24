@@ -8,7 +8,7 @@
 # REQ: Do not introduce vocabulary reserved for later pages
 #      (see investigations/01-four-pieces/FourPieces.md, Scope).
 # OBS: Shared sections reach every Four-Piece Board Puzzle page; lean_file, truth_table
-#      and source reach FP2 to FP4; [fp1] to [fp4] and [hp1] reach only their
+#      reach FP4 to FP7 and source FP3 to FP7; [fp1] to [fp7] and [hp1] reach only their
 #      own page. HP1 reads page, theme, answer, nav, lean_file and source too.
 # REQ: Compare answers as agreeing or differing, never as right or wrong.
 #      The definition is not an authority on what complete should mean.
@@ -65,9 +65,9 @@ quote = "“{sentence}”"
 list_and = " and "
 
 [nav]
-part = "Part {n} of 4"
+part = "Part {n} of 7"
 back = "Back: {title}"
-next = "Next: Part {n} of 4"
+next = "Next: Part {n} of 7"
 next_investigation = "Next: Hundred Pieces"
 
 [lean_file]
@@ -105,42 +105,66 @@ yes = "Yes"
 no = "No"
 no_note = "That's fine. The question stays here if you change your mind."
 
-# === FP2: How does a computer check it? ===
+# === FP2: How do we name things? ===
 
 [fp2]
+title = "How do we name things?"
+lead = "Here is the same puzzle. In Lean, def means “define the custom name”, and : means “of the type”."
+step1 = "Four names"
+head1 = "A custom name for each piece"
+note1 = "Each line gives one piece its own name. Piece is the type: it says what kind of thing we are naming."
+reading = "Define the custom name {name} of the type Piece"
+note2 = "The letters after def are our choice. We could have chosen Banana, and Lean would accept it. We chose {name} because it is easy to read. In the Lean file, the rest of each line says where the piece is right now."
+
+# === FP3: How does a computer check it? ===
+
+[fp3]
 title = "How does a computer check it?"
-lead = "Here is the same puzzle and the same definition, written so that a computer can check it. In Lean, def means “define”, : means “is of the type”, Prop means “proposition” (a statement that can be True or False), and := means “is defined as”. The symbol ∧ looks like a little pointed roof or a caret (∧). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
-step1 = "1 · Four propositions"
+lead = "Here is the same puzzle and the same definition, written so that a computer can check it."
+step1 = "Four propositions"
 head1 = "Sentences that are True or False"
 note1 = "Each sentence inside quotation marks is a statement that can be True or False. We call such a statement a proposition."
-note1b = "Each Lean line says what its English line says. Notice which words stay the same and which words change. Lean decided each True and False."
-step2 = "2 · Joined with “and”"
-head2 = "We can define a “PuzzleIsComplete” proposition as all four propositions joined with “and”."
+note1b = "IsInTheCorrectPosition is a custom name too, defined with def, just like the names of the pieces. Each Lean line says what its English line says. Notice which words stay the same and which words change. Lean decided each True and False."
+
+# === FP4: Can we join them with “and”? ===
+
+[fp4]
+title = "Can we join them with “and”?"
+lead = "The symbol ∧ looks like a little pointed roof or a caret (∧). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
+step1 = "Joined with “and”"
+head1 = "We can define a “PuzzleIsComplete” proposition as all four propositions joined with “and”."
 join = "Join them with “and”"
+def_note = "In Lean, def means “define the custom name”, : means “of the type”, Prop means “proposition” (a statement that can be True or False), and := means “as”. Defining a name says what it stands for. It does not say that the proposition is True."
 read_title = "How do I read this definition?"
 read_parts = [
-  "Define",
-  "“The {puzzle} is complete”",
-  "is of the type",
+  "Define the custom name",
+  "{name}",
+  "of the type",
   "proposition (a statement that can be True or False)",
-  "is defined as",
+  "as",
   "and",
 ]
 note2 = "The symbol ∧ looks like a caret (∧) or the pointed top of a capital A, for And. Read ∧ as “and”. We use it to join two propositions to make a new proposition. The combined proposition is True exactly when both individual propositions are True. Notice that “and” appears outside the quotation marks. Here we have joined four propositions using three ∧ symbols. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
 
-# === FP3: One definition for all puzzles? ===
+# === FP5: What goes in the blank? ===
 
-[fp3]
-title = "One definition for all puzzles?"
-lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Could one definition work for all puzzles?"
-step1 = "1 · The repeated part"
+[fp5]
+title = "What goes in the blank?"
+lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Which words stay the same, and which words change?"
+step1 = "The repeated part"
 head1 = "The same sentence with a blank"
 note1 = "Notice the repeated words “is in the correct position”. Imagine a sentence with a blank. “___ is in the correct position.” In Lean, we write IsInTheCorrectPosition ___. A sentence with a blank is like a predicate. Fill in the blank with a particular piece and we have a proposition, which is True or False."
-step2 = "2 · For all pieces in the puzzle"
-head2 = "One definition for any puzzle"
+
+# === FP6: One definition for all puzzles? ===
+
+[fp6]
+title = "One definition for all puzzles?"
+lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Could one definition work for all puzzles?"
+step1 = "For all pieces in the puzzle"
+head1 = "One definition for any puzzle"
 read_title = "How do I read this definition?"
 read_parts = [
-  ["def", "Define"],
+  ["def", "Define the custom name"],
   ["IsComplete", "The name we chose for “is complete”"],
   ["(", "Begin describing the input."],
   ["puzzle", "The name we give the puzzle we are talking about"],
@@ -149,25 +173,23 @@ read_parts = [
   [")", "Finish describing the input."],
   [":", "The result is of type"],
   ["Prop", "proposition (a statement that can be True or False)"],
-  [":=", "is defined as"],
+  [":=", "as"],
   ["∀", "For all"],
   ["piece", "piece"],
   ["∈", "in"],
-  ["puzzle", "the puzzle"],
-  [".", "’s"],
-  ["pieces", "collection of pieces"],
+  ["puzzle.pieces", "the puzzle’s collection of pieces"],
   [",", "Pause before saying what must be true."],
   ["IsInTheCorrectPosition", "“___ is in the correct position”"],
   ["piece", "Use that same piece to fill in the blank."],
 ]
-note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's pieces”. Putting it all together, “For all pieces belonging to the puzzle, each piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
+note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's collection of pieces”. Putting it all together, “For all pieces in the puzzle's collection of pieces, the piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
 values = "For the {puzzle} as it is now, Lean decides both:"
 same = "Lean checks that the two definitions give the same answer, in every state of both puzzles."
 all = "IsComplete {value}"
 
-# === FP4: Is at least one piece out? ===
+# === FP7: Is at least one piece out? ===
 
-[fp4]
+[fp7]
 title = "Is at least one piece out?"
 prompt = "Is at least one piece out? Your answer:"
 definition_used = "Here, “At least one piece is out” means “There exists at least one piece belonging to the {puzzle} that is not in the correct position.”"

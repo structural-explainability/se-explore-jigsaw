@@ -67,9 +67,9 @@ def _embedded_data(page: str) -> str:
 
 @pytest.fixture(scope="module")
 def report(page: str, root: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """Run FP4's inlined logic against every Lean-decided puzzle state.
+    """Run FP7's inlined logic against every Lean-decided puzzle state.
 
-    FP4 embeds every decision the series shows.
+    FP7 embeds every decision the series shows.
     """
     if NODE is None:
         pytest.skip("Node is required to run the page's own JavaScript")
@@ -129,7 +129,7 @@ def test_comparison_names_the_false_propositions(report: dict) -> None:
 
 
 def test_at_least_one_answer_is_compared_with_lean(report: dict) -> None:
-    """FP4 compares the answer with Lean's decision of at least one piece out."""
+    """FP7 compares the answer with Lean's decision of at least one piece out."""
     assert report["someOut"]["SunnyDayPuzzle/1110"][0] == (
         "You answered True. The definition also answers True, "
         "because “The tree piece is in the correct position” is False."

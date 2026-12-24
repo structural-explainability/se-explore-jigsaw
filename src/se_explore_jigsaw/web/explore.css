@@ -318,7 +318,7 @@ dialog.lean-file pre { overflow-x: auto; }
 }
 .theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
 
-/* === FP2 to FP4: the steps below the activity === */
+/* === FP2 to FP7: the steps below the activity === */
 .lead { margin: -8px 0 18px; font-size: 16px; max-width: 760px; }
 .lesson { padding: 6px 16px 12px; }
 .lesson .step:first-child { border-top: none; }

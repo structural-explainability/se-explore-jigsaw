@@ -2140,7 +2140,7 @@
   ],
   "lean_sources": {
     "SE/Explore/Jigsaw/HundredPieces/Domain.lean": "d87fe25e22d41875ab957955eaccd4e4bcfae0a0e38ed6198938b803d8f3b443",
-    "SE/Explore/Jigsaw/HundredPieces/Propositions.lean": "b3db1855dc427a52e5cc749ff6ffb10976e2e57495cdf31524fd57fa52847632",
+    "SE/Explore/Jigsaw/HundredPieces/Propositions.lean": "71ec28466d3920e656d1f58dc025e8c4ed1f37f601aa87a3fd4fceee2fba6a5e",
     "templates/HundredPiecesSituation.lean.template": "16762a2ff7153e167b87de38bd47bba5417608c217084a2091544fcbfc9cc632",
     "reference/hundred-pieces-situations.toml": "44600c270f2fb6972f0ac14b3e02bb3ea870ae3aa3ae3ee90f12befa7c3f90a6"
   }

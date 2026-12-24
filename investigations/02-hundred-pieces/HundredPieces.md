@@ -13,9 +13,12 @@ answer it precisely; HP1 shows that the question was not yet fully specified.
 | Page | What the participant discovers |
 | --- | --- |
 | FP1 | We can specify what we mean. |
-| FP2 | A computer can check our reasoning. |
-| FP3 | We can express the same definition more generally. |
-| FP4 | We can reason differently and reach the same conclusion. |
+| FP2 | We can choose a name for each thing. |
+| FP3 | A computer can check our reasoning. |
+| FP4 | We can join propositions to define another. |
+| FP5 | We can see what repeats and what changes. |
+| FP6 | We can express the same definition more generally. |
+| FP7 | We can reason differently and reach the same conclusion. |
 | HP1 | We can reason correctly and reach different conclusions. |
 
 ### The puzzle and its situations
