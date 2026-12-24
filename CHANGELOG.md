@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - Four-Piece Board Puzzle Lean domain model (`SE.Explore.Jigsaw.FourPieces`):
@@ -72,6 +76,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Tests that run the page's own inlined JavaScript against every Lean decision,
   check generated Lean and the pages are current, and check each page's
   curriculum boundaries.
+- `rel.ps1` and the `lint/` package: the standard Lean release checks.
 - Shared navigation to the Reading Lean and Mathematical Symbols
   references from all investigation pages and the exploration home page.
 - Accessible reference links that open in a new tab,
@@ -188,10 +193,7 @@ Build and validate distributions.
 uv run se-explore-jigsaw --help
 uv run se-explore-jigsaw generate
 
-lake clean
-lake build --wfail
-lake test
-lake env leanchecker SE SETest
+./rel.ps1
 
 uv run se-explore-jigsaw export
 uv run se-explore-jigsaw build
@@ -237,6 +239,7 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-explore-jigsaw/commits/main
+[Unreleased]: https://github.com/structural-explainability/se-explore-jigsaw/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/structural-explainability/se-explore-jigsaw/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->

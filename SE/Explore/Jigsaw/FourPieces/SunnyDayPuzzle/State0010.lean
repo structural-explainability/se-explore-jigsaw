@@ -44,7 +44,7 @@ def sunnyDayPuzzle : Puzzle := { pieces := [sunPiece, housePiece, dogPiece, tree
 --       IsInTheCorrectPosition piece
 
 -- Lean checks that both definitions give the same answer.
--- ↔ is how Lean writes "exactly when".
+-- ↔ is how Lean writes "if and only if".
 example : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide
 -- explore:end forall
 
@@ -57,7 +57,7 @@ example : SunnyDayPuzzleIsComplete ↔ IsComplete sunnyDayPuzzle := by decide
 --       ¬ IsInTheCorrectPosition piece
 
 -- Two ways to reason, one answer:
--- the puzzle is complete exactly when it is not the case that at least one piece is out.
+-- the puzzle is complete if and only if it is not the case that at least one piece is out.
 example : IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle := by decide
 
 -- Lean checks the answer for the puzzle as it is now.
