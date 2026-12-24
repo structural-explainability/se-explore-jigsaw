@@ -187,7 +187,12 @@ Build and validate distributions.
 ```shell
 uv run se-explore-jigsaw --help
 uv run se-explore-jigsaw generate
-lake build
+
+lake clean
+lake build --wfail
+lake test
+lake env leanchecker SE SETest
+
 uv run se-explore-jigsaw export
 uv run se-explore-jigsaw build
 
