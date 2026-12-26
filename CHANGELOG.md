@@ -22,6 +22,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   that exactly four full arrangements fit and exactly one is upright, and
   `four-piece-jigsaw-export`, Lean's decisions for all 13,505 arrangements
   (`data/four-piece-jigsaw/assemblies.json`).
+- Behind the Mask, FJ2 (`docs/en/behind-the-mask.html`), "Can we establish whether
+  the puzzle is complete?": cover any part of three puzzles, say what the visible
+  part settles, and see what Z3 finds.
+- Z3's answers for all 48 views (`data/four-piece-jigsaw/behind-the-mask.json`),
+  with tests that compare every answer with Lean's decisions.
 - A footer on every puzzle page: this repository on GitHub, and Structural
   Explainability.
 - Tests that compare every decision with a separate rule and run the page's own

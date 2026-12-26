@@ -1,0 +1,255 @@
+{
+  "schema": "se-explore-jigsaw/behind-the-mask/1",
+  "decided_by": "Z3 5.5.0",
+  "sources": {
+    "src/se_explore_jigsaw/behind_the_mask.py": "6e0d1e1ce89fc329b2f23cd739c4dff014540d6184f594fafc45da8ee9a489fe",
+    "data/four-piece-jigsaw/assemblies.json": "56c3238824e0f111f15a7113fc31ca47f63f9edb57d63b3e200da1d5515b36d9"
+  },
+  "puzzles": {
+    "1": "s0h0d0t0",
+    "2": "s0h0d0--",
+    "3": "s0h1d0t0"
+  },
+  "answers": {
+    "1/0000": {
+      "complete": "s0h0d0t0",
+      "incomplete": null,
+      "arrangements": 1
+    },
+    "1/0001": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0h0d0--",
+      "arrangements": 5
+    },
+    "1/0010": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0h0--t0",
+      "arrangements": 5
+    },
+    "1/0011": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0h0t1d1",
+      "arrangements": 49
+    },
+    "1/0100": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0--d0t0",
+      "arrangements": 5
+    },
+    "1/0101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1d0h1",
+      "arrangements": 49
+    },
+    "1/0110": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0d1h1t0",
+      "arrangements": 49
+    },
+    "1/0111": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1d1h0",
+      "arrangements": 709
+    },
+    "1/1000": {
+      "complete": "s0h0d0t0",
+      "incomplete": "--h0d0t0",
+      "arrangements": 5
+    },
+    "1/1001": {
+      "complete": "s0h0d0t0",
+      "incomplete": "t1h0d0s1",
+      "arrangements": 49
+    },
+    "1/1010": {
+      "complete": "s0h0d0t0",
+      "incomplete": "d1h0s1t0",
+      "arrangements": 49
+    },
+    "1/1011": {
+      "complete": "s0h0d0t0",
+      "incomplete": "t1h0d2s1",
+      "arrangements": 709
+    },
+    "1/1100": {
+      "complete": "s0h0d0t0",
+      "incomplete": "h1s1d0t0",
+      "arrangements": 49
+    },
+    "1/1101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "h1t1d0s1",
+      "arrangements": 709
+    },
+    "1/1110": {
+      "complete": "s0h0d0t0",
+      "incomplete": "d3h1s1t0",
+      "arrangements": 709
+    },
+    "1/1111": {
+      "complete": "h3t3s3d3",
+      "incomplete": "h2----d2",
+      "arrangements": 13505
+    },
+    "2/0000": {
+      "complete": null,
+      "incomplete": "s0h0d0--",
+      "arrangements": 1
+    },
+    "2/0001": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0h0d0--",
+      "arrangements": 5
+    },
+    "2/0010": {
+      "complete": null,
+      "incomplete": "s0h0d1--",
+      "arrangements": 9
+    },
+    "2/0011": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0h0t1d1",
+      "arrangements": 49
+    },
+    "2/0100": {
+      "complete": null,
+      "incomplete": "s0h1d0--",
+      "arrangements": 9
+    },
+    "2/0101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1d0h1",
+      "arrangements": 49
+    },
+    "2/0110": {
+      "complete": null,
+      "incomplete": "s0d1h1--",
+      "arrangements": 121
+    },
+    "2/0111": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1h1d0",
+      "arrangements": 709
+    },
+    "2/1000": {
+      "complete": null,
+      "incomplete": "s1h0d0--",
+      "arrangements": 9
+    },
+    "2/1001": {
+      "complete": "s0h0d0t0",
+      "incomplete": "t1h0d0s1",
+      "arrangements": 49
+    },
+    "2/1010": {
+      "complete": null,
+      "incomplete": "d1h0s1--",
+      "arrangements": 121
+    },
+    "2/1011": {
+      "complete": "s0h0d0t0",
+      "incomplete": "t1h0d2s1",
+      "arrangements": 709
+    },
+    "2/1100": {
+      "complete": null,
+      "incomplete": "h1s1d0--",
+      "arrangements": 121
+    },
+    "2/1101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "h1t1d0s1",
+      "arrangements": 709
+    },
+    "2/1110": {
+      "complete": null,
+      "incomplete": "d1h1s1--",
+      "arrangements": 2161
+    },
+    "2/1111": {
+      "complete": "h3t3s3d3",
+      "incomplete": "s2h3t1d2",
+      "arrangements": 13505
+    },
+    "3/0000": {
+      "complete": null,
+      "incomplete": "s0h1d0t0",
+      "arrangements": 1
+    },
+    "3/0001": {
+      "complete": null,
+      "incomplete": "s0h1d0t1",
+      "arrangements": 5
+    },
+    "3/0010": {
+      "complete": null,
+      "incomplete": "s0h1d1t0",
+      "arrangements": 5
+    },
+    "3/0011": {
+      "complete": null,
+      "incomplete": "s0h1t1d1",
+      "arrangements": 49
+    },
+    "3/0100": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0--d0t0",
+      "arrangements": 5
+    },
+    "3/0101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1d0h1",
+      "arrangements": 49
+    },
+    "3/0110": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0d1h1t0",
+      "arrangements": 49
+    },
+    "3/0111": {
+      "complete": "s0h0d0t0",
+      "incomplete": "s0t1d1h0",
+      "arrangements": 709
+    },
+    "3/1000": {
+      "complete": null,
+      "incomplete": "s1h1d0t0",
+      "arrangements": 5
+    },
+    "3/1001": {
+      "complete": null,
+      "incomplete": "t1h1d0s1",
+      "arrangements": 49
+    },
+    "3/1010": {
+      "complete": null,
+      "incomplete": "d1h1s1t0",
+      "arrangements": 49
+    },
+    "3/1011": {
+      "complete": null,
+      "incomplete": "t1h1d1s1",
+      "arrangements": 709
+    },
+    "3/1100": {
+      "complete": "s0h0d0t0",
+      "incomplete": "h1s1d0t0",
+      "arrangements": 49
+    },
+    "3/1101": {
+      "complete": "s0h0d0t0",
+      "incomplete": "h1t0d0s1",
+      "arrangements": 709
+    },
+    "3/1110": {
+      "complete": "s0h0d0t0",
+      "incomplete": "d3s1h1t0",
+      "arrangements": 709
+    },
+    "3/1111": {
+      "complete": "h3t3s3d3",
+      "incomplete": "d3t2h2--",
+      "arrangements": 13505
+    }
+  }
+}

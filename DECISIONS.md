@@ -326,6 +326,32 @@ would fit too.
 
 ---
 
+## EXJ-D-0014: Z3 is introduced when part of the puzzle is hidden
+
+### Date recorded
+
+2026-12-26
+
+### Decision
+
+Behind the Mask (FJ2) introduces Z3, using the Four-Piece Jigsaw Puzzle.
+Z3 is not mentioned on the earlier pages.
+Python asks Z3 about every view when the data is exported, and the page looks up
+the answers. Building the pages does not need Z3.
+
+### Rationale
+
+Decided by the user: Z3 belongs where we cannot see everything.
+The familiar puzzle lets the new idea be the only new thing.
+
+### Consequences
+
+- `z3-solver` is a development dependency.
+- The tests compare Z3's answers with Lean's decisions, so the two cannot disagree.
+- Alloy and Refinery are not introduced here.
+
+---
+
 ## EXJ-D-0007: The participant answers; the definition answers; we compare
 
 ### Date recorded

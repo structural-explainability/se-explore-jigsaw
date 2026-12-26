@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can we establish whether the puzzle is complete? · Behind the Mask · SE Explore: Jigsaw</title>
+<script>
+/* Light, dark or system: the page's own choice if the reader made one,
+   otherwise the documentation site's stored choice, otherwise the system. */
+(function () {
+  var OWN = "se-explore-jigsaw.theme";
+  function own() {
+    try {
+      var v = localStorage.getItem(OWN);
+      return v === "light" || v === "dark" || v === "system" ? v : null;
+    } catch (e) { return null; }
+  }
+  function site() {
+    try {
+      var key = null, len = -1;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.slice(-10) === ".__palette") {
+          var root = k.slice(0, -10);
+          if (location.pathname.indexOf(root) === 0 && root.length > len) { key = k; len = root.length; }
+        }
+      }
+      if (!key) return null;
+      var c = (JSON.parse(localStorage.getItem(key)) || {}).color || {};
+      if (c.media === "(prefers-color-scheme)") return null;
+      return c.scheme === "slate" ? "dark" : c.scheme === "default" ? "light" : null;
+    } catch (e) { return null; }
+  }
+  function choice() {
+    var o = own();
+    if (o) return o;
+    return site() || "system";
+  }
+  function apply() {
+    var t = choice(), r = document.documentElement;
+    if (t === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    document.dispatchEvent(new Event("jigsaw-theme"));
+  }
+  window.JigsawTheme = {
+    get: choice,
+    set: function (t) { try { localStorage.setItem(OWN, t); } catch (e) {} apply(); },
+  };
+  apply();
+  window.addEventListener("storage", apply);
+})();
+</script>
+<style>
+/* explore.css: SE Explore visual language.
+ *
+ * Tokens follow the MathOps pages (surface, page, text, grid, series-1
+ * blue, series-2 orange) so Explore and MathOps read as one family.
+ * REQ: Green marks available user actions only. It never marks a value,
+ *      a definition or an answer as right.
+ * REQ: True and False are words with fixed marks (filled, outlined),
+ *      never green and red.
+ */
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f3f4f6; --page: #f9f9f9;
+  --text-primary: #191919; --text-secondary: #5f5f5f;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --wash: rgba(37,125,224,0.08);
+  --action: #1f883d; --action-hover: #1a7f37; --action-ink: #ffffff;
+  --action-soft: rgba(31,136,61,0.12);
+  --board: #eef1ec; --out-bg: #f1ede6;
+  --chip-bg: rgba(255,255,255,0.92); --chip-ink: #1f2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #a3a3a3;
+    --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+    --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+    --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+    --action-soft: rgba(46,160,67,0.18);
+    --board: #1d231e; --out-bg: #231f1a;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222222; --page: #0b0b0b;
+  --text-primary: #efefef; --text-secondary: #a3a3a3;
+  --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+  --series-1: #4a9af0; --series-2: #e76624; --wash: rgba(51,140,237,0.14);
+  --action: #2ea043; --action-hover: #3fb950; --action-ink: #ffffff;
+  --action-soft: rgba(46,160,67,0.18);
+  --board: #1d231e; --out-bg: #231f1a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.art-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 20px clamp(12px, 3vw, 32px) 32px;
+  line-height: 1.5; font-size: 15px;
+}
+.viz-root > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+h1 { font-size: clamp(26px, 4vw, 36px); margin: 4px 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+/* WHY: Show Lean exactly as written: no ligatures turning != into ≠. */
+code, pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* === Header === */
+.kicker { margin: 0; display: flex; gap: 10px; color: var(--text-secondary);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.kicker span + span::before { content: "/"; margin-right: 10px; color: var(--axis); }
+.definition-used { margin: 0 0 18px; color: var(--text-secondary); font-size: 16px; max-width: 760px; }
+
+/* === Layout === */
+/* WHY: The answer sits under the puzzle, so a participant can move a piece
+ *      and answer without scrolling; the definition gets the wide column
+ *      so its Lean reads line for line beside the English. */
+.layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-areas: "puzzle definition" "answer definition"; gap: 14px 18px; align-items: start; }
+.stage { grid-area: puzzle; }
+.definition { grid-area: definition; }
+.answer { grid-area: answer; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "puzzle" "definition" "answer"; }
+}
+.stage, .card, .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; }
+.stage { padding: 14px 16px; }
+.card { padding: 14px 16px; }
+.hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; text-align: center; }
+
+/* === Puzzle: a wooden board with four cut-outs === */
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.chooser { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.chooser select { font: inherit; font-size: 15px; color: var(--text-primary); background: var(--surface-1);
+  border: 1.5px solid var(--action); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.chooser select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.puzzle-svg { width: 100%; height: auto; display: block; user-select: none; }
+.board { fill: #d8b47e; stroke: #a8875a; stroke-width: 2; }
+.out-area {
+  fill: #c9e2ee;
+  stroke: #83acbf;
+  stroke-width: 1.5;
+}
+.area-label {
+  fill: #284e63;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.recess-outline { fill: none; stroke: #6e5232; stroke-width: 3; }
+.recess-fill { fill: #a9844f; }
+
+.recess.empty .recess-fill {
+  fill: #896134;
+}
+.recess { outline: none; }
+/* WHY: An empty cut-out is a place the participant can put a piece back. */
+.recess.empty { cursor: pointer; }
+.recess.empty .recess-outline {
+  stroke: #5e401f;
+  stroke-width: 6;
+}
+.recess:focus-visible .recess-outline { stroke: var(--series-1); stroke-width: 4; stroke-dasharray: none; }
+.piece, .piece-label { transform-box: view-box; transform-origin: 0 0;
+  transition: transform 320ms cubic-bezier(.2,.8,.3,1); }
+.piece { cursor: pointer; outline: none; }
+
+.piece.out {
+  filter: drop-shadow(4px 5px 3px rgba(35, 45, 55, 0.32));
+}
+/* WHY: Green outlines what can be clicked. The outline sits under the fill,
+ *      so only its outer edge shows, even for shapes made of several parts. */
+.piece-outline { fill: var(--action); stroke: var(--action); stroke-width: 3.5; }
+.piece:hover .piece-outline { stroke-width: 6; }
+.piece:focus-visible .piece-outline { fill: var(--series-1); stroke: var(--series-1); stroke-width: 7; }
+.peg { fill: #f1dfbf; stroke: #a8875a; stroke-width: 1.5; }
+.piece-label { pointer-events: none; }
+.piece-label rect { fill: var(--chip-bg); stroke: rgba(20,30,40,0.25); }
+.piece-label text { fill: var(--chip-ink); font-size: 12.5px; font-weight: 600; }
+
+/* === Values: True filled, False outlined; never green or red === */
+.value { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px;
+  border: 1.5px solid var(--text-primary); min-width: 58px; text-align: center; }
+.value-true { background: var(--text-primary); color: var(--page); }
+.value-false { background: transparent; color: var(--text-primary); }
+
+/* === Definition === */
+.def-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) 64px;
+  gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); }
+.def-columns { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.def-head { border-top: 0; font-weight: 600; }
+.def-en { font-size: 15.5px; }
+/* WHY: Lean may wrap at a space on narrow screens, never inside a name. */
+.def-lean { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; overflow-wrap: normal; }
+.def-lean.indent { padding-left: 2ch; }
+.def-value { justify-self: end; }
+@media (max-width: 560px) {
+  .def-row { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 2px; }
+  .def-row .def-lean { grid-column: 1; grid-row: 2; }
+  .def-columns > span:first-child { display: none; }
+}
+
+/* === Answer: green means "you can do this" === */
+.prompt { margin: 0 0 10px; font-size: 17px; font-weight: 600; text-align: center; }
+.choices { display: flex; gap: 12px; justify-content: center; }
+button { font: inherit; cursor: pointer; border-radius: 6px; }
+.choice { min-width: 110px; padding: 7px 18px; font-weight: 600; font-size: 16px;
+  background: var(--surface-1); color: var(--action); border: 1.5px solid var(--action); }
+.choice:hover { background: var(--action-soft); }
+.choice.chosen { background: var(--action); color: var(--action-ink); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.result { margin: 14px 0 0; min-height: 1.5em; font-size: 16px; text-align: center; }
+
+/* === Panels === */
+.panel { margin-top: 14px; padding: 10px 16px; }
+.panel summary { cursor: pointer; font-weight: 600; }
+
+/* === Reading Lean: paired Lean and English blocks === */
+
+.lean-guide {
+  margin: 12px 0;
+}
+
+.lean-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lean-guide dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.lean-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--wash);
+  border-left: 4px solid var(--series-1);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.lean-guide dt {
+  font-weight: 600;
+}
+
+.lean-guide dd {
+  margin: 0;
+}
+
+.lean-guide code {
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .lean-guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+.note { color: var(--text-secondary); font-size: 13.5px; margin: 8px 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { text-align: center; padding: 4px 10px; border-bottom: 1px solid var(--grid); }
+thead th { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.truth .every { border-left: 2px solid var(--grid); }
+.truth tr.current td { background: var(--wash); }
+.truth tr.current td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+.step pre, dialog.lean-file pre { margin: 6px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
+.source { margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.source summary { cursor: pointer; font-size: 13px; }
+.source p { margin: 2px 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece, .piece-label { transition: none; }
+}
+
+/* === Lean file: the ⓘ button and its dialog === */
+.lean-head { display: inline-flex; align-items: center; gap: 0.4rem; }
+.info {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; padding: 0;
+  font: 700 0.85rem/1 Georgia, "Times New Roman", serif; text-transform: none;
+  color: var(--action); background: none; border: 1.5px solid var(--action);
+  border-radius: 999px; cursor: pointer;
+}
+.info:hover, .info:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file {
+  width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+  padding: 1rem 1.25rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+dialog.lean-file::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.close {
+  font: inherit; padding: 0.3rem 0.9rem; cursor: pointer; color: var(--action);
+  background: none; border: 1.5px solid var(--action); border-radius: 8px;
+}
+.close:hover, .close:focus-visible { background: var(--action); color: var(--action-ink); }
+dialog.lean-file pre { overflow-x: auto; }
+
+/* === The Lean, step by step === */
+.step { padding: 0.75rem 0; border-top: 1px solid var(--grid); }
+.step:first-of-type { border-top: none; }
+.step-number { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.step h2 { margin: 0.15rem 0 0.4rem; font-size: 1.05rem; }
+.prop-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  gap: 0.75rem; align-items: center; padding: 0.35rem 0; border-top: 1px solid var(--border);
+}
+.prop-row code { word-break: keep-all; }
+.note .value { margin-left: 0.25rem; }
+
+/* === The Lean column: off until the reader says Yes === */
+.definition:not(.show-lean) .def-lean,
+.definition:not(.show-lean) .lean-head { display: none; }
+.definition:not(.show-lean) .def-row { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* === Yes (green, the encouraged choice) and No (quiet) === */
+.learn-question { font-weight: 600; margin-top: 14px !important; }
+.learn-choices { display: flex; gap: 10px; margin: 4px 0 8px; }
+.learn-yes, .learn-no { font: inherit; font-size: 15px; font-weight: 600; padding: 6px 22px; border-radius: 8px; cursor: pointer; }
+.learn-yes { color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action); }
+.learn-yes:hover, .learn-yes:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.learn-no { color: var(--text-secondary); background: none; border: 1.5px solid var(--axis); }
+.learn-no:hover, .learn-no:focus-visible { color: var(--text-primary); border-color: var(--text-secondary); }
+.learn-yes[aria-pressed="true"], .learn-no[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grid); }
+.learn-note { color: var(--text-secondary); font-size: 14px !important; }
+.panel[hidden], .step [hidden] { display: none; }
+
+/* === Introducing Lean === */
+.lean-intro { margin-top: 10px; }
+.lean-intro p { max-width: 760px; margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
+.file-row { display: flex; align-items: center; gap: 0.5rem; margin: 6px 0 4px; font-size: 14px; }
+
+/* === Light / dark / system toggle === */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top-row .kicker { margin: 0; }
+
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 8px 0 12px;
+  font-size: 14px;
+}
+
+.reference-links a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reference-links a:hover {
+  text-decoration-thickness: 2px;
+}
+.theme-toggle {
+  font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; cursor: pointer; white-space: nowrap;
+  color: var(--action); background: none; border: 1.5px solid var(--action); border-radius: 999px;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible { background: var(--action); color: var(--action-ink); }
+
+/* === FP2 to FP7: the steps below the activity === */
+.lead { margin: -8px 0 18px; font-size: 16px; max-width: 760px; }
+.lesson { padding: 6px 16px 12px; }
+.lesson .step:first-child { border-top: none; }
+.join {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+  color: var(--action-ink); background: var(--action); border: 1.5px solid var(--action);
+}
+.join:hover, .join:focus-visible { background: var(--action-hover); border-color: var(--action-hover); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.pair pre { margin: 0; }
+.hl { background: var(--wash); border-radius: 3px; }
+.blank { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.values code { margin-left: 0.4rem; }
+.reasoning { margin: 4px 0; font-size: 15.5px; }
+
+/* === Back and next === */
+.series { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 600; }
+.series a { color: var(--action); text-decoration: none; border: 1.5px solid var(--action); border-radius: 8px; padding: 6px 14px; }
+.series a:hover, .series a:focus-visible { background: var(--action); color: var(--action-ink); }
+.learn-yes { text-decoration: none; display: inline-block; }
+
+/* === Hundred Pieces === */
+.story { color: var(--text-primary); }
+.hp-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+.hp-layout .stage, .hp-layout .answer { grid-area: auto; }
+.hp-layout .stage { position: sticky; top: 8px; }
+.hp-side { display: grid; gap: 12px; }
+.hp-side .lead { margin: 4px 0 0; font-size: 15px; }
+@media (max-width: 900px) { .hp-layout .stage { position: static; } }
+@media (max-width: 900px) { .hp-layout { grid-template-columns: minmax(0, 1fr); } }
+.hp-layout .choices { flex-wrap: wrap; }
+.hp-layout .choice { min-width: 92px; }
+.hp-slot { fill: #a9844f; stroke: #6e5232; stroke-width: 1; }
+.hp-edge { fill: none; stroke: rgb(0 0 0 / 0.28); stroke-width: 0.8; }
+.hp-lost path { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+.hp-note { fill: var(--text-secondary); font-size: 13px; }
+/* WHY: Blue outlines the collection a definition reasons about; green stays
+ *      for what the participant can press. */
+.hp-highlight path { fill: none; stroke: var(--series-1); stroke-width: 2.6; }
+.hp-dim { opacity: 0.28; }
+.hp-defs h2 { margin-top: 4px; }
+.hp-def-grid { display: grid; gap: 12px; }
+.hp-def { background: var(--surface-1); }
+.hp-def.showing { box-shadow: inset 0 0 0 2px var(--series-1); }
+.hp-def h3 { margin: 0 0 4px; font-size: 16px; }
+.hp-english { margin: 0 0 8px; font-size: 15.5px; }
+.hp-count-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.hp-count { font-weight: 600; }
+.show { font: inherit; font-size: 13.5px; font-weight: 600; padding: 3px 12px; border-radius: 999px;
+  color: var(--action); background: none; border: 1.5px solid var(--action); }
+.show:hover, .show:focus-visible, .show[aria-pressed="true"] { background: var(--action); color: var(--action-ink); }
+.prompt.small { font-size: 15px; }
+.same-board { font-size: 14.5px; }
+.lesson-title { font-size: 17px; margin: 8px 0 0; }
+.truth td.left { text-align: left; }
+
+/* === Footer: the project on GitHub === */
+/* WHY: On a short page the footer sits at the bottom of the window, in view. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+#app { flex: 1 0 auto; min-height: 0; }
+.viz-root.site-footer { min-height: 0; padding-top: 0; padding-bottom: 12px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 14px; }
+.site-footer a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--text-secondary); text-decoration: none; }
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--text-primary); text-decoration: underline; }
+
+/* four-piece-jigsaw.css: added to explore.css on the Four-Piece Jigsaw Puzzle page only. */
+.fj-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+@media (max-width: 900px) { .fj-layout { grid-template-columns: minmax(0, 1fr); } }
+.fj-layout .stage { grid-area: auto; }
+.fj-column { display: grid; gap: 14px; }
+.fj-board { touch-action: manipulation; }
+.fj-place { fill: var(--board); stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fj-open { cursor: pointer; } .fj-open .fj-place { stroke: var(--action); stroke-width: 2.5; }
+.fj-piece { cursor: pointer; }
+.fj-edge { fill: none; stroke: #4b3a26; stroke-width: 1.2; }
+.fj-piece:hover .fj-edge { stroke: var(--action); stroke-width: 2.5; }
+.fj-piece.selected .fj-edge { stroke: var(--series-1); stroke-width: 4; }
+.fj-board g:focus { outline: none; }
+.fj-board g:focus-visible .fj-edge, .fj-board g:focus-visible .fj-place { stroke: var(--series-1); stroke-width: 5; stroke-dasharray: none; }
+.fj-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fj-actions button { font: inherit; font-size: 14.5px; font-weight: 600; min-height: 44px; padding: 6px 14px; cursor: pointer;
+  color: var(--action); background: var(--surface-1); border: 1.5px solid var(--action); border-radius: 8px; }
+.fj-actions button:hover { background: var(--action-soft); }
+.fj-actions button[aria-pressed="true"] { background: var(--action); color: var(--action-ink); }
+.fj-actions button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.fj-say { min-height: 1.5em; margin: 10px 0 0; color: var(--text-secondary); }
+.fj-judgment { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--grid); }
+.fj-judgment .why { grid-column: 1 / -1; font-size: 13.5px; color: var(--text-secondary); }
+.fj-judgment .waiting { color: var(--text-secondary); font-size: 13px; }
+.fj-final { margin-top: 12px; font-size: 17px; font-weight: 600; } .fj-final .why { font-weight: 400; }
+.fj-ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fj-ways figure { margin: 0; text-align: center; font-size: 13px; color: var(--text-secondary); }
+.fj-ways svg { display: block; width: 100%; border: 1.5px dashed var(--axis); border-radius: 4px; background: var(--board); }
+
+/* behind-the-mask.css: added after the Four-Piece Jigsaw Puzzle styles. */
+.bm-cover { cursor: pointer; }
+.bm-cover rect { fill: #1d1d24; stroke: #000; stroke-width: 1.5; }
+.bm-cover path { fill: #0a0a0d; stroke: #5b5b6b; stroke-width: 1.5; }
+.bm-cover circle { fill: #f4f1e8; }
+.bm-open { cursor: pointer; }
+.bm-open .hit { fill: transparent; }
+.bm-board g:focus { outline: none; }
+.bm-board g:focus-visible rect { stroke: var(--series-1); stroke-width: 5; }
+.bm-board .bm-open:hover .hit, .bm-board .bm-cover:hover rect { stroke: var(--action); stroke-width: 4; }
+.bm-found { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 4px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grid); }
+.bm-found h3 { margin: 0; font-size: 15px; font-weight: 400; }
+.bm-found p { margin: 2px 0 0; }
+.bm-found .answer { font-size: 18px; font-weight: 600; }
+.bm-found svg { width: 132px; }
+.bm-found .possible { fill: none; stroke: var(--series-1); stroke-width: 4; stroke-dasharray: 9 7; }
+.bm-conclusion { font-size: 18px; font-weight: 600; margin: 12px 0 0; }
+@media (max-width: 480px) { .bm-found { grid-template-columns: minmax(0, 1fr); } }
+
+</style>
+</head>
+<body>
+<div id="app" class="viz-root"></div>
+<footer class="viz-root site-footer">
+<nav aria-label="Project">
+<a href="https://github.com/structural-explainability/se-explore-jigsaw"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>se-explore-jigsaw on GitHub</a>
+<a href="https://github.com/structural-explainability">Structural Explainability</a>
+</nav>
+</footer>
+<noscript><p>This investigation needs JavaScript to move the pieces.</p></noscript>
+<script type="application/json" id="explore-data">{"page":"fj2","text":{"page":{"title":"Four-Piece Board Puzzle · SE Explore: Puzzles","kicker":"SE Explore · Jigsaw","home":"Home","references":"References","reading_lean":"Reading Lean","reading_lean_url":"https://structural-explainability.github.io/.github/en/reference/reading-lean/","symbols":"Mathematical Symbols","symbols_url":"https://structural-explainability.github.io/.github/en/reference/mathematical-symbols/","new_tab":"(opens in a new tab)","investigation":"Four-Piece Board Puzzle"},"theme":{"label":"Theme","system":"System","light":"Light","dark":"Dark","aria":"Theme: {theme}. Press to change."},"source":{"label":"Where the True and False come from","file":"Data: {file}","sha":"SHA-256: {sha}"},"names":{"sunPiece":"sun piece","housePiece":"house piece","dogPiece":"dog piece","treePiece":"tree piece"},"here":{"investigation":"Behind the Mask","title":"Can we establish whether the puzzle is complete?","start":"A mask covers part of the puzzle. What can you tell from the part you see?","puzzle":"Puzzle {n}","board_aria":"The puzzle, with four places. A mask covers some of them.","tap":"Tap a place to cover it or uncover it.","lift":"Lift the whole mask","cover":"Cover everything","covered_aria":"Row {row}, column {column}: covered. Press to uncover.","empty_aria":"Row {row}, column {column}: no piece. Press to cover.","piece_aria":"Row {row}, column {column}: the {piece}, {way}. Press to cover.","way0":"upright","way1":"facing right","way2":"upside down","way3":"facing left","question":"What can you tell from what you see?","definition":"Here, complete means all four pieces are in and the sides that touch fit, any way up.","complete":"It must be complete","incomplete":"It cannot be complete","open":"I cannot tell yet","found_title":"What Z3 found","waiting":"Choose your answer first. Then see what Z3 finds.","you_said":"You said: “{choice}.”","could_complete":"Could the puzzle be complete?","could_incomplete":"Could the puzzle be incomplete?","yes":"Yes","no":"No","one_possibility":"One possibility that Z3 found. The dashed part is not a look behind the mask.","what_you_see":"This is the puzzle you see.","none_found":"Nothing behind the mask could make it so.","none_seen":"What you see rules it out.","so_complete":"It must be complete.","so_incomplete":"It cannot be complete.","so_open":"We cannot tell yet.","why_open":"Both are possible. What could you uncover to settle it?","why_settled":"What you see is enough. You do not need to lift the mask.","why_seen":"Nothing is covered, so there is only one possibility.","arrangement":"Only {n} arrangement matches what you see.","arrangements":"{n} arrangements match what you see.","python_title":"How Python asks Z3","python_note":"Python asks. Z3 reasons. Python reports. Z3 is a solver: tell it what you know, and it looks for a case that fits, or shows that there is none.","decided":"{solver} answered both questions for all 48 views. The shapes of the pieces come from Lean, and every answer agrees with Lean's own decisions. This page only looks them up."}},"pieces":[{"id":"sunPiece","home":0,"edges":["flat","tab round","tab pointed","flat"]},{"id":"housePiece","home":1,"edges":["flat","flat","tab double","socket round"]},{"id":"dogPiece","home":2,"edges":["socket pointed","tab square","flat","flat"]},{"id":"treePiece","home":3,"edges":["socket double","flat","flat","socket square"]}],"puzzles":{"1":"s0h0d0t0","2":"s0h0d0--","3":"s0h1d0t0"},"answers":{"1/0000":{"complete":"s0h0d0t0","incomplete":null,"arrangements":1},"1/0001":{"complete":"s0h0d0t0","incomplete":"s0h0d0--","arrangements":5},"1/0010":{"complete":"s0h0d0t0","incomplete":"s0h0--t0","arrangements":5},"1/0011":{"complete":"s0h0d0t0","incomplete":"s0h0t1d1","arrangements":49},"1/0100":{"complete":"s0h0d0t0","incomplete":"s0--d0t0","arrangements":5},"1/0101":{"complete":"s0h0d0t0","incomplete":"s0t1d0h1","arrangements":49},"1/0110":{"complete":"s0h0d0t0","incomplete":"s0d1h1t0","arrangements":49},"1/0111":{"complete":"s0h0d0t0","incomplete":"s0t1d1h0","arrangements":709},"1/1000":{"complete":"s0h0d0t0","incomplete":"--h0d0t0","arrangements":5},"1/1001":{"complete":"s0h0d0t0","incomplete":"t1h0d0s1","arrangements":49},"1/1010":{"complete":"s0h0d0t0","incomplete":"d1h0s1t0","arrangements":49},"1/1011":{"complete":"s0h0d0t0","incomplete":"t1h0d2s1","arrangements":709},"1/1100":{"complete":"s0h0d0t0","incomplete":"h1s1d0t0","arrangements":49},"1/1101":{"complete":"s0h0d0t0","incomplete":"h1t1d0s1","arrangements":709},"1/1110":{"complete":"s0h0d0t0","incomplete":"d3h1s1t0","arrangements":709},"1/1111":{"complete":"h3t3s3d3","incomplete":"h2----d2","arrangements":13505},"2/0000":{"complete":null,"incomplete":"s0h0d0--","arrangements":1},"2/0001":{"complete":"s0h0d0t0","incomplete":"s0h0d0--","arrangements":5},"2/0010":{"complete":null,"incomplete":"s0h0d1--","arrangements":9},"2/0011":{"complete":"s0h0d0t0","incomplete":"s0h0t1d1","arrangements":49},"2/0100":{"complete":null,"incomplete":"s0h1d0--","arrangements":9},"2/0101":{"complete":"s0h0d0t0","incomplete":"s0t1d0h1","arrangements":49},"2/0110":{"complete":null,"incomplete":"s0d1h1--","arrangements":121},"2/0111":{"complete":"s0h0d0t0","incomplete":"s0t1h1d0","arrangements":709},"2/1000":{"complete":null,"incomplete":"s1h0d0--","arrangements":9},"2/1001":{"complete":"s0h0d0t0","incomplete":"t1h0d0s1","arrangements":49},"2/1010":{"complete":null,"incomplete":"d1h0s1--","arrangements":121},"2/1011":{"complete":"s0h0d0t0","incomplete":"t1h0d2s1","arrangements":709},"2/1100":{"complete":null,"incomplete":"h1s1d0--","arrangements":121},"2/1101":{"complete":"s0h0d0t0","incomplete":"h1t1d0s1","arrangements":709},"2/1110":{"complete":null,"incomplete":"d1h1s1--","arrangements":2161},"2/1111":{"complete":"h3t3s3d3","incomplete":"s2h3t1d2","arrangements":13505},"3/0000":{"complete":null,"incomplete":"s0h1d0t0","arrangements":1},"3/0001":{"complete":null,"incomplete":"s0h1d0t1","arrangements":5},"3/0010":{"complete":null,"incomplete":"s0h1d1t0","arrangements":5},"3/0011":{"complete":null,"incomplete":"s0h1t1d1","arrangements":49},"3/0100":{"complete":"s0h0d0t0","incomplete":"s0--d0t0","arrangements":5},"3/0101":{"complete":"s0h0d0t0","incomplete":"s0t1d0h1","arrangements":49},"3/0110":{"complete":"s0h0d0t0","incomplete":"s0d1h1t0","arrangements":49},"3/0111":{"complete":"s0h0d0t0","incomplete":"s0t1d1h0","arrangements":709},"3/1000":{"complete":null,"incomplete":"s1h1d0t0","arrangements":5},"3/1001":{"complete":null,"incomplete":"t1h1d0s1","arrangements":49},"3/1010":{"complete":null,"incomplete":"d1h1s1t0","arrangements":49},"3/1011":{"complete":null,"incomplete":"t1h1d1s1","arrangements":709},"3/1100":{"complete":"s0h0d0t0","incomplete":"h1s1d0t0","arrangements":49},"3/1101":{"complete":"s0h0d0t0","incomplete":"h1t0d0s1","arrangements":709},"3/1110":{"complete":"s0h0d0t0","incomplete":"d3s1h1t0","arrangements":709},"3/1111":{"complete":"h3t3s3d3","incomplete":"d3t2h2--","arrangements":13505}},"python":{"AskZ3":"solver = z3.Solver()\nsolver.add(rules)  # how the pieces work\nsolver.add(seen)  # what we can see\nsolver.add(claim)  # what we are asking about\nanswer = solver.check()","TwoQuestions":"could_be_complete = possible(seen, complete)\ncould_be_incomplete = possible(seen, z3.Not(complete))"},"source":{"decided_by":"Z3 5.5.0","file":"data/four-piece-jigsaw/behind-the-mask.json","sha256":"626dd4bac2966d3db6293400d1020a863b5d1a24adc2d4334c83049785e6a1da","lean":"SE/Explore/Jigsaw/FourPieceJigsaw/Propositions.lean"}}</script>
+<script>
+function addReferenceLinks(el, header, page) {
+  const nav = el("nav", {
+    class: "reference-links",
+    "aria-label": page.references,
+  }, header);
+
+  for (const [label, href] of [
+    [page.reading_lean, page.reading_lean_url],
+    [page.symbols, page.symbols_url],
+  ]) {
+    el("a", {
+      href,
+      target: "_blank",
+      rel: "noopener",
+      "aria-label": label + " " + page.new_tab,
+    }, nav, label + " ↗");
+  }
+}
+
+/* logic.js: Four-Piece Board Puzzle state and wording. No DOM, no decisions.
+ *
+ * A puzzle state is a puzzle and a key of four characters, one per piece
+ * in order: 1 in the correct position, 0 out of place. Every True and False
+ * comes from Lean's exported decisions; this file only looks them up and
+ * puts them into words. The tests run this exact code in Node.
+ */
+/* logic:begin */
+const JigsawLogic = (() => {
+  const ALL_IN = "1111";
+
+  function isIn(key, index) {
+    return key[index] === "1";
+  }
+
+  /** The state after taking a piece out, or putting it back. */
+  function toggle(key, index) {
+    return key.slice(0, index) + (key[index] === "1" ? "0" : "1") + key.slice(index + 1);
+  }
+
+  /** Lean's decisions for a state. Throws if Lean did not decide it. */
+  function decision(states, puzzle, key) {
+    const row = states[`${puzzle}/${key}`];
+    if (!row) throw new Error(`Lean did not decide ${puzzle} state ${key}`);
+    return row;
+  }
+
+  function fill(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, k) => (k in values ? values[k] : all));
+  }
+
+  function word(text, value) {
+    return value ? text.answer.true : text.answer.false;
+  }
+
+  /** Why the definition answers as it does, from Lean's decisions. */
+  function reason(text, definition, row) {
+    const falses = definition.lines
+      .filter((line) => !row.IsInTheCorrectPosition[line.piece])
+      .map((line) => fill(text.answer.quote, { sentence: line.proposition }));
+    if (falses.length === 0) return text.answer.all_true;
+    const list = falses.length === 1 ? falses[0]
+      : falses.slice(0, -1).join(", ") + text.answer.list_and + falses[falses.length - 1];
+    return fill(falses.length === 1 ? text.answer.one_false : text.answer.many_false, { sentences: list });
+  }
+
+  /** The participant's answer beside the definition's answer.
+   *  value is Lean's answer to the page's question; it defaults to the
+   *  puzzle's definition of complete. */
+  function compare(text, definition, answer, row, value = row.Definition) {
+    return fill(answer === value ? text.answer.agree : text.answer.differ, {
+      answer: word(text, answer),
+      definition: word(text, value),
+      reason: reason(text, definition, row),
+    });
+  }
+
+  return { ALL_IN, isIn, toggle, decision, fill, word, reason, compare };
+})();
+/* logic:end */
+if (typeof module !== "undefined") module.exports = JigsawLogic;
+
+/* art.js: the wooden puzzle boards and their pieces. Pure SVG markup, no state.
+ *
+ * Each piece is a solid shape drawn around (0, 0), about 92 units across.
+ * Its cut-out in the board has exactly the same outline, so a piece fits
+ * only its own place. Which place is correct comes from the Lean source
+ * of each piece (page data "correct"), not from this file.
+ */
+const JigsawArt = (() => {
+  const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+
+  function sunPath() {
+    let d = "";
+    for (let k = 0; k < 24; k++) {
+      const rays = [48, 40, 45, 38, 46, 42, 49, 39, 44, 41, 47, 43];
+      const r = k % 2 === 0 ? rays[k / 2] : 30;
+      const a = (Math.PI * k) / 12 - Math.PI / 2;
+      d += `${k ? "L" : "M"}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+    }
+    return `<path d="${d}Z"/>`;
+  }
+
+  // WHY: shape is the outline (board cut-out and piece); detail is painted on the piece only.
+  const SHAPES = {
+    sunPiece: {
+      color: "#f6b93b", peg: [0, 0], shape: sunPath(),
+      detail: `<circle cx="0" cy="0" r="24" fill="#f9cc5f"/>`,
+    },
+    housePiece: {
+      color: "#e07a5f", peg: [0, -20],
+      shape: `<path d="M-38 -4 L0 -40 L16 -25 L16 -36 L26 -36 L26 -16 L38 -4 L30 -4 L30 40 L-30 40 L-30 -4 Z"/>`,
+      detail: `<rect x="-30" y="-4" width="60" height="44" fill="#f2e2c4"/>
+        <rect x="-8" y="14" width="16" height="26" rx="2" fill="#8c4a32"/>
+        <rect x="-24" y="4" width="11" height="11" fill="#9fd3f0"/><rect x="13" y="4" width="11" height="11" fill="#9fd3f0"/>`,
+    },
+    dogPiece: {
+      color: "#b07d4f", peg: [-8, 2],
+      shape: `<path d="M-36 -4 L-46 -16 L-40 -20 L-30 -8 L16 -8 L18 -26 Q22 -38 34 -36 L46 -26 L46 -16 L34 -14 L32 12 L26 12 L26 40 L16 40 L16 14 L-20 14 L-20 40 L-30 40 L-30 12 Q-40 6 -36 -4 Z"/>`,
+      detail: `<path d="M24 -33 L19 -16 L29 -22 Z" fill="#7a5233"/>
+        <circle cx="36" cy="-27" r="2.6" fill="#2b1d12"/><circle cx="46" cy="-21" r="2.6" fill="#2b1d12"/>
+        <rect x="15" y="-12" width="19" height="4" fill="#d6453d"/>`,
+    },
+    treePiece: {
+      color: "#5a9a4f", peg: [0, -22],
+      shape: `<path d="M-7 42 L-7 12 Q-40 14 -34 -10 Q-40 -30 -17 -33 Q-10 -52 10 -44 Q31 -43 29 -24 Q46 -10 32 5 Q24 17 7 12 L7 42 Z"/>`,
+      detail: `<rect x="-7" y="10" width="14" height="32" fill="#8a5a3b"/>
+        <circle cx="-14" cy="-2" r="4" fill="#e85d75"/><circle cx="15" cy="-10" r="4" fill="#e85d75"/><circle cx="4" cy="4" r="4" fill="#e85d75"/>`,
+    },
+    elephantPiece: {
+      color: "#9aa5b1", peg: [-14, -12],
+      shape: `<path d="M-44 -2 Q-46 -30 -14 -32 L20 -32 Q44 -34 46 -6 L50 20 L42 22 L38 4 L32 8 L32 38 L20 38 L20 14 L-14 14 L-14 38 L-26 38 L-26 12 Q-44 10 -44 -2 Z"/>`,
+      detail: `<ellipse cx="14" cy="-12" rx="11" ry="15" fill="#b9c2cc" stroke="#7d8894" stroke-width="1.5"/>
+        <circle cx="34" cy="-16" r="2.6" fill="#2b2f35"/>`,
+    },
+    tigerPiece: {
+      color: "#f08a3c", peg: [0, -10],
+      shape: C(0, 6, 30) + C(-24, -20, 14) + C(24, -20, 11),
+      detail: `<circle cx="-24" cy="-20" r="5" fill="#f7c58c"/><circle cx="24" cy="-20" r="5" fill="#f7c58c"/>
+        <ellipse cx="0" cy="20" rx="15" ry="10" fill="#fbe3c8"/>
+        <circle cx="-11" cy="4" r="3.4" fill="#2b1d12"/><circle cx="11" cy="4" r="3.4" fill="#2b1d12"/>
+        <path d="M-5 14 L5 14 L0 20 Z" fill="#2b1d12"/>
+        <g stroke="#3b2a1a" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M-29 4 L-19 8M-29 14 L-19 14M29 4 L19 8M29 14 L19 14"/></g>`,
+    },
+    monkeyPiece: {
+      color: "#8b5e3c", peg: [0, -14],
+      shape: C(0, 0, 26) + C(-29, -5, 15) + C(29, -2, 11),
+      detail: `<circle cx="-29" cy="-2" r="5.5" fill="#e9c9a3"/><circle cx="29" cy="-2" r="5.5" fill="#e9c9a3"/>
+        <ellipse cx="0" cy="8" rx="17" ry="14" fill="#e9c9a3"/>
+        <circle cx="-7" cy="2" r="3" fill="#2b1d12"/><circle cx="7" cy="2" r="3" fill="#2b1d12"/>
+        <path d="M-7 13 Q0 19 7 13" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    },
+    giraffePiece: {
+      color: "#f2c14e", peg: [-14, 2],
+      shape: `<path d="M-40 8 Q-40 -6 -24 -6 L8 -6 L14 -40 L18 -46 L22 -50 L24 -44 L34 -44 L44 -36 L40 -30 L28 -30 L22 -2 L22 14 L18 14 L18 42 L10 42 L10 16 L-22 16 L-22 42 L-30 42 L-30 16 Q-40 16 -40 8 Z"/>`,
+      detail: `<g fill="#b4702c"><circle cx="-28" cy="4" r="4"/><circle cx="-2" cy="6" r="4.5"/><circle cx="12" cy="-2" r="3.5"/>
+        <circle cx="16" cy="-20" r="3"/><circle cx="6" cy="9" r="3"/></g><circle cx="33" cy="-38" r="2.3" fill="#2b1d12"/>`,
+    },
+  };
+
+  /** A piece: green outline (it can be clicked), solid color, painted detail, wooden peg. */
+  function piece(id) {
+    const s = SHAPES[id];
+    return `<g class="piece-outline">${s.shape}</g>
+<g fill="${s.color}">${s.shape}</g>${s.detail}
+<circle class="peg" cx="${s.peg[0]}" cy="${s.peg[1]}" r="6"/>`;
+  }
+
+  /** The cut-out in the board: the same outline, sunk into the wood. */
+  function recess(id) {
+    const s = SHAPES[id];
+    return `<g class="recess-outline">${s.shape}</g><g class="recess-fill">${s.shape}</g>`;
+  }
+
+  return { SHAPES, piece, recess };
+})();
+
+/* four-piece-jigsaw-art.js: one picture, cut into four interlocking pieces.
+ * Pure SVG markup, no state.
+ *
+ * REQ: Each piece's outline is drawn from the edges Lean gives it, so a
+ *      drawn tab and socket match exactly when Lean says the edges fit.
+ * WHY: The sun, house, dog and tree are the Sunny Day Board Puzzle's own
+ *      drawings, from art.js.
+ */
+const FourPieceArt = (() => {
+  // One line per seam shape: [distance along the side, distance outward].
+  const arc = (center, radius, n) => Array.from({ length: n + 1 }, (_, i) => {
+    const a = Math.PI * (1.22 - (1.44 * i) / n);
+    return [center + radius * Math.cos(a), radius * 0.62 + radius * Math.sin(a)];
+  });
+  const SEAMS = {
+    round: [[44, 0], ...arc(52, 10, 14), [60, 0]],
+    square: [[58, 0], [54, 17], [80, 17], [76, 0]],
+    pointed: [[26, 0], [37, 19], [48, 0]],
+    double: [[30, 0], ...arc(36, 7.5, 10), [42, 0], [60, 0], ...arc(66, 7.5, 10), [72, 0]],
+  };
+  // Top, right, bottom, left, going around clockwise: corner, direction, outward.
+  const SIDES = [
+    [[-50, -50], [1, 0], [0, -1]], [[50, -50], [0, 1], [1, 0]],
+    [[50, 50], [-1, 0], [0, 1]], [[-50, 50], [0, -1], [-1, 0]],
+  ];
+
+  /** The line along one side, clockwise. A socket is its tab seen from the other side. */
+  function line(edge) {
+    const [kind, shape] = edge.split(" ");
+    if (kind === "flat") return [];
+    return kind === "tab" ? SEAMS[shape] : SEAMS[shape].map(([t, h]) => [100 - t, -h]).reverse();
+  }
+
+  function outline(edges) {
+    const points = edges.flatMap((edge, i) => {
+      const [[x, y], [dx, dy], [ox, oy]] = SIDES[i];
+      return [[0, 0], ...line(edge)].map(([t, h]) =>
+        `${(x + t * dx + h * ox).toFixed(1)} ${(y + t * dy + h * oy).toFixed(1)}`);
+    });
+    return `M${points.join("L")}Z`;
+  }
+
+  const drawing = (id, x, y, scale) => {
+    const s = JigsawArt.SHAPES[id];
+    return `<g transform="translate(${x} ${y}) scale(${scale})"><g fill="${s.color}">${s.shape}</g>${s.detail}</g>`;
+  };
+
+  const SCENE = `<rect x="-30" y="-30" width="260" height="260" fill="#aedcf4"/>
+<path d="M-30 98Q50 66 110 92T230 82V230H-30Z" fill="#9ccf7a"/>
+<path d="M-30 142Q60 110 130 140T230 130V230H-30Z" fill="#7fb95f"/>
+<path d="M145 88Q150 112 122 128T84 168T96 230H126Q112 190 118 172T152 128T160 88Z" fill="#ecd9a8"/>
+<g fill="#fff"><circle cx="92" cy="28" r="9"/><circle cx="104" cy="23" r="12"/><circle cx="117" cy="29" r="8"/><rect x="88" y="27" width="32" height="10" rx="5"/></g>
+${drawing("sunPiece", 46, 46, 0.86)}${drawing("housePiece", 153, 58, 0.8)}
+${drawing("dogPiece", 47, 152, 0.82)}${drawing("treePiece", 160, 146, 1)}`;
+
+  /** Shared definitions: the picture, and each piece's outline to cut it with. */
+  const defs = (pieces) => `<g id="fj-scene">${SCENE}</g>` + pieces.map((p, i) =>
+    `<clipPath id="fj-cut-${i}"><path d="${outline(p.edges)}"/></clipPath>`).join("");
+
+  /** One piece, drawn around its own center. */
+  function piece(p, i) {
+    const x = p.home % 2 ? -150 : -50, y = p.home > 1 ? -150 : -50;
+    return `<g clip-path="url(#fj-cut-${i})"><use href="#fj-scene" x="${x}" y="${y}"/></g><path class="fj-edge" d="${outline(p.edges)}"/>`;
+  }
+
+  return { defs, outline, piece };
+})();
+
+/* behind-the-mask.js: the Behind the Mask page, FJ2.
+ *
+ * A mask covers some of the four places. The participant moves it, says what
+ * they can tell, and then sees what Z3 found. Every answer comes from Z3's
+ * answers in the page data, looked up by the puzzle and the covered places.
+ *
+ * REQ: Show what is behind the mask only after the participant lifts it.
+ * REQ: Show an arrangement that Z3 found as a possibility, never as what is there.
+ */
+(() => {
+  const data = JSON.parse(document.getElementById("explore-data").textContent);
+  const { text } = data;
+  const here = text.here;
+  const L = JigsawLogic;
+  const A = FourPieceArt;
+  const NS = "http://www.w3.org/2000/svg";
+  const LETTERS = "shdt";
+  const START = "0001";
+  const CHOICES = ["complete", "incomplete", "open"];
+  const state = { puzzle: "1", mask: START, choice: null };
+
+  // === Small helpers ===
+  function el(tag, attrs = {}, parent, content) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (content !== undefined) node.textContent = content;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function svg(tag, attrs = {}, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function button(parent, label, action) {
+    const b = el("button", { type: "button" }, parent, label);
+    b.addEventListener("click", action);
+    return b;
+  }
+
+  // === Header ===
+  const app = document.getElementById("app");
+  const header = el("header", {}, app);
+  const topRow = el("div", { class: "top-row" }, header);
+  const kicker = el("p", { class: "kicker" }, topRow);
+  el("a", { href: "./index.html" }, el("span", {}, kicker), text.page.home);
+  el("span", {}, kicker, text.page.kicker);
+  el("span", {}, kicker, here.investigation);
+  const ORDER = ["system", "light", "dark"];
+  const ICON = { system: "◐", light: "☀", dark: "☾" };
+  const themeButton = el("button", { type: "button", class: "theme-toggle" }, topRow);
+  function showTheme() {
+    const t = window.JigsawTheme.get();
+    themeButton.textContent = `${ICON[t]} ${text.theme.label}: ${text.theme[t]}`;
+    themeButton.setAttribute("aria-label", L.fill(text.theme.aria, { theme: text.theme[t] }));
+  }
+  themeButton.addEventListener("click", () => {
+    const t = window.JigsawTheme.get();
+    window.JigsawTheme.set(ORDER[(ORDER.indexOf(t) + 1) % ORDER.length]);
+  });
+  document.addEventListener("jigsaw-theme", showTheme);
+  showTheme();
+  addReferenceLinks(el, header, text.page);
+  el("h1", {}, header, here.title);
+  el("p", { class: "definition-used" }, header, here.start);
+
+  // === Puzzle and mask ===
+  const layout = el("div", { class: "fj-layout" }, app);
+  const left = el("div", { class: "fj-column" }, layout);
+  const stage = el("section", { class: "stage" }, left);
+  const shared = svg("svg", { class: "art-defs", "aria-hidden": "true" }, stage);
+  svg("defs", {}, shared).innerHTML = A.defs(data.pieces);
+  const chooser = el("div", { class: "fj-actions" }, stage);
+  const puzzleButtons = Object.keys(data.puzzles).map((name) => [name,
+    button(chooser, L.fill(here.puzzle, { n: name }), () => change({ puzzle: name, mask: START }))]);
+  const board = svg("svg", { viewBox: "0 0 330 330", class: "puzzle-svg bm-board", role: "group", "aria-label": here.board_aria }, stage);
+  el("p", { class: "note" }, stage, here.tap);
+  const masks = el("div", { class: "fj-actions" }, stage);
+  button(masks, here.lift, () => change({ mask: "0000" }));
+  button(masks, here.cover, () => change({ mask: "1111" }));
+
+  // === The question, and what Z3 found ===
+  const right = el("div", { class: "fj-column" }, layout);
+  const ask = el("section", { class: "card" }, right);
+  el("h2", {}, ask, here.question);
+  el("p", { class: "note" }, ask, here.definition);
+  const choices = el("div", { class: "fj-actions" }, ask);
+  const choiceButtons = CHOICES.map((name) => [name, button(choices, here[name], () => { state.choice = name; render(); })]);
+  const found = el("section", { class: "card", "aria-live": "polite" }, right);
+
+  const python = el("details", { class: "panel" }, app);
+  el("summary", {}, python, here.python_title);
+  el("p", { class: "note" }, python, here.python_note);
+  const pair = el("div", { class: "pair" }, python);
+  el("pre", {}, pair, data.python.TwoQuestions);
+  el("pre", {}, pair, data.python.AskZ3);
+  const source = el("details", { class: "source" }, app);
+  el("summary", {}, source, text.source.label);
+  el("p", {}, source, L.fill(here.decided, { solver: data.source.decided_by }));
+  el("p", {}, source, L.fill(text.source.file, { file: data.source.file }));
+  el("p", { class: "mono" }, source, L.fill(text.source.sha, { sha: data.source.sha256 }));
+
+  function change(next) {
+    Object.assign(state, next, { choice: null });
+    render();
+  }
+
+  // === Drawing ===
+  const CELL = 145, EDGE = 20;
+  const corner = (place) => [EDGE + CELL * (place % 2), EDGE + CELL * Math.floor(place / 2)];
+  const placed = (key, place) => {
+    const id = LETTERS.indexOf(key[2 * place]);
+    return id < 0 ? null : { id, turn: Number(key[2 * place + 1]) };
+  };
+
+  function drawPlace(parent, place) {
+    const [x, y] = corner(place);
+    svg("rect", { class: "fj-place", x, y, width: CELL, height: CELL }, parent);
+  }
+  function drawPiece(parent, key, place) {
+    const p = placed(key, place);
+    if (!p) return;
+    const [x, y] = corner(place);
+    svg("g", { transform: `translate(${x + CELL / 2} ${y + CELL / 2}) rotate(${p.turn * 90}) scale(${CELL / 100})` }, parent)
+      .innerHTML = A.piece(data.pieces[p.id], p.id);
+  }
+  function drawCover(parent, place) {
+    const [x, y] = corner(place);
+    const g = svg("g", { transform: `translate(${x} ${y})` }, parent);
+    // WHY: The cover reaches past its place, so no tab beside it gives anything away.
+    const outer = 19;
+    const west = place % 2 ? 26 : outer, east = place % 2 ? outer : 26;
+    const north = place > 1 ? 28 : outer, south = place > 1 ? outer : 28;
+    svg("rect", { x: -west, y: -north, width: CELL + west + east, height: CELL + north + south, rx: 6 }, g);
+    svg("path", { d: "M20 66Q44 44 72.5 60Q101 44 125 66Q124 96 100 96Q82 96 72.5 82Q63 96 45 96Q21 96 20 66Z" }, g);
+    for (const cx of [48, 97]) svg("circle", { cx, cy: 74, r: 7.5 }, g);
+  }
+
+  function covered(place) { return state.mask[place] === "1"; }
+  function toggle(place) {
+    change({ mask: [...state.mask].map((bit, i) => (i === place ? String(1 - bit) : bit)).join("") });
+  }
+
+  function describe(place) {
+    const where = { row: Math.floor(place / 2) + 1, column: (place % 2) + 1 };
+    if (covered(place)) return L.fill(here.covered_aria, where);
+    const p = placed(data.puzzles[state.puzzle], place);
+    if (!p) return L.fill(here.empty_aria, where);
+    return L.fill(here.piece_aria, { ...where, piece: text.names[data.pieces[p.id].id], way: here[`way${p.turn}`] });
+  }
+
+  function drawBoard() {
+    const active = document.activeElement;
+    const focused = active && active.dataset ? active.dataset.place : undefined;
+    board.replaceChildren();
+    const key = data.puzzles[state.puzzle];
+    const places = [0, 1, 2, 3];
+    places.forEach((place) => drawPlace(board, place));
+    // WHY: Nothing about a covered place is drawn, so the page source of the picture gives nothing away.
+    places.filter((place) => !covered(place)).forEach((place) => drawPiece(board, key, place));
+    const order = [...places].sort((a, b) => covered(a) - covered(b));
+    for (const place of order) {
+      const g = svg("g", { class: covered(place) ? "bm-cover" : "bm-open", role: "button", tabindex: "0", "aria-label": describe(place), "data-place": String(place) }, board);
+      const [x, y] = corner(place);
+      if (covered(place)) drawCover(g, place);
+      else svg("rect", { class: "hit", x, y, width: CELL, height: CELL }, g);
+      g.addEventListener("click", () => toggle(place));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(place); }
+      });
+    }
+    if (focused !== undefined) board.querySelector(`[data-place="${focused}"]`).focus();
+  }
+
+  // === What Z3 found ===
+  function possibility(question, example) {
+    const box = el("div", { class: "bm-found" }, found);
+    const words = el("div", {}, box);
+    el("h3", {}, words, question);
+    el("p", { class: "answer" }, words, example ? here.yes : here.no);
+    const seen = state.mask === "0000";
+    el("p", { class: "note" }, words, example ? (seen ? here.what_you_see : here.one_possibility) : seen ? here.none_seen : here.none_found);
+    if (!example) return;
+    const picture = svg("svg", { viewBox: "0 0 330 330", role: "img", "aria-label": seen ? here.what_you_see : here.one_possibility }, box);
+    for (const place of [0, 1, 2, 3]) drawPlace(picture, place);
+    for (const place of [0, 1, 2, 3]) drawPiece(picture, example, place);
+    for (const place of [0, 1, 2, 3]) {
+      const [x, y] = corner(place);
+      if (covered(place)) svg("rect", { class: "possible", x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8 }, picture);
+    }
+  }
+
+  function showFound() {
+    found.replaceChildren();
+    el("h2", {}, found, here.found_title);
+    if (!state.choice) { el("p", { class: "note" }, found, here.waiting); return; }
+    const answer = data.answers[`${state.puzzle}/${state.mask}`];
+    if (!answer) throw new Error("Z3 was not asked about this view");
+    el("p", {}, found, L.fill(here.you_said, { choice: here[state.choice] }));
+    possibility(here.could_complete, answer.complete);
+    possibility(here.could_incomplete, answer.incomplete);
+    const verdict = answer.complete ? (answer.incomplete ? "open" : "complete") : "incomplete";
+    el("p", { class: "bm-conclusion" }, found, here[`so_${verdict}`]);
+    const hidden = state.mask !== "0000";
+    el("p", { class: "note" }, found, verdict === "open" ? here.why_open : hidden ? here.why_settled : here.why_seen);
+    if (hidden) el("p", { class: "note" }, found, L.fill(answer.arrangements === 1 ? here.arrangement : here.arrangements, { n: answer.arrangements.toLocaleString("en-US") }));
+  }
+
+  function render() {
+    for (const [name, b] of puzzleButtons) b.setAttribute("aria-pressed", String(name === state.puzzle));
+    for (const [name, b] of choiceButtons) b.setAttribute("aria-pressed", String(name === state.choice));
+    drawBoard();
+    showFound();
+  }
+
+  render();
+})();
+
+</script>
+</body>
+</html>

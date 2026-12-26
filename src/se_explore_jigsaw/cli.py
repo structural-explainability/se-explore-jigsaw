@@ -3,7 +3,7 @@
 Run from the repository root:
 
     uv run se-explore-jigsaw generate # write the 16 Lean states from the template
-    uv run se-explore-jigsaw export   # requires Lean (lake) on PATH
+    uv run se-explore-jigsaw export   # requires Lean (lake) on PATH, and Z3
     uv run se-explore-jigsaw build
 """
 
@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="se-explore-jigsaw")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("generate", help="write the Lean puzzle states from the template")
-    sub.add_parser("export", help="run Lean and write the puzzle states data")
+    sub.add_parser("export", help="run Lean and Z3 and write the puzzle data")
     sub.add_parser("build", help="write the standalone pages")
     parser.add_argument("--root", type=Path, default=None, help="repository root")
     args = parser.parse_args(argv)

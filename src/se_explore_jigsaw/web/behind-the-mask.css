@@ -1,0 +1,19 @@
+
+/* behind-the-mask.css: added after the Four-Piece Jigsaw Puzzle styles. */
+.bm-cover { cursor: pointer; }
+.bm-cover rect { fill: #1d1d24; stroke: #000; stroke-width: 1.5; }
+.bm-cover path { fill: #0a0a0d; stroke: #5b5b6b; stroke-width: 1.5; }
+.bm-cover circle { fill: #f4f1e8; }
+.bm-open { cursor: pointer; }
+.bm-open .hit { fill: transparent; }
+.bm-board g:focus { outline: none; }
+.bm-board g:focus-visible rect { stroke: var(--series-1); stroke-width: 5; }
+.bm-board .bm-open:hover .hit, .bm-board .bm-cover:hover rect { stroke: var(--action); stroke-width: 4; }
+.bm-found { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 4px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grid); }
+.bm-found h3 { margin: 0; font-size: 15px; font-weight: 400; }
+.bm-found p { margin: 2px 0 0; }
+.bm-found .answer { font-size: 18px; font-weight: 600; }
+.bm-found svg { width: 132px; }
+.bm-found .possible { fill: none; stroke: var(--series-1); stroke-width: 4; stroke-dasharray: 9 7; }
+.bm-conclusion { font-size: 18px; font-weight: 600; margin: 12px 0 0; }
+@media (max-width: 480px) { .bm-found { grid-template-columns: minmax(0, 1fr); } }

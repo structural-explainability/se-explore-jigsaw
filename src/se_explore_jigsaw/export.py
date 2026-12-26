@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from . import four_piece_jigsaw, hundred
+from . import behind_the_mask, four_piece_jigsaw, hundred
 from .generate import KEYS, load_puzzles
 from .paths import LEAN_SOURCES, STATES
 
@@ -106,4 +106,5 @@ def export(root: Path) -> Path:
     target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
     hundred.export(root)
     four_piece_jigsaw.export(root)
+    behind_the_mask.export(root)
     return STATES

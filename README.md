@@ -54,6 +54,11 @@ Turn and place four interlocking pieces in any arrangement.
 See whether they fit, whether the picture makes sense, and whether it is upright.
 Then choose what "complete" requires.
 
+> Can we establish whether the puzzle is complete?
+
+Cover part of the puzzle with a mask, and say what you can still tell.
+Then see what Z3, a solver, finds from the same visible part.
+
 ## Explore Online
 
 Open [the four-piece puzzle](https://structural-explainability.github.io/se-explore-jigsaw/en/four-pieces.html#p=SunnyDayPuzzle&s=1111)
@@ -103,6 +108,9 @@ The local pages require no installation, web server, or network connection.
 | Lean's decisions for all arrangements   | `data/four-piece-jigsaw/assemblies.json`                                                                            |
 | Four-Piece Jigsaw page                  | `docs/en/four-piece-jigsaw.html`                                                                                    |
 | Four-Piece Jigsaw specification         | `investigations/03-four-piece-jigsaw/FourPieceJigsaw.md`                                                            |
+| Z3's answers for every masked view      | `data/four-piece-jigsaw/behind-the-mask.json`                                                                       |
+| Behind the Mask page                    | `docs/en/behind-the-mask.html`                                                                                      |
+| Behind the Mask specification           | `investigations/04-behind-the-mask/BehindTheMask.md`                                                                |
 | Hundred Pieces specification            | `investigations/02-hundred-pieces/HundredPieces.md`                                                                 |
 
 Lean determines the truth of each proposition for each modeled situation.

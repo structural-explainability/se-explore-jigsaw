@@ -48,6 +48,12 @@ FJ_SOURCES = (
 )
 FJ_PAGE = Path("docs/en/four-piece-jigsaw.html")
 
+# === Behind the Mask: Z3's answers about what can be seen ===
+
+BM_SOURCE = Path("src/se_explore_jigsaw/behind_the_mask.py")
+BM_ANSWERS = Path("data/four-piece-jigsaw/behind-the-mask.json")
+BM_PAGE = Path("docs/en/behind-the-mask.html")
+
 # === Data, reference and page ===
 
 STATES = Path("data/four-pieces/states.json")

@@ -31,6 +31,7 @@ Lean decides every arrangement. Specification:
 | Page | Question | One new idea | Needs |
 | --- | --- | --- | --- |
 | FJ1 | How many ways does it fit together? | Fitting, making one picture, being upright and being complete are different judgments; what complete requires is a choice | FP1 |
+| FJ2 | Can we establish whether the puzzle is complete? | Part of a puzzle can be enough to settle the question, and sometimes it is not; Z3 looks for possibilities. Specification: `04-behind-the-mask/BehindTheMask.md` | FJ1 |
 
 ## 100 Pieces
 

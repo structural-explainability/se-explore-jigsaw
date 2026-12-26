@@ -12,12 +12,19 @@ from se_explore_jigsaw.build import definition_block, file_view, page_data
 from se_explore_jigsaw.export import validate
 from se_explore_jigsaw.generate import KEYS, load_puzzles, outputs, state_path
 from se_explore_jigsaw.lean_source import blocks
-from se_explore_jigsaw.paths import FJ_PAGE, HP_PAGE, LEAN_SOURCES, PAGES, STATES
+from se_explore_jigsaw.paths import (
+    BM_PAGE,
+    FJ_PAGE,
+    HP_PAGE,
+    LEAN_SOURCES,
+    PAGES,
+    STATES,
+)
 
 
 def test_committed_pages_are_current(root: Path, pages: dict[str, str]) -> None:
     """Each page in docs/en matches what the build writes now."""
-    for name, path in {**PAGES, "fj1": FJ_PAGE, "hp1": HP_PAGE}.items():
+    for name, path in {**PAGES, "fj1": FJ_PAGE, "fj2": BM_PAGE, "hp1": HP_PAGE}.items():
         assert (root / path).read_text(encoding="utf-8") == pages[name], (
             f"{path} is stale; run: uv run se-explore-jigsaw build"
         )

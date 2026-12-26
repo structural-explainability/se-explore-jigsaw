@@ -98,6 +98,7 @@ dev = [
     "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
     "ruff",       # WHY: Fast linting and formatting for Python code.
     "ty",         # WHY: Type checking for static analysis and type safety.
+    "z3-solver",  # WHY: Answers the Behind the Mask questions when data is exported.
 ]
 docs = [
     # REQ.DOCS.DEPS: External packages used to generate project documentation.

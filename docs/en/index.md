@@ -40,6 +40,10 @@ and being complete are different questions.
 | Part | Investigation                                     |
 | ---- | ------------------------------------------------- |
 | 1    | [How many ways does it fit together?](./four-piece-jigsaw.html) |
+| 2    | [Can we establish whether the puzzle is complete?](./behind-the-mask.html) |
+
+In part 2, a mask covers some of the puzzle.
+Meet Z3, a tool that looks for possibilities when we cannot see everything.
 
 ## Hundred Piece Jigsaw Puzzle
 
