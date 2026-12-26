@@ -11,6 +11,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Planned
+
+- Incorporate folder investigations/sketches/, including
+  "What do you mean by complete?" and "How can we be sure?"
+- Address complexity C and below.
+
 ### Added
 
 - README badges for tools and workflow status.
