@@ -27,6 +27,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Tests that compare every decision with a separate rule and run the page's own
   JavaScript on every arrangement.
 
+### Changed
+
+- Hundred Pieces shows a lost piece in its own colors, with a dashed edge.
+
 ---
 
 ## [0.1.0] - 2026-12-24

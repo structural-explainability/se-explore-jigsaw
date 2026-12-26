@@ -873,9 +873,9 @@ const HundredArt = (() => {
     lostPieces.forEach((p, i) => {
       const [cx, cy] = center(p), [x, y] = spot(LOST, i);
       const t = `translate(${x - cx} ${y - cy})`;
-      // WHY: We know this piece is lost, so it is drawn as an outline only.
-      const g = svg("g", { transform: t, class: "hp-lost" }, board);
-      svg("path", { d: A.outline(p[ROW], p[COL]) }, g);
+      // WHY: A lost piece keeps its own colors. The dashed edge shows it is lost.
+      const g = pieceAt(p, board, t);
+      g.setAttribute("class", "hp-lost");
       highlight.push([p, g, t]);
       const note = svg("text", { class: "hp-note", x: LOST.x + LOST.w / 2, y: y + 62, "text-anchor": "middle" }, board);
       note.textContent = here.lost_note;
