@@ -1,0 +1,29 @@
+
+/* four-piece-jigsaw.css: added to explore.css on the Four-Piece Jigsaw Puzzle page only. */
+.fj-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+@media (max-width: 900px) { .fj-layout { grid-template-columns: minmax(0, 1fr); } }
+.fj-layout .stage { grid-area: auto; }
+.fj-column { display: grid; gap: 14px; }
+.fj-board { touch-action: manipulation; }
+.fj-place { fill: var(--board); stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fj-open { cursor: pointer; } .fj-open .fj-place { stroke: var(--action); stroke-width: 2.5; }
+.fj-piece { cursor: pointer; }
+.fj-edge { fill: none; stroke: #4b3a26; stroke-width: 1.2; }
+.fj-piece:hover .fj-edge { stroke: var(--action); stroke-width: 2.5; }
+.fj-piece.selected .fj-edge { stroke: var(--series-1); stroke-width: 4; }
+.fj-board g:focus { outline: none; }
+.fj-board g:focus-visible .fj-edge, .fj-board g:focus-visible .fj-place { stroke: var(--series-1); stroke-width: 5; stroke-dasharray: none; }
+.fj-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fj-actions button { font: inherit; font-size: 14.5px; font-weight: 600; min-height: 44px; padding: 6px 14px; cursor: pointer;
+  color: var(--action); background: var(--surface-1); border: 1.5px solid var(--action); border-radius: 8px; }
+.fj-actions button:hover { background: var(--action-soft); }
+.fj-actions button[aria-pressed="true"] { background: var(--action); color: var(--action-ink); }
+.fj-actions button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.fj-say { min-height: 1.5em; margin: 10px 0 0; color: var(--text-secondary); }
+.fj-judgment { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--grid); }
+.fj-judgment .why { grid-column: 1 / -1; font-size: 13.5px; color: var(--text-secondary); }
+.fj-judgment .waiting { color: var(--text-secondary); font-size: 13px; }
+.fj-final { margin-top: 12px; font-size: 17px; font-weight: 600; } .fj-final .why { font-weight: 400; }
+.fj-ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fj-ways figure { margin: 0; text-align: center; font-size: 13px; color: var(--text-secondary); }
+.fj-ways svg { display: block; width: 100%; border: 1.5px dashed var(--axis); border-radius: 4px; background: var(--board); }

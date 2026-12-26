@@ -38,6 +38,16 @@ HP_SOURCES = (
 )
 HP_PAGE = Path("docs/en/hundred-pieces.html")
 
+# === Four-Piece Jigsaw Puzzle: every assembly, decided by hand-written Lean ===
+
+FJ_STATES = Path("data/four-piece-jigsaw/assemblies.json")
+FJ_SOURCES = (
+    Path("SE/Explore/Jigsaw/FourPieceJigsaw/Domain.lean"),
+    Path("SE/Explore/Jigsaw/FourPieceJigsaw/Propositions.lean"),
+    Path("FourPieceJigsawExport.lean"),
+)
+FJ_PAGE = Path("docs/en/four-piece-jigsaw.html")
+
 # === Data, reference and page ===
 
 STATES = Path("data/four-pieces/states.json")

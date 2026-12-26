@@ -374,3 +374,12 @@ dialog.lean-file pre { overflow-x: auto; }
 .same-board { font-size: 14.5px; }
 .lesson-title { font-size: 17px; margin: 8px 0 0; }
 .truth td.left { text-align: left; }
+
+/* === Footer: the project on GitHub === */
+/* WHY: On a short page the footer sits at the bottom of the window, in view. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+#app { flex: 1 0 auto; min-height: 0; }
+.viz-root.site-footer { min-height: 0; padding-top: 0; padding-bottom: 12px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 14px; }
+.site-footer a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--text-secondary); text-decoration: none; }
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--text-primary); text-decoration: underline; }

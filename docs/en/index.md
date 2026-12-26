@@ -31,6 +31,16 @@ See the same ideas expressed side by side in English and Lean.
 | 6    | [One definition for all board puzzles?](./four-pieces-6.html) |
 | 7    | [Is at least one piece out?](./four-pieces-7.html)    |
 
+## Four-Piece Jigsaw Puzzle
+
+These four pieces lock together, and each one can be turned.
+Explore how fitting together, making a picture, being upright,
+and being complete are different questions.
+
+| Part | Investigation                                     |
+| ---- | ------------------------------------------------- |
+| 1    | [How many ways does it fit together?](./four-piece-jigsaw.html) |
+
 ## Hundred Piece Jigsaw Puzzle
 
 Imagine a 100-piece jigsaw puzzle.

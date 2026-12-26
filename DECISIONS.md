@@ -294,6 +294,38 @@ for; it does not say that the proposition is True.
 
 ---
 
+## EXJ-D-0013: Four-Piece Jigsaw keeps five judgments apart
+
+### Date recorded
+
+2026-12-26
+
+### Decision
+
+Four-Piece Jigsaw Puzzle shows five judgments of any arrangement: all the pieces
+are present, the touching sides fit, the pieces are joined in one group, the
+picture makes sense, and the picture is upright. The participant chooses
+between two definitions of complete, which differ only in requiring upright.
+
+Two sides fit when one is a tab and the other is a socket of the same shape.
+Two flat sides that touch do not fit. Pieces are turned, never flipped.
+
+### Rationale
+
+A picture can make sense and be upside down, so sense and upright are separate.
+If two flat sides counted as a fit, full arrangements that do not form a square
+would fit too.
+
+### Consequences
+
+- Lean decides all 13,505 arrangements, and the page looks them up. The model is
+  written by hand; `generate` is not involved.
+- Pieces are drawn from the edges Lean gives them, so the drawing and the
+  decisions cannot disagree.
+- The page's own styles are in `four-piece-jigsaw.css`, which no other page embeds.
+
+---
+
 ## EXJ-D-0007: The participant answers; the definition answers; we compare
 
 ### Date recorded

@@ -11,6 +11,22 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- README badges for tools and workflow status.
+- Four-Piece Jigsaw Puzzle, FJ1 (`docs/en/four-piece-jigsaw.html`), "How many ways
+  does it fit together?": four interlocking pieces to turn, place, move and
+  remove in any arrangement; five separate judgments; a choice of whether
+  complete requires an upright picture; and the ways found so far.
+- Four-Piece Jigsaw Lean model (`SE.Explore.Jigsaw.FourPieceJigsaw`), with proofs
+  that exactly four full arrangements fit and exactly one is upright, and
+  `four-piece-jigsaw-export`, Lean's decisions for all 13,505 arrangements
+  (`data/four-piece-jigsaw/assemblies.json`).
+- A footer on every puzzle page: this repository on GitHub, and Structural
+  Explainability.
+- Tests that compare every decision with a separate rule and run the page's own
+  JavaScript on every arrangement.
+
 ---
 
 ## [0.1.0] - 2026-12-24

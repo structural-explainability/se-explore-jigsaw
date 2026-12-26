@@ -8,6 +8,7 @@
 # lake build
 # lake exe four-pieces-export
 # lake exe hundred-pieces-export
+# lake exe four-piece-jigsaw-export
 
 # ============================================================
 # === PROJECT IDENTITY ===
@@ -22,10 +23,10 @@ license = "Apache-2.0"
 # ============================================================
 # defaultTargets must include the public Lean library root.
 
-defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export", "hundred-pieces-export"]
+defaultTargets = ["SE.Explore.Jigsaw", "SETest", "four-pieces-export", "hundred-pieces-export", "four-piece-jigsaw-export"]
 testDriver = "SETest"
 
-# WHY: No dependencies. Four-Piece Board Puzzle and Hundred Pieces need only core Lean,
+# WHY: No dependencies. The investigations need only core Lean,
 #      which keeps builds fast for participants and contributors.
 
 # ============================================================
@@ -64,3 +65,7 @@ root = "FourPiecesExport"
 [[lean_exe]]
 name = "hundred-pieces-export"
 root = "HundredPiecesExport"
+
+[[lean_exe]]
+name = "four-piece-jigsaw-export"
+root = "FourPieceJigsawExport"

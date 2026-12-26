@@ -22,6 +22,16 @@ Zoo Time Puzzle (Elephant piece, Tiger piece, Monkey piece, Giraffe piece).
 | FP6 | One definition for all puzzles? | `IsComplete (puzzle : Puzzle)` with for all (∀, an upside-down A, for All) | `Puzzle`, ∀ | for all, ∀, ↔ | FP5 |
 | FP7 | Is at least one piece out? | There exists at least one … that (∃, a backwards E, for Exists); "not complete" exactly when "at least one piece is out": two people reasoning differently, both correctly | ∃, ¬ | there exists, ∃ | FP6 |
 
+## Four-Piece Jigsaw Puzzle
+
+One Sunny Day picture cut into four interlocking pieces that can be turned.
+Lean decides every arrangement. Specification:
+`03-four-piece-jigsaw/FourPieceJigsaw.md`.
+
+| Page | Question | One new idea | Needs |
+| --- | --- | --- | --- |
+| FJ1 | How many ways does it fit together? | Fitting, making one picture, being upright and being complete are different judgments; what complete requires is a choice | FP1 |
+
 ## 100 Pieces
 
 A traditional jigsaw: a hot-air balloon over rolling hills, 100 interlocking

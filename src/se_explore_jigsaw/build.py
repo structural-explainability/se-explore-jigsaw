@@ -18,10 +18,11 @@ from pathlib import Path
 import re
 import tomllib
 
-from . import hundred
+from . import four_piece_jigsaw, hundred
 from .generate import KEYS, load_puzzles, state_path, value_name
 from .lean_source import read_blocks
 from .paths import (
+    FJ_PAGE,
     HP_PAGE,
     HP_SOURCES,
     HP_STATES,
@@ -36,6 +37,13 @@ from .paths import (
 #      also run on its own by the tests.
 SCRIPTS = ("logic.js", "art.js", "app.js")
 HP_SCRIPTS = ("logic.js", "hundred-art.js", "hundred.js")
+FJ_SCRIPTS = (
+    "logic.js",
+    "art.js",
+    "four-piece-jigsaw-logic.js",
+    "four-piece-jigsaw-art.js",
+    "four-piece-jigsaw.js",
+)
 
 _HEAD = re.compile(r"^def (?P<puzzle>\w+)IsComplete : Prop :=$")
 _LINE = re.compile(r"^  IsInTheCorrectPosition (?P<piece>\w+)(?P<rest>.*)$")
@@ -404,10 +412,14 @@ def render(root: Path, page: str = "fp1") -> str:
 
     Args:
         root: Repository root.
-        page: Page id: fp1 to fp7, or hp1.
+        page: Page id: fp1 to fp7, fj1, or hp1.
     """
-    if page == "hp1":
-        data, scripts = hp_page_data(root), HP_SCRIPTS
+    if page in ("hp1", "fj1"):
+        if page == "hp1":
+            data, scripts = hp_page_data(root), HP_SCRIPTS
+        else:
+            data = four_piece_jigsaw.page_data(root, load_text())
+            scripts = FJ_SCRIPTS
         title = (
             f"{data['text']['here']['title']} · {data['text']['here']['investigation']}"
             f" · {data['text']['page']['kicker'].replace(' · ', ': ')}"
@@ -417,6 +429,9 @@ def render(root: Path, page: str = "fp1") -> str:
         title = f"{data['text']['here']['title']} · {data['text']['page']['title']}"
     template = (WEB / "page.html").read_text(encoding="utf-8")
     css = (WEB / "explore.css").read_text(encoding="utf-8")
+    if page == "fj1":
+        # WHY: Its own styles stay out of the other pages.
+        css += (WEB / "four-piece-jigsaw.css").read_text(encoding="utf-8")
     code = "\n".join((WEB / name).read_text(encoding="utf-8") for name in scripts)
     return (
         template.replace("<!--TITLE-->", title)
@@ -432,7 +447,7 @@ def build(root: Path) -> Path:
     Args:
         root: Repository root.
     """
-    for page, path in {**PAGES, "hp1": HP_PAGE}.items():
+    for page, path in {**PAGES, "fj1": FJ_PAGE, "hp1": HP_PAGE}.items():
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
 

@@ -19,7 +19,7 @@ def root() -> Path:
 @pytest.fixture(scope="session")
 def pages() -> dict[str, str]:
     """Return every page as the build renders it now, by page id."""
-    return {name: render(ROOT, name) for name in [*PAGES, "hp1"]}
+    return {name: render(ROOT, name) for name in [*PAGES, "fj1", "hp1"]}
 
 
 @pytest.fixture(scope="session")
