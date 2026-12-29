@@ -11,6 +11,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the shared project files with `pup-up`.
+- Docs deployment uses no caches, so that old files are never published.
+
 ### Planned
 
 - Incorporate folder investigations/sketches/, including
