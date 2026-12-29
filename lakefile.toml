@@ -15,7 +15,7 @@
 # ============================================================
 
 name = "se-explore-jigsaw"
-version = "0.1.0" # CUSTOM: Sets the current release version
+version = "0.2.0" # CUSTOM: Sets the current release version
 license = "Apache-2.0"
 
 # ============================================================

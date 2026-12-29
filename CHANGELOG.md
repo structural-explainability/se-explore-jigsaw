@@ -17,6 +17,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   "What do you mean by complete?" and "How can we be sure?"
 - Address complexity C and below.
 
+---
+
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - README badges for tools and workflow status.
@@ -41,6 +45,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 ### Changed
 
 - Hundred Pieces shows a lost piece in its own colors, with a dashed edge.
+- Updated Lean to v4.37.1 in the library and `lint/`, with Batteries v4.37.0
+  in `lint/`. Batteries has no v4.37.1 tag.
+- The lint driver imports `Batteries.Linter` in place of the deprecated
+  `Batteries.Tactic.Lint`. The list of linters is unchanged. One of them,
+  `unusedHavesSuffices`, finds nothing at present, because Batteries has turned
+  its test off.
+- Updated the shared project files with `pup-up`.
 
 ---
 
@@ -270,7 +281,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-explore-jigsaw/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-explore-jigsaw/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/structural-explainability/se-explore-jigsaw/releases/tag/v0.2.0
 [0.1.0]: https://github.com/structural-explainability/se-explore-jigsaw/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
